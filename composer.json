@@ -1,0 +1,24 @@
+{
+  "name": "databay/personal_data_export",
+  "description": "",
+  "type": "project",
+  "license": "GPL",
+  "authors": [
+    {
+      "name": "Felix Jonas Wiegleb",
+      "email": "jwiegleb@databay.de"
+    }
+  ],
+  "require": {
+    "php": "^8.1 || ^8.2"
+  },
+  "require-dev": {
+    "roave/security-advisories": "dev-latest",
+    "captainhook/captainhook": "^5.10",
+    "friendsofphp/php-cs-fixer": "^3.11",
+    "rector/rector": "^2.0"
+  },
+  "config": {
+    "classmap-authoritative": true
+  }
+}
