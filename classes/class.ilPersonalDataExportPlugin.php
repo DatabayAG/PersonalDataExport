@@ -17,18 +17,28 @@
 declare(strict_types=1);
 
 use ILIAS\DI\Container;
+use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 
 final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin implements ilCronJobProvider
 {
     public const ID = 'personal_data_export';
     private static ?self $instance = null;
     private static bool $initialized = false;
+    private Container $dic;
+    private readonly ilSetting $settings;
+    private ?ProviderCollector $provider_collector = null;
+
 
     public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
     {
+        global $DIC;
+        $this->dic = $DIC;
+
         parent::__construct($db, $component_repository, $id);
 
         $this->init();
+
+        $this->settings = new ilSetting(self::ID);
     }
 
     protected function init(): void
@@ -60,8 +70,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
      */
     public function getCronJobInstances(): array
     {
-        return [
-        ];
+        return [];
     }
 
     public function getCronJobInstance(string $jobId): ilCronJob
@@ -72,5 +81,19 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
             }
         }
         throw new Exception("No cron job found with the id '$jobId'.");
+    }
+
+    public function settings(): ilSetting
+    {
+        return $this->settings;
+    }
+
+    public function getProviderCollector(): ProviderCollector
+    {
+        if (!$this->provider_collector) {
+            $this->provider_collector = new ProviderCollector();
+        }
+
+        return $this->provider_collector;
     }
 }

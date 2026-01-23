@@ -1,0 +1,34 @@
+personal_data_export_title#:#Persönlicher Datenexport
+personal_data_export_add_export#:#Export erstellen
+personal_data_export_user_search#:#Benutzer
+personal_data_export_user_search_info#:#Login oder Name des Benutzers, dessen Daten exportiert werden sollen.
+personal_data_export_date_start#:#Startdatum
+personal_data_export_date_end#:#Enddatum
+personal_data_export_date_range#:#Zeitraum
+personal_data_export_timespan#:#Zeitraum auswählen
+personal_data_export_timespan_last_month#:#Letzter Monat
+personal_data_export_timespan_last_6_months#:#Letzte 6 Monate
+personal_data_export_timespan_last_year#:#Letztes Jahr
+personal_data_export_timespan_last_3_years#:#Letzte 3 Jahre
+personal_data_export_timespan_complete#:#Gesamter Zeitraum
+personal_data_export_timespan_custom#:#Benutzerdefinierter Zeitraum
+personal_data_export_format#:#Exportformat
+personal_data_export_html_byline#:#Mit diesem Format werden die exportierten Daten visuell und einfach verständlich dargestellt.
+personal_data_export_json_byline#:#Dieses Format ist für die automatisierte Weiterverarbeitung der Daten gedacht.
+personal_data_export_components#:#Komponenten
+personal_data_export_export_started#:#Der Exportvorgang wurde im Hintergrund gestartet.
+personal_data_export_provider_user_profile#:#Benutzerprofil
+personal_data_export_initiator#:#Initiator
+personal_data_export_subject#:#Betroffener
+personal_data_export_status#:#Status
+personal_data_export_created_at#:#Erstellt am
+personal_data_export_finished_at#:#Abgeschlossen am
+personal_data_export_exports#:#Exporte
+personal_data_export_actions#:#Aktionen
+personal_data_export_download#:#Herunterladen
+personal_data_export_delete#:#Löschen
+personal_data_export_confirm_delete#:#Sind Sie sicher, dass Sie diesen Export-Job löschen möchten?
+personal_data_export_delete_success#:#Export-Job erfolgreich gelöscht.
+personal_data_export_job_not_found#:#Export-Job nicht gefunden.
+personal_data_export_job_not_finished#:#Export-Job ist noch nicht abgeschlossen.
+personal_data_export_job_file_not_found#:#Export-Datei nicht gefunden.

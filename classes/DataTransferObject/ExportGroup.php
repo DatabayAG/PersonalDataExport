@@ -1,0 +1,67 @@
+<?php
+
+/******************************************************************************
+ *
+ * This file is part of ILIAS, a powerful learning management system.
+ *
+ * ILIAS is licensed with the GPL-3.0, you should have received a copy
+ * of said license along with the source code.
+ *
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ *      https://www.ilias.de
+ *      https://github.com/ILIAS-eLearning
+ *
+ *****************************************************************************/
+
+declare(strict_types=1);
+
+namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+
+class ExportGroup {
+    public function __construct(
+        public readonly string $title,
+        /** @var ExportGroupAttribute[] */
+        private array $attributes = [],
+        /** @var self[] */
+        private array $subGroups = [],
+        /** @var Attachment[] */
+        private array $attachments = []
+    ) {}
+
+    public function addAttribute(ExportGroupAttribute $attribute): self
+    {
+        $this->attributes[] = $attribute;
+        return $this;
+    }
+
+    public function addSubGroup(self $group): self
+    {
+        $this->subGroups[] = $group;
+        return $this;
+    }
+
+    public function addAttachment(Attachment $attachment): self
+    {
+        $this->attachments[] = $attachment;
+        return $this;
+    }
+
+    /** @return ExportGroupAttribute[] */
+    public function getAttributes(): array
+    {
+        return $this->attributes;
+    }
+
+    /** @return self[] */
+    public function getSubGroups(): array
+    {
+        return $this->subGroups;
+    }
+
+    /** @return Attachment[] */
+    public function getAttachments(): array
+    {
+        return $this->attachments;
+    }
+}
