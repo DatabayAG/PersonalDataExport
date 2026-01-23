@@ -85,6 +85,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             'format' => $f->table()->column()->text($plugin->txt('personal_data_export_format')),
             'created_at' => $f->table()->column()->text($plugin->txt('personal_data_export_created_at')),
             'finished_at' => $f->table()->column()->text($plugin->txt('personal_data_export_finished_at')),
+            'file_size' => $f->table()->column()->text($plugin->txt('personal_data_export_file_size')),
             'actions' => $f->table()->column()->text($plugin->txt('personal_data_export_actions')),
         ];
 
@@ -264,6 +265,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $factory = $this->dic->backgroundTasks()->taskFactory();
         $manager = $this->dic->backgroundTasks()->taskManager();
+        $renderer = $this->dic->ui()->renderer();
 
         $job_task = $factory->createTask(ExportJobTask::class, [$job_id]);
 

@@ -23,6 +23,7 @@ personal_data_export_subject#:#Subject
 personal_data_export_status#:#Status
 personal_data_export_created_at#:#Created At
 personal_data_export_finished_at#:#Finished At
+personal_data_export_file_size#:#File Size
 personal_data_export_exports#:#Exports
 personal_data_export_actions#:#Actions
 personal_data_export_download#:#Download

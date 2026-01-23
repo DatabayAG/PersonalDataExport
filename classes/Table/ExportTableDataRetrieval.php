@@ -82,6 +82,9 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
             $actions = $this->ui_factory->dropdown()->standard($action_items);
 
+            $file_path = $export_job->getFilePath();
+            $file_size = \ilUtil::formatSize(filesize($file_path));
+
             $rows[] = [
                 'id' => $export_job->getId(),
                 'created_at' => $created_at,
@@ -90,6 +93,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
                 'finished_at' => $finished_at,
                 'initiator' => $initiator->getLogin(),
                 'subject' => $subject->getLogin(),
+                'file_size' => $file_size,
                 'actions' => $this->renderer->render($actions),
             ];
         }

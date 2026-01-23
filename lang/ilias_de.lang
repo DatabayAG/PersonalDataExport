@@ -23,6 +23,7 @@ personal_data_export_subject#:#Betroffener
 personal_data_export_status#:#Status
 personal_data_export_created_at#:#Erstellt am
 personal_data_export_finished_at#:#Abgeschlossen am
+personal_data_export_file_size#:#Dateigröße
 personal_data_export_exports#:#Exporte
 personal_data_export_actions#:#Aktionen
 personal_data_export_download#:#Herunterladen
