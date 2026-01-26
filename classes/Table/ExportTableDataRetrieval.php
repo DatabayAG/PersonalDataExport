@@ -83,7 +83,11 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $actions = $this->ui_factory->dropdown()->standard($action_items);
 
             $file_path = $export_job->getFilePath();
-            $file_size = \ilUtil::formatSize(filesize($file_path));
+            if (!$file_path || !file_exists($file_path)) {
+                $file_size = '-';
+            } else {
+                $file_size = \ilUtil::formatSize(filesize($file_path));
+            }
 
             $rows[] = [
                 'id' => $export_job->getId(),
