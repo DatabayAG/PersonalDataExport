@@ -45,6 +45,7 @@ class ExportFormBuilder
         foreach ($providers as $provider) {
             $provider_options[$provider->getProviderId()] = $provider->getProviderName($this->dic->language());
         }
+        asort($provider_options);
 
         $user_input = $field_factory->text(
             $this->plugin->txt('personal_data_export_user_search'),
