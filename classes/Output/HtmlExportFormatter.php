@@ -24,6 +24,8 @@ use ilPersonalDataExportPlugin;
 
 class HtmlExportFormatter implements ExportFormatter
 {
+    use ZipTrait;
+
     private Filesystem $filesystem;
     private ilPersonalDataExportPlugin $plugin;
 
@@ -70,11 +72,7 @@ class HtmlExportFormatter implements ExportFormatter
         $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
         $zip_file = $absolute_storage_dir . "/export_" . $job_id . ".zip";
 
-        $zip = new \ZipArchive();
-        if ($zip->open($zip_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
-            $this->addRecursiveToZip($absolute_temp_dir, $zip, "");
-            $zip->close();
-        }
+        $this->createZip($zip_file, $absolute_temp_dir);
 
         $this->filesystem->deleteDir($temp_dir);
 
@@ -176,24 +174,5 @@ class HtmlExportFormatter implements ExportFormatter
         $type = pathinfo($path, PATHINFO_EXTENSION);
         $data = file_get_contents($path);
         return 'data:image/' . $type . ';base64,' . base64_encode($data);
-    }
-
-    private function addRecursiveToZip(string $dir, \ZipArchive $zip, string $zip_path): void
-    {
-        $handle = opendir($dir);
-        while (($file = readdir($handle)) !== false) {
-            if ($file == "." || $file == "..") {
-                continue;
-            }
-            $full_path = $dir . "/" . $file;
-            $current_zip_path = $zip_path ? $zip_path . "/" . $file : $file;
-            if (is_dir($full_path)) {
-                $zip->addEmptyDir($current_zip_path);
-                $this->addRecursiveToZip($full_path, $zip, $current_zip_path);
-            } else {
-                $zip->addFile($full_path, $current_zip_path);
-            }
-        }
-        closedir($handle);
     }
 }

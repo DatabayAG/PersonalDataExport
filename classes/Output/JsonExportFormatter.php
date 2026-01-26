@@ -23,6 +23,8 @@ use ILIAS\Filesystem\Filesystem;
 
 class JsonExportFormatter implements ExportFormatter
 {
+    use ZipTrait;
+
     private Filesystem $filesystem;
 
     public function __construct(Filesystem $filesystem)
@@ -38,34 +40,51 @@ class JsonExportFormatter implements ExportFormatter
      */
     public function format(array $groups, string $storage_dir, int $job_id): string
     {
+        $temp_dir = $storage_dir . "/json_temp";
+        if (!$this->filesystem->hasDir($temp_dir)) {
+            $this->filesystem->createDir($temp_dir);
+        }
+
         $export_data = [];
         foreach ($groups as $group) {
             $export_data[] = $this->groupToArray($group);
         }
 
-        $json_file = $storage_dir . "/export.json";
+        $json_file = $temp_dir . "/export.json";
         $this->filesystem->write($json_file, json_encode($export_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        $zip_file = $storage_dir . "/export_" . $job_id . ".zip";
-
-        $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
-        $absolute_json_file = $absolute_storage_dir . "/export.json";
-        $absolute_zip_file = $absolute_storage_dir . "/export_" . $job_id . ".zip";
-
-        $zip = new \ZipArchive();
-        if ($zip->open($absolute_zip_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
-            $zip->addFile($absolute_json_file, "export.json");
-
-            foreach ($groups as $group) {
-                $this->addAttachmentsToZip($group, $zip, "");
-            }
-
-            $zip->close();
+        foreach ($groups as $group) {
+            $this->copyAttachments($group, $temp_dir, "");
         }
 
-        $this->filesystem->delete($json_file);
+        $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
+        $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
+        $zip_file = $absolute_storage_dir . "/export_" . $job_id . ".zip";
 
-        return $absolute_zip_file;
+        $this->createZip($zip_file, $absolute_temp_dir);
+
+        $this->filesystem->deleteDir($temp_dir);
+
+        return $zip_file;
+    }
+
+    private function copyAttachments(ExportGroup $group, string $base_dir, string $path): void
+    {
+        $current_path = $path . $group->title . "/";
+        if (!$this->filesystem->hasDir($base_dir . "/" . $current_path)) {
+            $this->filesystem->createDir($base_dir . "/" . $current_path);
+        }
+
+        foreach ($group->getAttachments() as $attachment) {
+            if (file_exists($attachment->getSourceAbsolutePath())) {
+                $content = file_get_contents($attachment->getSourceAbsolutePath());
+                $this->filesystem->write($base_dir . "/" . $current_path . $attachment->getTargetFileName(), $content);
+            }
+        }
+
+        foreach ($group->getSubGroups() as $sub_group) {
+            $this->copyAttachments($sub_group, $base_dir, $current_path);
+        }
     }
 
     private function groupToArray(ExportGroup $group): array
@@ -90,19 +109,5 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         return $data;
-    }
-
-    private function addAttachmentsToZip(ExportGroup $group, \ZipArchive $zip, string $path): void
-    {
-        $current_path = $path . $group->title . "/";
-        foreach ($group->getAttachments() as $attachment) {
-            if (file_exists($attachment->getSourceAbsolutePath())) {
-                $zip->addFile($attachment->getSourceAbsolutePath(), $current_path . $attachment->getTargetFileName());
-            }
-        }
-
-        foreach ($group->getSubGroups() as $sub_group) {
-            $this->addAttachmentsToZip($sub_group, $zip, $current_path);
-        }
     }
 }

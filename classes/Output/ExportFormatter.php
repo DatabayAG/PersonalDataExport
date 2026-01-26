@@ -18,7 +18,15 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+
 interface ExportFormatter
 {
-
+    /**
+     * @param ExportGroup[] $groups
+     * @param string $storage_dir
+     * @param int $job_id
+     * @return string Final ZIP file path
+     */
+    public function format(array $groups, string $storage_dir, int $job_id): string;
 }
