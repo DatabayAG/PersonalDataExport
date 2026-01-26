@@ -20,14 +20,17 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
+use ilPersonalDataExportPlugin;
 
 class HtmlExportFormatter implements ExportFormatter
 {
     private Filesystem $filesystem;
+    private ilPersonalDataExportPlugin $plugin;
 
-    public function __construct(Filesystem $filesystem)
+    public function __construct(Filesystem $filesystem, ilPersonalDataExportPlugin $plugin)
     {
         $this->filesystem = $filesystem;
+        $this->plugin = $plugin;
     }
 
     /**
@@ -43,8 +46,8 @@ class HtmlExportFormatter implements ExportFormatter
             $this->filesystem->createDir($temp_dir);
         }
 
-        $index_content = "<html><head><title>Personal Data Export</title></head><body>";
-        $index_content .= "<h1>Personal Data Export</h1><ul>";
+        $tpl = $this->plugin->getTemplate('tpl.export_index.html');
+        $tpl->setVariable('TITLE', 'Personal Data Export');
 
         foreach ($groups as $group) {
             $group_dir_name = $this->sanitizeFileName($group->title);
@@ -53,13 +56,15 @@ class HtmlExportFormatter implements ExportFormatter
                 $this->filesystem->createDir($group_dir);
             }
 
-            $this->formatGroup($group, $group_dir, ".");
+            $this->formatGroup($group, $group_dir);
 
-            $index_content .= "<li><a href='{$group_dir_name}/index.html'>{$group->title}</a></li>";
+            $tpl->setCurrentBlock('group_item');
+            $tpl->setVariable('GROUP_HREF', $group_dir_name . '/index.html');
+            $tpl->setVariable('GROUP_TITLE', $group->title);
+            $tpl->parseCurrentBlock();
         }
 
-        $index_content .= "</ul></body></html>";
-        $this->filesystem->write($temp_dir . "/index.html", $index_content);
+        $this->filesystem->write($temp_dir . "/index.html", $tpl->get());
 
         $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
         $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
@@ -76,46 +81,64 @@ class HtmlExportFormatter implements ExportFormatter
         return $zip_file;
     }
 
-    private function formatGroup(ExportGroup $group, string $current_dir, string $relative_root): void
+    private function formatGroup(ExportGroup $group, string $current_dir): void
     {
-        $content = "<html><head><title>{$group->title}</title></head><body>";
-        $content .= "<h1>{$group->title}</h1>";
+        $tpl = $this->plugin->getTemplate('tpl.export_group.html');
+        $tpl->setVariable('TITLE', $group->title);
+        $tpl->setVariable('TXT_BACK', $this->plugin->txt('back'));
+        $tpl->setVariable('BACK_HREF', '../index.html');
 
         if (!empty($group->getAttributes())) {
-            $content .= "<table>";
+            $tpl->setCurrentBlock('attributes_table');
             foreach ($group->getAttributes() as $attribute) {
                 $value = $attribute->getValue();
                 if (is_array($value)) {
                     $value = json_encode($value);
                 }
-                $content .= "<tr><th>" . htmlspecialchars($attribute->getKey()) . "</th><td>" . htmlspecialchars((string) $value) . "</td></tr>";
+                $tpl->setCurrentBlock('attribute_row');
+                $tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
+                $tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
+                $tpl->parseCurrentBlock();
             }
-            $content .= "</table>";
+            $tpl->setCurrentBlock('attributes_table');
+            $tpl->parseCurrentBlock();
         }
 
         if (!empty($group->getAttachments())) {
-            $content .= "<h2>Attachments</h2><ul>";
+            $tpl->setCurrentBlock('attachments_section');
+            $tpl->setVariable('TXT_ATTACHMENTS', $this->plugin->txt('attachments'));
             foreach ($group->getAttachments() as $attachment) {
                 if (file_exists($attachment->getSourceAbsolutePath())) {
                     $target_file = $attachment->getTargetFileName();
 
-                    // We need to copy from a local absolute path to the filesystem
                     $content_to_copy = file_get_contents($attachment->getSourceAbsolutePath());
                     $this->filesystem->write($current_dir . "/" . $target_file, $content_to_copy);
 
+                    $tpl->setCurrentBlock('attachment_item');
                     if ($this->isImage($target_file)) {
                         $base64 = $this->getBase64Image($attachment->getSourceAbsolutePath());
-                        $content .= "<li><img src='{$base64}' style='max-width: 200px;'><br>{$target_file}</li>";
+                        $tpl->setCurrentBlock('attachment_image');
+                        $tpl->setVariable('IMAGE_BASE64', $base64);
+                        $tpl->parseCurrentBlock();
+
+                        $tpl->setCurrentBlock('attachment_text');
+                        $tpl->setVariable('ATTACHMENT_NAME_TEXT', $target_file);
                     } else {
-                        $content .= "<li><a href='{$target_file}'>{$target_file}</a></li>";
+                        $tpl->setCurrentBlock('attachment_link');
+                        $tpl->setVariable('ATTACHMENT_HREF', $target_file);
+                        $tpl->setVariable('ATTACHMENT_NAME', $target_file);
                     }
+                    $tpl->parseCurrentBlock();
+                    $tpl->setCurrentBlock('attachment_item');
+                    $tpl->parseCurrentBlock();
                 }
             }
-            $content .= "</ul>";
+            $tpl->setCurrentBlock('attachments_section');
+            $tpl->parseCurrentBlock();
         }
 
         if (!empty($group->getSubGroups())) {
-            $content .= "<h2>Sub-Groups</h2><ul>";
+            $tpl->setCurrentBlock('subgroups_section');
             foreach ($group->getSubGroups() as $sub_group) {
                 $sub_dir_name = $this->sanitizeFileName($sub_group->title);
                 $sub_dir = $current_dir . "/" . $sub_dir_name;
@@ -123,16 +146,18 @@ class HtmlExportFormatter implements ExportFormatter
                     $this->filesystem->createDir($sub_dir);
                 }
 
-                $this->formatGroup($sub_group, $sub_dir, $relative_root . "/..");
-                $content .= "<li><a href='{$sub_dir_name}/index.html'>{$sub_group->title}</a></li>";
+                $this->formatGroup($sub_group, $sub_dir);
+
+                $tpl->setCurrentBlock('subgroup_item');
+                $tpl->setVariable('SUBGROUP_HREF', $sub_dir_name . '/index.html');
+                $tpl->setVariable('SUBGROUP_TITLE', $sub_group->title);
+                $tpl->parseCurrentBlock();
             }
-            $content .= "</ul>";
+            $tpl->setCurrentBlock('subgroups_section');
+            $tpl->parseCurrentBlock();
         }
 
-        $content .= "<p><a href='../index.html'>Back</a></p>";
-        $content .= "</body></html>";
-
-        $this->filesystem->write($current_dir . "/index.html", $content);
+        $this->filesystem->write($current_dir . "/index.html", $tpl->get());
     }
 
     private function sanitizeFileName(string $name): string
