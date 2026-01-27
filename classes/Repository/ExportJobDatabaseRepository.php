@@ -136,4 +136,53 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'id' => [ilDBConstants::T_INTEGER, $job->getId()]
         ]);
     }
+
+    /**
+     * @return ExportJob[]
+     */
+    public function getPendingExportJobs(): array
+    {
+        $res = $this->db->queryF(
+            "SELECT * FROM pdat_exp_jobs WHERE status = %s ORDER BY created_at ASC",
+            [ilDBConstants::T_TEXT],
+            [JobStatus::PENDING->value]
+        );
+
+        $rows = [];
+        while ($row = $this->db->fetchAssoc($res)) {
+            $rows[] = new ExportJob(
+                (int) $row['id'],
+                (int) $row['initiator_usr_id'],
+                (int) $row['subject_usr_id'],
+                JobStatus::from($row['status']),
+                (string) $row['format'],
+                (int) $row['created_at'],
+                (int) $row['finished_at'],
+                (string) $row['file_path'],
+                (string) $row['filter_config']
+            );
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function deleteOlderThan(int $timestamp): array
+    {
+        $result = $this->db->queryF(
+            'SELECT id FROM pdat_exp_jobs WHERE created_at < %s',
+            [ilDBConstants::T_INTEGER],
+            [$timestamp]
+        );
+
+        $deleted_ids = [];
+        while ($row = $this->db->fetchAssoc($result)) {
+            $this->delete((int) $row['id']);
+            $deleted_ids[] = (int) $row['id'];
+        }
+
+        return $deleted_ids;
+    }
 }

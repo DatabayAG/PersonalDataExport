@@ -18,7 +18,82 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Cron;
 
-class ExportJobCleanupCron
-{
+use ilCronJob;
+use ilCronJobResult;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ilPersonalDataExportPlugin;
+use ILIAS\Cron\Schedule\CronJobScheduleType;
+use ILIAS\DI\Container;
+use ilLogger;
 
+final class ExportJobCleanupCron extends ilCronJob
+{
+    public const ID = 'personal_data_export_export_job_cleanup';
+
+    protected Container $dic;
+    protected ilPersonalDataExportPlugin $plugin;
+    protected ilLogger $logger;
+    protected ExportJobDatabaseRepository $repository;
+
+    public function __construct(Container $dic)
+    {
+        $this->dic = $dic;
+        $this->logger = $dic['plugin.personaldataexport.logger'];
+        $this->repository = $dic['plugin.personaldataexport.repository'];
+        $this->plugin = ilPersonalDataExportPlugin::getInstance();
+    }
+
+    public function getId(): string
+    {
+        return self::ID;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->plugin->txt('personal_data_export_export_job_cleanup_title');
+    }
+
+    public function getDescription(): string
+    {
+        return $this->plugin->txt('personal_data_export_export_job_cleanup_description');
+    }
+
+    public function hasAutoActivation(): bool
+    {
+        return true;
+    }
+
+    public function hasFlexibleSchedule(): bool
+    {
+        return true;
+    }
+
+    public function run(): ilCronJobResult
+    {
+        $this->logger->info('Starting ExportJobCleanupCron');
+
+        $ts_7_days_ago = time() - (7 * 24 * 60 * 60);
+        $deleted_ids = $this->repository->deleteOlderThan($ts_7_days_ago);
+
+        foreach ($deleted_ids as $deleted_id) {
+            $this->logger->info("Deleted export job with id {$deleted_id}");
+        }
+
+        $result = new ilCronJobResult();
+        $result->setStatus(ilCronJobResult::STATUS_OK);
+
+        $this->logger->info('Finished ExportJobCleanupCron');
+
+        return $result;
+    }
+
+    public function getDefaultScheduleType(): CronJobScheduleType
+    {
+        return CronJobScheduleType::SCHEDULE_TYPE_DAILY;
+    }
+
+    public function getDefaultScheduleValue(): ?int
+    {
+        return 1;
+    }
 }

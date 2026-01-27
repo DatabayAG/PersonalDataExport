@@ -89,9 +89,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             'actions' => $f->table()->column()->text($plugin->txt('personal_data_export_actions')),
         ];
 
-        $repository = new ExportJobDatabaseRepository($this->dic->database());
         $retrieval = new ExportTableDataRetrieval(
-            $repository,
+            $this->dic['plugin.personaldataexport.repository'],
             $this->dic->ui()->factory(),
             $this->dic->ui()->renderer(),
             $this->dic->ctrl(),
@@ -146,9 +145,6 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             return;
         }
 
-        $repository = new ExportJobDatabaseRepository($this->dic->database());
-        $plugin = $this->getPluginObject();
-
         $timespan_data = $data['timespan'];
         $timespan_key = (string) $timespan_data[0];
         $timespan_values = $timespan_data[1];
@@ -186,9 +182,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             ])
         );
 
-        $job_id = $repository->create($exportJob);
-
-        $this->triggerBackgroundTask($job_id);
+        $repository = new ExportJobDatabaseRepository($this->dic->database());
+        $repository->create($exportJob);
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage(
             'success',
@@ -202,7 +197,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
-        $repository = new ExportJobDatabaseRepository($this->dic->database());
+        $repository = $this->dic['plugin.personaldataexport.repository'];
         $job = $repository->findById($job_id);
 
         if ($job === null) {
@@ -228,7 +223,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
-        $repository = new ExportJobDatabaseRepository($this->dic->database());
+        $repository = $this->dic['plugin.personaldataexport.repository'];
         $job = $repository->findById($job_id);
 
         if ($job === null) {

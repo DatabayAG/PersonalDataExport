@@ -33,3 +33,8 @@ personal_data_export_delete_success#:#Export job deleted successfully.
 personal_data_export_job_not_found#:#Export job not found.
 personal_data_export_job_not_finished#:#Export job not finished yet.
 personal_data_export_job_file_not_found#:#Export file not found.
+
+personal_data_export_export_job_cleanup_title#:#Cleanup Personal Data Exports
+personal_data_export_export_job_cleanup_description#:#Removes all personal data exports that are older than 7 days.
+personal_data_export_export_job_runner_title#:#Create Personal Data Export
+personal_data_export_export_job_runner_description#:#Runs all newly created personal data exports.

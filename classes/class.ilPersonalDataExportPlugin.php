@@ -17,7 +17,11 @@
 declare(strict_types=1);
 
 use ILIAS\DI\Container;
+use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobCleanupCron;
+use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobRunnerCron;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 
 final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin implements ilCronJobProvider
 {
@@ -47,6 +51,17 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
             return;
         }
         self::$initialized = true;
+
+        $this->dic['plugin.personaldataexport.repository']
+            = static fn (Container $c) => new ExportJobDatabaseRepository($c->database());
+        $this->dic['plugin.personaldataexport.service']
+            = static fn (Container $c) => new ExportJobService(
+                $c,
+                ilPersonalDataExportPlugin::getInstance(),
+                $c['plugin.personaldataexport.repository']
+            );
+        $this->dic['plugin.personaldataexport.logger']
+            = static fn (Container $c) => $c->logger()->otpl();
     }
 
     public static function getInstance(): self
@@ -70,7 +85,10 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
      */
     public function getCronJobInstances(): array
     {
-        return [];
+        return [
+            new ExportJobRunnerCron($this->dic),
+            new ExportJobCleanupCron($this->dic)
+        ];
     }
 
     public function getCronJobInstance(string $jobId): ilCronJob
