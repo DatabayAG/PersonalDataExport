@@ -30,11 +30,13 @@ use ILIAS\Plugin\PersonalDataExport\Model\JobStatus;
 
 final class ExportTableDataRetrieval implements I\DataRetrieval
 {
-    /** @var array<int, array<string, mixed>> */
-    private array $records = [];
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $records = null;
 
     /** @var \ILIAS\UI\Component\Modal\RoundTrip[] */
     private array $modals = [];
+
+    private ?array $filter_data = null;
 
     public function __construct(
         private readonly ExportJobRepository $repository,
@@ -51,6 +53,11 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
      */
     private function loadRecords(?array $filter_data = null): array
     {
+        if ($this->records !== null && $this->filter_data === $filter_data) {
+            return $this->records;
+        }
+
+        $this->filter_data = $filter_data;
         $export_jobs = $this->repository->findAll();
 
         $rows = [];
@@ -122,6 +129,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             ];
         }
 
+        $this->records = $rows;
         return $rows;
     }
 
@@ -141,7 +149,9 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         ?array $filter_data,
         ?array $additional_parameters
     ): Generator {
-        $this->records = $this->loadRecords($filter_data);
+        if ($this->records === null || $this->filter_data !== $filter_data) {
+            $this->records = $this->loadRecords($filter_data);
+        }
 
         $field = $order->join([], fn($ret, $k, $v) => [$k, $v]);
         if (!empty($field)) {
@@ -172,6 +182,10 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
     public function getTotalRowCount(?array $filter_data, ?array $additional_parameters): ?int
     {
-        return count($this->loadRecords($filter_data));
+        if ($this->records === null || $this->filter_data !== $filter_data) {
+            return count($this->loadRecords($filter_data));
+        }
+
+        return count($this->records);
     }
 }
