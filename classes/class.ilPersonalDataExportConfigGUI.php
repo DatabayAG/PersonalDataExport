@@ -17,12 +17,14 @@
 declare(strict_types=1);
 
 use ILIAS\BackgroundTasks\Implementation\Bucket\BasicBucket;
+use ILIAS\Data\Factory as DataFactory;
 use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Plugin\PersonalDataExport\BackgroundTask\ExportJobTask;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Model\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Model\Timespan;
+use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
 use ILIAS\Plugin\PersonalDataExport\Table\ExportTableDataRetrieval;
@@ -30,6 +32,7 @@ use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
 use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
 use ILIAS\Data\Range;
 use ILIAS\Data\Order;
+use ILIAS\UI\URLBuilder;
 
 /**
  * @ilCtrl_IsCalledBy ilPersonalDataExportConfigGUI: ilObjComponentSettingsGUI
@@ -59,6 +62,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             'save' => $this->save(),
             'download' => $this->download(),
             'delete' => $this->delete(),
+            'multiDelete' => $this->multiDelete(),
             default => $this->list(),
         };
     }
@@ -97,6 +101,23 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $plugin,
         );
 
+        $here_uri = (new DataFactory())->uri(ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTarget($this, 'multiDelete'));
+        $url_builder = new URLBuilder($here_uri);
+
+        [$url_builder, $action_parameter_token, $row_id_token] = $url_builder->acquireParameters(
+            ['pdat_exp'],
+            "table_action",
+            "del_ids"
+        );
+
+        $actions = [
+            'multiDelete' => $f->table()->action()->multi(
+                $plugin->txt('pdat_exp_multi_delete'),
+                $url_builder->withParameter($action_parameter_token, "multiDelete"),
+                $row_id_token
+            )
+        ];
+
         $filter_inputs = [
             'status' => $f->input()->field()->select(
                 $plugin->txt('pdat_exp_filter_status'),
@@ -123,7 +144,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             ->withRange(new Range(0, 10))
             ->withOrder(new Order('created_at', Order::DESC))
             ->withRequest($this->dic->http()->request())
-            ->withFilter($filter_data);
+            ->withFilter($filter_data)
+            ->withActions($actions);
 
         $retrieval->getTotalRowCount($filter_data, []);
 
@@ -257,11 +279,41 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
+        /** @var ExportJobService $job_service */
         $job_service = $this->dic['plugin.pdat_exp.service'];
 
         $file_was_deleted = $job_service->deleteJob($job);
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_success'), true);
+        $this->dic->ctrl()->redirect($this, 'list');
+    }
+
+    private function multiDelete(): void
+    {
+        $request = $this->dic->http()->request();
+        $query_params = $request->getQueryParams();
+
+        $ids = $query_params['pdat_exp_del_ids'] ?? [];
+        if (empty($ids)) {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('info', $this->getPluginObject()->txt('pdat_exp_no_entries_selected'), true);
+            $this->dic->ctrl()->redirect($this, 'list');
+        }
+
+        /** @var ExportJobDatabaseRepository $repository */
+        $repository = $this->dic['plugin.pdat_exp.repository'];
+        /** @var ExportJobService $job_service */
+        $job_service = $this->dic['plugin.pdat_exp.service'];
+
+        foreach ($ids as $id) {
+            $job = $repository->findById((int) $id);
+            if ($job === null) {
+                continue;
+            }
+
+            $job_service->deleteJob($job);
+        }
+
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_multi_success'), true);
         $this->dic->ctrl()->redirect($this, 'list');
     }
 
