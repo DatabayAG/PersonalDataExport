@@ -25,6 +25,7 @@ use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ilObjUser;
 use ilPersonalDataExportPlugin;
 
 class ExportJobService
@@ -88,6 +89,7 @@ class ExportJobService
             $job->finished($file_path);
             $this->repository->updateJobStatus($job);
 
+            $this->sendNotification($job);
         } catch (\Exception $e) {
             $job->failed();
             $this->repository->updateJobStatus($job);
@@ -122,5 +124,45 @@ class ExportJobService
         }
 
         return true;
+    }
+
+    private function sendNotification(ExportJob $export_job): void
+    {
+        $initiator_user = new ilObjUser($export_job->getInitiatorId());
+        $subject_user = new ilObjUser($export_job->getSubjectId());
+
+        $mail_subject = sprintf(
+            $this->translate('pdat_exp_mail_finished_subject', $initiator_user->getLanguage()),
+            $subject_user->getLogin()
+        );
+        $mail_body = sprintf(
+            $this->translate('pdat_exp_mail_finished_body', $initiator_user->getLanguage()),
+            $subject_user->getLogin(),
+            "<noch nicht implementiert>"
+        );
+
+        $mail = new \ilMail(ANONYMOUS_USER_ID);
+
+        $mail->appendInstallationSignature(true);
+
+        $errors = $mail->enqueue(
+            ilObjUser::_lookupLogin($export_job->getInitiatorId()),
+            '',
+            '',
+            $mail_subject,
+            $mail_body,
+            []
+        );
+    }
+
+    private function translate(string $lng_var, string $user_lng): string
+    {
+        $plugin_lng_module = 'ui_uihk_' . ilPersonalDataExportPlugin::ID;
+
+        return $this->dic->language()->txtlng(
+            $plugin_lng_module,
+            "{$plugin_lng_module}_{$lng_var}",
+            $user_lng
+        );
     }
 }

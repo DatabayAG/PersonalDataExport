@@ -28,10 +28,10 @@ pdat_exp_exports#:#Exporte
 pdat_exp_actions#:#Aktionen
 pdat_exp_download#:#Herunterladen
 pdat_exp_delete#:#Löschen
-pdat_exp_confirm_delete#:#Sind Sie sicher, dass Sie diesen Export-Job löschen möchten?
-pdat_exp_delete_success#:#Export-Job erfolgreich gelöscht.
-pdat_exp_job_not_found#:#Export-Job nicht gefunden.
-pdat_exp_job_not_finished#:#Export-Job ist noch nicht abgeschlossen.
+pdat_exp_confirm_delete#:#Sind Sie sicher, dass Sie diesen Export löschen möchten?
+pdat_exp_delete_success#:#Export erfolgreich gelöscht.
+pdat_exp_job_not_found#:#Export nicht gefunden.
+pdat_exp_job_not_finished#:#Dieser Export ist noch nicht abgeschlossen.
 pdat_exp_job_file_not_found#:#Export-Datei nicht gefunden.
 
 pdat_exp_status_pending#:#Ausstehend
@@ -54,3 +54,6 @@ pdat_exp_export_job_cleanup_title#:#Persönliche Datenexporte bereinigen
 pdat_exp_export_job_cleanup_description#:#Entfernt alle persönlichen Datenexporte, die mehr als 7 Tage alt sind.
 pdat_exp_export_job_runner_title#:#Personliche Datenexporte erstellen
 pdat_exp_export_job_runner_description#:#Führt alle neu erstellten persönlichen Datenexporte aus.
+
+pdat_exp_mail_finished_subject#:#Exportvorgang für %s abgeschlossen
+pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins oder über diesen link: %s heruntergeladen werden.

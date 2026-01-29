@@ -28,10 +28,10 @@ pdat_exp_exports#:#Exports
 pdat_exp_actions#:#Actions
 pdat_exp_download#:#Download
 pdat_exp_delete#:#Delete
-pdat_exp_confirm_delete#:#Are you sure you want to delete this export job?
-pdat_exp_delete_success#:#Export job deleted successfully.
-pdat_exp_job_not_found#:#Export job not found.
-pdat_exp_job_not_finished#:#Export job not finished yet.
+pdat_exp_confirm_delete#:#Are you sure you want to delete this export?
+pdat_exp_delete_success#:#Export deleted successfully.
+pdat_exp_job_not_found#:#Export not found.
+pdat_exp_job_not_finished#:#Export not finished yet.
 pdat_exp_job_file_not_found#:#Export file not found.
 
 pdat_exp_status_pending#:#Pending
@@ -41,8 +41,8 @@ pdat_exp_status_failed#:#Failed
 pdat_exp_status_cancelled#:#Cancelled
 
 pdat_exp_multi_delete#:#Delete selected
-pdat_exp_confirm_multi_delete#:#Are you sure you want to delete all selected export jobs?
-pdat_exp_delete_multi_success#:#Selected export jobs deleted successfully.
+pdat_exp_confirm_multi_delete#:#Are you sure you want to delete all selected export?
+pdat_exp_delete_multi_success#:#Selected export deleted successfully.
 pdat_exp_filter_status#:#Status
 pdat_exp_filter_initiator#:#Initiator
 pdat_exp_filter_subject#:#Subject
@@ -54,3 +54,6 @@ pdat_exp_export_job_cleanup_title#:#Cleanup Personal Data Exports
 pdat_exp_export_job_cleanup_description#:#Removes all personal data exports that are older than 7 days.
 pdat_exp_export_job_runner_title#:#Create Personal Data Export
 pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.
+
+pdat_exp_mail_finished_subject#:#Export process for %s completed
+pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard or via this link: %s.
