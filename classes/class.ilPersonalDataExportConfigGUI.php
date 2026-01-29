@@ -253,26 +253,9 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
-        $file_path = $job->getFilePath();
-        if (!empty($file_path)) {
-            $filesystem = $this->dic->filesystem()->storage();
-            $data_dir = \ilFileUtils::getDataDir();
-            if (strpos($file_path, $data_dir) === 0) {
-                $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
-                if ($filesystem->has($relative_path)) {
-                    $filesystem->delete($relative_path);
+        $job_service = $this->dic['plugin.pdat_exp.service'];
 
-                    $dir = dirname($relative_path);
-                    if ($filesystem->hasDir($dir) && count($filesystem->listContents($dir)) === 0) {
-                        $filesystem->deleteDir($dir);
-                    }
-                }
-            } elseif (file_exists($file_path)) {
-                @unlink($file_path);
-            }
-        }
-
-        $repository->delete($job_id);
+        $file_was_deleted = $job_service->deleteJob($job);
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_success'), true);
         $this->dic->ctrl()->redirect($this, 'list');

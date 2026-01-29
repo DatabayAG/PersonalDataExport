@@ -73,10 +73,13 @@ final class ExportJobCleanupCron extends ilCronJob
         $this->logger->info('Starting ExportJobCleanupCron');
 
         $ts_7_days_ago = time() - (7 * 24 * 60 * 60);
-        $deleted_ids = $this->repository->deleteOlderThan($ts_7_days_ago);
+        $jobs_to_delete = $this->repository->findOlderThan($ts_7_days_ago);
 
-        foreach ($deleted_ids as $deleted_id) {
-            $this->logger->info("Deleted export job with id {$deleted_id}");
+        $job_service = $this->dic['plugin.pdat_exp.service'];
+        foreach ($jobs_to_delete as $job_to_delete) {
+            $file_was_deleted = $job_service->deleteJob($job_to_delete);
+
+            $this->logger->info("Deleted export job with id {$job_to_delete->getId()}");
         }
 
         $result = new ilCronJobResult();

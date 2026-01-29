@@ -167,22 +167,31 @@ class ExportJobDatabaseRepository implements ExportJobRepository
     }
 
     /**
-     * @return list<int>
+     * @return ExportJob[]
      */
-    public function deleteOlderThan(int $timestamp): array
+    public function findOlderThan(int $timestamp): array
     {
         $result = $this->db->queryF(
-            'SELECT id FROM pdat_exp_jobs WHERE created_at < %s',
+            'SELECT * FROM pdat_exp_jobs WHERE created_at < %s',
             [ilDBConstants::T_INTEGER],
             [$timestamp]
         );
 
-        $deleted_ids = [];
+        $jobs = [];
         while ($row = $this->db->fetchAssoc($result)) {
-            $this->delete((int) $row['id']);
-            $deleted_ids[] = (int) $row['id'];
+            $jobs[] = new ExportJob(
+                (int) $row['id'],
+                (int) $row['initiator_usr_id'],
+                (int) $row['subject_usr_id'],
+                JobStatus::from($row['status']),
+                (string) $row['format'],
+                (int) $row['created_at'],
+                (int) $row['finished_at'],
+                (string) $row['file_path'],
+                (string) $row['filter_config']
+            );
         }
 
-        return $deleted_ids;
+        return $jobs;
     }
 }

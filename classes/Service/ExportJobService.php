@@ -94,4 +94,33 @@ class ExportJobService
             throw $e;
         }
     }
+
+    public function deleteJob(ExportJob $job): bool
+    {
+        $file_was_deleted = $this->deleteFiles($job);
+        $id = $this->dic['plugin.pdat_exp.repository']->delete($job->getId());
+
+        return is_int($id);
+    }
+
+    private function deleteFiles(ExportJob $job): bool
+    {
+        $file_path = $job->getFilePath();
+        if (empty($file_path)) {
+            return false;
+        }
+
+        $filesystem = $this->dic->filesystem()->storage();
+        $data_dir = \ilFileUtils::getDataDir();
+
+        $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
+        $dir = dirname($relative_path);
+
+        if ($filesystem->has($relative_path) && $filesystem->hasDir($dir)) {
+            //$filesystem->delete($relative_path);
+            $filesystem->deleteDir($dir);
+        }
+
+        return true;
+    }
 }
