@@ -6,8 +6,7 @@ Die eigentlichen Daten werden von **Providern** geliefert.
 ## ToDo
 
 - **Zugriffsrechte für Routen und Exporte**
-  - [ ] Action/Command-Methoden (globaler Administrator mit Berechtigung, die Plugin-Administration aufzurufen)
-     - Frage: Kann es sein, dass die ConfigGUI automatisch geschützt wird?
+  - [x] Action/Command-Methoden (globaler Administrator mit Berechtigung, die Plugin-Administration aufzurufen)
   - [x] Dateien und Artefakte
 - **Formular/Model**
   - [ ] User-Input Autocomplete

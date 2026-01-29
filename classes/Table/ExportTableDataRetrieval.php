@@ -85,6 +85,12 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
                 if (isset($filter_data['subject']) && stripos($subject_login, $filter_data['subject']) === false) {
                     continue;
                 }
+                if (isset($filter_data['created_at_from']) && $created_at_ts < strtotime($filter_data['created_at_from'])) {
+                    continue;
+                }
+                if (isset($filter_data['created_at_to']) && $created_at_ts > strtotime($filter_data['created_at_to'])) {
+                    continue;
+                }
             }
 
             $this->ctrl->setParameterByClass(\ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());

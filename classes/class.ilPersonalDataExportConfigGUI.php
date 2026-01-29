@@ -104,13 +104,15 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             ),
             'initiator' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_initiator')),
             'subject' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_subject')),
+            'created_at_from' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_created_at_from')),
+            'created_at_to' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_created_at_to')),
         ];
 
         $filter = $this->dic->uiService()->filter()->standard(
             'pdat_exp_filter',
             $this->dic->ctrl()->getLinkTarget($this, 'list'),
             $filter_inputs,
-            [true, true, true],
+            [true, false, false, true, true],
             true,
             true
         );
@@ -122,6 +124,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             ->withOrder(new Order('created_at', Order::DESC))
             ->withRequest($this->dic->http()->request())
             ->withFilter($filter_data);
+
+        $retrieval->getTotalRowCount($filter_data, []);
 
         $this->dic->ui()->mainTemplate()->setContent(
             $this->dic->ui()->renderer()->render(array_merge(

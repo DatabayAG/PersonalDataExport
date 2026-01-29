@@ -46,6 +46,8 @@ pdat_exp_delete_multi_success#:#Ausgewählte Exporte wurden gelöscht.
 pdat_exp_filter_status#:#Status
 pdat_exp_filter_initiator#:#Initiator
 pdat_exp_filter_subject#:#Betroffener
+pdat_exp_filter_created_at_from#:#Erstellt nach dem
+pdat_exp_filter_created_at_to#:#Erstellt vor dem
 pdat_exp_no_entries_selected#:#Keine Einträge ausgewählt.
 
 pdat_exp_export_job_cleanup_title#:#Persönliche Datenexporte bereinigen
