@@ -48,16 +48,16 @@ class ExportFormBuilder
         asort($provider_options);
 
         $user_input = $field_factory->text(
-            $this->plugin->txt('personal_data_export_user_search'),
-            $this->plugin->txt('personal_data_export_user_search_info')
+            $this->plugin->txt('pdat_exp_user_search'),
+            $this->plugin->txt('pdat_exp_user_search_info')
         )->withRequired(true);
 
         $groups = [];
         foreach (Timespan::cases() as $ts) {
             if ($ts === Timespan::CUSTOM) {
                 $groups[$ts->value] = $field_factory->group([
-                    'start' => $field_factory->dateTime($this->plugin->txt('personal_data_export_date_start')),
-                    'end' => $field_factory->dateTime($this->plugin->txt('personal_data_export_date_end')),
+                    'start' => $field_factory->dateTime($this->plugin->txt('pdat_exp_date_start')),
+                    'end' => $field_factory->dateTime($this->plugin->txt('pdat_exp_date_end')),
                 ], $this->plugin->txt($ts->getLabelKey()));
                 continue;
             }
@@ -66,18 +66,18 @@ class ExportFormBuilder
 
         $timespan_input = $field_factory->switchableGroup(
             $groups,
-            $this->plugin->txt('personal_data_export_timespan')
+            $this->plugin->txt('pdat_exp_timespan')
         )->withValue(Timespan::COMPLETE->value);
 
-        $format_input = $field_factory->radio($this->plugin->txt('personal_data_export_format'))
-            ->withOption(ExportFormat::HTML->value, 'HTML', $this->plugin->txt('personal_data_export_html_byline'))
-            ->withOption(ExportFormat::JSON->value, 'JSON', $this->plugin->txt('personal_data_export_json_byline'))
+        $format_input = $field_factory->radio($this->plugin->txt('pdat_exp_format'))
+            ->withOption(ExportFormat::HTML->value, 'HTML', $this->plugin->txt('pdat_exp_html_byline'))
+            ->withOption(ExportFormat::JSON->value, 'JSON', $this->plugin->txt('pdat_exp_json_byline'))
             ->withValue(ExportFormat::HTML->value)
             ->withRequired(true);
 
         $provider_input = $field_factory->section(
             array_map(static fn($name) => $field_factory->checkbox($name), $provider_options),
-            $this->plugin->txt('personal_data_export_components')
+            $this->plugin->txt('pdat_exp_components')
         );
 
         $fields = [

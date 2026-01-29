@@ -31,7 +31,7 @@ class PersonalDataExportBuildProviderMapObjective extends Setup\Artifact\BuildAr
     public function getArtifactPath(): string
     {
         $plugin_path = "/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/PersonalDataExport/artifacts/";
-        $file_name = "personal_data_export_providers.php";
+        $file_name = "pdat_exp_providers.php";
 
         return $plugin_path . $file_name;
     }

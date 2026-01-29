@@ -31,7 +31,7 @@ class ProviderCollector
     private function loadProviders(): void
     {
         $plugin_path = "/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/PersonalDataExport/artifacts/";
-        $file_name = "personal_data_export_providers.php";
+        $file_name = "pdat_exp_providers.php";
 
         $artifact_path = ILIAS_ABSOLUTE_PATH . $plugin_path . $file_name;
         if (!file_exists($artifact_path)) {

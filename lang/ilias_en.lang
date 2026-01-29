@@ -1,40 +1,54 @@
-personal_data_export_title#:#Personal Data Export
-personal_data_export_add_export#:#Create Export
-personal_data_export_user_search#:#User
-personal_data_export_user_search_info#:#Login or Name of the user whose data is to be exported.
-personal_data_export_date_start#:#Start Date
-personal_data_export_date_end#:#End Date
-personal_data_export_date_range#:#Date Range
-personal_data_export_timespan#:#Timespan
-personal_data_export_timespan_last_month#:#Last Month
-personal_data_export_timespan_last_6_months#:#Last 6 Months
-personal_data_export_timespan_last_year#:#Last Year
-personal_data_export_timespan_last_3_years#:#Last 3 Years
-personal_data_export_timespan_complete#:#Complete Timespan
-personal_data_export_timespan_custom#:#Custom Date Range
-personal_data_export_format#:#Export Format
-personal_data_export_html_byline#:#With this format the exported data is visually and easily understandable.
-personal_data_export_json_byline#:#This format is designed for automated processing of the data.
-personal_data_export_components#:#Components
-personal_data_export_export_started#:#Export process has been started in the background.
-personal_data_export_provider_user_profile#:#User Profile
-personal_data_export_initiator#:#Initiator
-personal_data_export_subject#:#Subject
-personal_data_export_status#:#Status
-personal_data_export_created_at#:#Created At
-personal_data_export_finished_at#:#Finished At
-personal_data_export_file_size#:#File Size
-personal_data_export_exports#:#Exports
-personal_data_export_actions#:#Actions
-personal_data_export_download#:#Download
-personal_data_export_delete#:#Delete
-personal_data_export_confirm_delete#:#Are you sure you want to delete this export job?
-personal_data_export_delete_success#:#Export job deleted successfully.
-personal_data_export_job_not_found#:#Export job not found.
-personal_data_export_job_not_finished#:#Export job not finished yet.
-personal_data_export_job_file_not_found#:#Export file not found.
+pdat_exp_title#:#Personal Data Export
+pdat_exp_add_export#:#Create Export
+pdat_exp_user_search#:#User
+pdat_exp_user_search_info#:#Login or Name of the user whose data is to be exported.
+pdat_exp_date_start#:#Start Date
+pdat_exp_date_end#:#End Date
+pdat_exp_date_range#:#Date Range
+pdat_exp_timespan#:#Timespan
+pdat_exp_timespan_last_month#:#Last Month
+pdat_exp_timespan_last_6_months#:#Last 6 Months
+pdat_exp_timespan_last_year#:#Last Year
+pdat_exp_timespan_last_3_years#:#Last 3 Years
+pdat_exp_timespan_complete#:#Complete Timespan
+pdat_exp_timespan_custom#:#Custom Date Range
+pdat_exp_format#:#Export Format
+pdat_exp_html_byline#:#With this format the exported data is visually and easily understandable.
+pdat_exp_json_byline#:#This format is designed for automated processing of the data.
+pdat_exp_components#:#Components
+pdat_exp_export_started#:#Export process has been started in the background.
+pdat_exp_provider_user_profile#:#User Profile
+pdat_exp_initiator#:#Initiator
+pdat_exp_subject#:#Subject
+pdat_exp_status#:#Status
+pdat_exp_created_at#:#Created At
+pdat_exp_finished_at#:#Finished At
+pdat_exp_file_size#:#File Size
+pdat_exp_exports#:#Exports
+pdat_exp_actions#:#Actions
+pdat_exp_download#:#Download
+pdat_exp_delete#:#Delete
+pdat_exp_confirm_delete#:#Are you sure you want to delete this export job?
+pdat_exp_delete_success#:#Export job deleted successfully.
+pdat_exp_job_not_found#:#Export job not found.
+pdat_exp_job_not_finished#:#Export job not finished yet.
+pdat_exp_job_file_not_found#:#Export file not found.
 
-personal_data_export_export_job_cleanup_title#:#Cleanup Personal Data Exports
-personal_data_export_export_job_cleanup_description#:#Removes all personal data exports that are older than 7 days.
-personal_data_export_export_job_runner_title#:#Create Personal Data Export
-personal_data_export_export_job_runner_description#:#Runs all newly created personal data exports.
+pdat_exp_status_pending#:#Pending
+pdat_exp_status_running#:#Running
+pdat_exp_status_finished#:#Finished
+pdat_exp_status_failed#:#Failed
+pdat_exp_status_cancelled#:#Cancelled
+
+pdat_exp_multi_delete#:#Delete selected
+pdat_exp_confirm_multi_delete#:#Are you sure you want to delete all selected export jobs?
+pdat_exp_delete_multi_success#:#Selected export jobs deleted successfully.
+pdat_exp_filter_status#:#Status
+pdat_exp_filter_initiator#:#Initiator
+pdat_exp_filter_subject#:#Subject
+pdat_exp_no_entries_selected#:#No entries selected.
+
+pdat_exp_export_job_cleanup_title#:#Cleanup Personal Data Exports
+pdat_exp_export_job_cleanup_description#:#Removes all personal data exports that are older than 7 days.
+pdat_exp_export_job_runner_title#:#Create Personal Data Export
+pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.

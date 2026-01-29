@@ -73,37 +73,59 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $toolbar->addComponent(
             $f->button()->standard(
-                $plugin->txt('personal_data_export_add_export'),
+                $plugin->txt('pdat_exp_add_export'),
                 $this->dic->ctrl()->getLinkTarget($this, 'create')
             )
         );
 
         $columns = [
-            'initiator' => $f->table()->column()->text($plugin->txt('personal_data_export_initiator')),
-            'subject' => $f->table()->column()->text($plugin->txt('personal_data_export_subject')),
-            'status' => $f->table()->column()->text($plugin->txt('personal_data_export_status')),
-            'format' => $f->table()->column()->text($plugin->txt('personal_data_export_format')),
-            'created_at' => $f->table()->column()->text($plugin->txt('personal_data_export_created_at')),
-            'finished_at' => $f->table()->column()->text($plugin->txt('personal_data_export_finished_at')),
-            'file_size' => $f->table()->column()->text($plugin->txt('personal_data_export_file_size')),
-            'actions' => $f->table()->column()->text($plugin->txt('personal_data_export_actions')),
+            'initiator' => $f->table()->column()->text($plugin->txt('pdat_exp_initiator')),
+            'subject' => $f->table()->column()->text($plugin->txt('pdat_exp_subject')),
+            'status' => $f->table()->column()->text($plugin->txt('pdat_exp_status')),
+            'format' => $f->table()->column()->text($plugin->txt('pdat_exp_format')),
+            'created_at' => $f->table()->column()->text($plugin->txt('pdat_exp_created_at')),
+            'finished_at' => $f->table()->column()->text($plugin->txt('pdat_exp_finished_at')),
+            'file_size' => $f->table()->column()->text($plugin->txt('pdat_exp_file_size')),
+            'actions' => $f->table()->column()->text($plugin->txt('pdat_exp_actions')),
         ];
 
         $retrieval = new ExportTableDataRetrieval(
-            $this->dic['plugin.personaldataexport.repository'],
+            $this->dic['plugin.pdat_exp.repository'],
             $this->dic->ui()->factory(),
             $this->dic->ui()->renderer(),
             $this->dic->ctrl(),
             $plugin,
         );
 
-        $table = $f->table()->data($plugin->txt('personal_data_export_exports'), $columns, $retrieval)
+        $filter_inputs = [
+            'status' => $f->input()->field()->select(
+                $plugin->txt('pdat_exp_filter_status'),
+                JobStatus::getStatusesWithLabel()
+            ),
+            'initiator' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_initiator')),
+            'subject' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_subject')),
+        ];
+
+        $filter = $this->dic->uiService()->filter()->standard(
+            'pdat_exp_filter',
+            $this->dic->ctrl()->getLinkTarget($this, 'list'),
+            $filter_inputs,
+            [true, true, true],
+            true,
+            true
+        );
+
+        $filter_data = $this->dic->uiService()->filter()->getData($filter);
+
+        $table = $f->table()->data($plugin->txt('pdat_exp_exports'), $columns, $retrieval)
             ->withRange(new Range(0, 10))
             ->withOrder(new Order('created_at', Order::DESC))
-            ->withRequest($this->dic->http()->request());
+            ->withRequest($this->dic->http()->request())
+            ->withFilter($filter_data);
 
         $this->dic->ui()->mainTemplate()->setContent(
             $this->dic->ui()->renderer()->render(array_merge(
+                [$filter],
                 [$table],
                 $retrieval->getModals()
             ))
@@ -187,7 +209,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage(
             'success',
-            $this->getPluginObject()->txt('personal_data_export_export_started'),
+            $this->getPluginObject()->txt('pdat_exp_export_started'),
             true
         );
         $this->dic->ctrl()->redirect($this, 'list');
@@ -197,22 +219,22 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
-        $repository = $this->dic['plugin.personaldataexport.repository'];
+        $repository = $this->dic['plugin.pdat_exp.repository'];
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('personal_data_export_job_not_found'), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
         if ($job->getStatus() !== JobStatus::FINISHED) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('personal_data_export_job_not_finished'), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_finished'), true);
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
         $file_path = $job->getFilePath();
         if (empty($file_path) || !file_exists($file_path)) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('personal_data_export_job_file_not_found'), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_file_not_found'), true);
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
@@ -223,11 +245,11 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
-        $repository = $this->dic['plugin.personaldataexport.repository'];
+        $repository = $this->dic['plugin.pdat_exp.repository'];
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('personal_data_export_job_not_found'), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
@@ -252,7 +274,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $repository->delete($job_id);
 
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('personal_data_export_delete_success'), true);
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_success'), true);
         $this->dic->ctrl()->redirect($this, 'list');
     }
 
@@ -267,7 +289,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $bucket = new BasicBucket();
         $bucket->setUserId($this->dic->user()->getId());
         $bucket->setTask($job_task);
-        $bucket->setTitle($this->getPluginObject()->txt('personal_data_export_title') . " (job #$job_id)");
+        $bucket->setTitle($this->getPluginObject()->txt('pdat_exp_title') . " (job #$job_id)");
 
         $manager->run($bucket);
     }

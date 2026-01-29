@@ -37,7 +37,7 @@ class ExportJobTask extends AbstractJob
         global $DIC;
 
         /** @var ExportJobService $service */
-        $service = $DIC['plugin.personaldataexport.service'];
+        $service = $DIC['plugin.pdat_exp.service'];
 
         try {
             $service->runJob($job_id);

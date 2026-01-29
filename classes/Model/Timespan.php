@@ -48,6 +48,6 @@ enum Timespan: string
 
     public function getLabelKey(): string
     {
-        return 'personal_data_export_timespan_' . $this->value;
+        return 'pdat_exp_timespan_' . $this->value;
     }
 }

@@ -1,40 +1,54 @@
-personal_data_export_title#:#Persönlicher Datenexport
-personal_data_export_add_export#:#Export erstellen
-personal_data_export_user_search#:#Benutzer
-personal_data_export_user_search_info#:#Login oder Name des Benutzers, dessen Daten exportiert werden sollen.
-personal_data_export_date_start#:#Startdatum
-personal_data_export_date_end#:#Enddatum
-personal_data_export_date_range#:#Zeitraum
-personal_data_export_timespan#:#Zeitraum auswählen
-personal_data_export_timespan_last_month#:#Letzter Monat
-personal_data_export_timespan_last_6_months#:#Letzte 6 Monate
-personal_data_export_timespan_last_year#:#Letztes Jahr
-personal_data_export_timespan_last_3_years#:#Letzte 3 Jahre
-personal_data_export_timespan_complete#:#Gesamter Zeitraum
-personal_data_export_timespan_custom#:#Benutzerdefinierter Zeitraum
-personal_data_export_format#:#Exportformat
-personal_data_export_html_byline#:#Mit diesem Format werden die exportierten Daten visuell und einfach verständlich dargestellt.
-personal_data_export_json_byline#:#Dieses Format ist für die automatisierte Weiterverarbeitung der Daten gedacht.
-personal_data_export_components#:#Komponenten
-personal_data_export_export_started#:#Der Exportvorgang wurde im Hintergrund gestartet.
-personal_data_export_provider_user_profile#:#Benutzerprofil
-personal_data_export_initiator#:#Initiator
-personal_data_export_subject#:#Betroffener
-personal_data_export_status#:#Status
-personal_data_export_created_at#:#Erstellt am
-personal_data_export_finished_at#:#Abgeschlossen am
-personal_data_export_file_size#:#Dateigröße
-personal_data_export_exports#:#Exporte
-personal_data_export_actions#:#Aktionen
-personal_data_export_download#:#Herunterladen
-personal_data_export_delete#:#Löschen
-personal_data_export_confirm_delete#:#Sind Sie sicher, dass Sie diesen Export-Job löschen möchten?
-personal_data_export_delete_success#:#Export-Job erfolgreich gelöscht.
-personal_data_export_job_not_found#:#Export-Job nicht gefunden.
-personal_data_export_job_not_finished#:#Export-Job ist noch nicht abgeschlossen.
-personal_data_export_job_file_not_found#:#Export-Datei nicht gefunden.
+pdat_exp_title#:#Persönlicher Datenexport
+pdat_exp_add_export#:#Export erstellen
+pdat_exp_user_search#:#Benutzer
+pdat_exp_user_search_info#:#Login oder Name des Benutzers, dessen Daten exportiert werden sollen.
+pdat_exp_date_start#:#Startdatum
+pdat_exp_date_end#:#Enddatum
+pdat_exp_date_range#:#Zeitraum
+pdat_exp_timespan#:#Zeitraum auswählen
+pdat_exp_timespan_last_month#:#Letzter Monat
+pdat_exp_timespan_last_6_months#:#Letzte 6 Monate
+pdat_exp_timespan_last_year#:#Letztes Jahr
+pdat_exp_timespan_last_3_years#:#Letzte 3 Jahre
+pdat_exp_timespan_complete#:#Gesamter Zeitraum
+pdat_exp_timespan_custom#:#Benutzerdefinierter Zeitraum
+pdat_exp_format#:#Exportformat
+pdat_exp_html_byline#:#Mit diesem Format werden die exportierten Daten visuell und einfach verständlich dargestellt.
+pdat_exp_json_byline#:#Dieses Format ist für die automatisierte Weiterverarbeitung der Daten gedacht.
+pdat_exp_components#:#Komponenten
+pdat_exp_export_started#:#Der Exportvorgang wurde im Hintergrund gestartet.
+pdat_exp_provider_user_profile#:#Benutzerprofil
+pdat_exp_initiator#:#Initiator
+pdat_exp_subject#:#Betroffener
+pdat_exp_status#:#Status
+pdat_exp_created_at#:#Erstellt am
+pdat_exp_finished_at#:#Abgeschlossen am
+pdat_exp_file_size#:#Dateigröße
+pdat_exp_exports#:#Exporte
+pdat_exp_actions#:#Aktionen
+pdat_exp_download#:#Herunterladen
+pdat_exp_delete#:#Löschen
+pdat_exp_confirm_delete#:#Sind Sie sicher, dass Sie diesen Export-Job löschen möchten?
+pdat_exp_delete_success#:#Export-Job erfolgreich gelöscht.
+pdat_exp_job_not_found#:#Export-Job nicht gefunden.
+pdat_exp_job_not_finished#:#Export-Job ist noch nicht abgeschlossen.
+pdat_exp_job_file_not_found#:#Export-Datei nicht gefunden.
 
-personal_data_export_export_job_cleanup_title#:#Persönliche Datenexporte bereinigen
-personal_data_export_export_job_cleanup_description#:#Entfernt alle persönlichen Datenexporte, die mehr als 7 Tage alt sind.
-personal_data_export_export_job_runner_title#:#Personliche Datenexporte erstellen
-personal_data_export_export_job_runner_description#:#Führt alle neu erstellten persönlichen Datenexporte aus.
+pdat_exp_status_pending#:#Ausstehend
+pdat_exp_status_running#:#In Bearbeitung
+pdat_exp_status_finished#:#Abgeschlossen
+pdat_exp_status_failed#:#Fehlgeschlagen
+pdat_exp_status_cancelled#:#Abgebrochen
+
+pdat_exp_multi_delete#:#Ausgewählte löschen
+pdat_exp_confirm_multi_delete#:#Sind Sie sicher, dass Sie alle ausgewählten Exporte löschen möchten?
+pdat_exp_delete_multi_success#:#Ausgewählte Exporte wurden gelöscht.
+pdat_exp_filter_status#:#Status
+pdat_exp_filter_initiator#:#Initiator
+pdat_exp_filter_subject#:#Betroffener
+pdat_exp_no_entries_selected#:#Keine Einträge ausgewählt.
+
+pdat_exp_export_job_cleanup_title#:#Persönliche Datenexporte bereinigen
+pdat_exp_export_job_cleanup_description#:#Entfernt alle persönlichen Datenexporte, die mehr als 7 Tage alt sind.
+pdat_exp_export_job_runner_title#:#Personliche Datenexporte erstellen
+pdat_exp_export_job_runner_description#:#Führt alle neu erstellten persönlichen Datenexporte aus.

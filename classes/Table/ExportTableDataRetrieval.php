@@ -31,7 +31,7 @@ use ILIAS\Plugin\PersonalDataExport\Model\JobStatus;
 final class ExportTableDataRetrieval implements I\DataRetrieval
 {
     /** @var array<int, array<string, mixed>> */
-    private array $records;
+    private array $records = [];
 
     /** @var \ILIAS\UI\Component\Modal\RoundTrip[] */
     private array $modals = [];
@@ -43,42 +43,60 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         private readonly \ilCtrlInterface $ctrl,
         private readonly \ilPersonalDataExportPlugin $plugin,
     ) {
-        $this->records = $this->loadRecords();
     }
 
     /**
+     * @param array<string, mixed>|null $filter_data
      * @return array<int, array<string, mixed>>
      */
-    private function loadRecords(): array
+    private function loadRecords(?array $filter_data = null): array
     {
         $export_jobs = $this->repository->findAll();
 
         $rows = [];
+        $this->modals = [];
         foreach ($export_jobs as $export_job) {
-            $created_at = date('Y-m-d H:i', $export_job->getCreatedAt());
-            $status = $export_job->getStatus()->value;
+            $created_at_ts = $export_job->getCreatedAt();
+            $created_at = date('Y-m-d H:i', $created_at_ts);
+            $status = $export_job->getStatus()->getTranslation();
             $format = $export_job->getFormat();
-            $finished_at = $export_job->getFinishedAt() ? date('Y-m-d H:i', $export_job->getFinishedAt()) : '-';
+            $finished_at_ts = $export_job->getFinishedAt();
+            $finished_at = $finished_at_ts ? date('Y-m-d H:i', $finished_at_ts) : '-';
             $initiator = new \ilObjUser($export_job->getInitiatorId());
             $subject = new \ilObjUser($export_job->getSubjectId());
+
+            $initiator_login = $initiator->getLogin();
+            $subject_login = $subject->getLogin();
+
+            if ($filter_data !== null) {
+                if (isset($filter_data['status']) && $export_job->getStatus()->value !== $filter_data['status']) {
+                    continue;
+                }
+                if (isset($filter_data['initiator']) && stripos($initiator_login, $filter_data['initiator']) === false) {
+                    continue;
+                }
+                if (isset($filter_data['subject']) && stripos($subject_login, $filter_data['subject']) === false) {
+                    continue;
+                }
+            }
 
             $this->ctrl->setParameterByClass(\ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
             $download_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'download');
             $delete_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'delete');
 
-            $delete_button = $this->ui_factory->button()->primary($this->plugin->txt('personal_data_export_delete'), $delete_url);
+            $delete_button = $this->ui_factory->button()->primary($this->plugin->txt('pdat_exp_delete'), $delete_url);
             $delete_modal = $this->ui_factory->modal()->roundtrip(
-                $this->plugin->txt('personal_data_export_delete'),
-                [$this->ui_factory->messageBox()->info($this->plugin->txt('personal_data_export_confirm_delete'))]
+                $this->plugin->txt('pdat_exp_delete'),
+                [$this->ui_factory->messageBox()->info($this->plugin->txt('pdat_exp_confirm_delete'))]
             )->withActionButtons([$delete_button]);
 
             $this->modals[] = $delete_modal;
 
             $action_items = [];
             if ($export_job->getStatus() === JobStatus::FINISHED) {
-                $action_items[] = $this->ui_factory->link()->standard($this->plugin->txt('personal_data_export_download'), $download_url);
+                $action_items[] = $this->ui_factory->link()->standard($this->plugin->txt('pdat_exp_download'), $download_url);
             }
-            $action_items[] = $this->ui_factory->button()->shy($this->plugin->txt('personal_data_export_delete'), '#')->withOnClick($delete_modal->getShowSignal());
+            $action_items[] = $this->ui_factory->button()->shy($this->plugin->txt('pdat_exp_delete'), '#')->withOnClick($delete_modal->getShowSignal());
 
             $actions = $this->ui_factory->dropdown()->standard($action_items);
 
@@ -92,11 +110,13 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $rows[] = [
                 'id' => $export_job->getId(),
                 'created_at' => $created_at,
+                'created_at_ts' => $created_at_ts,
                 'status' => $status,
                 'format' => $format,
                 'finished_at' => $finished_at,
-                'initiator' => $initiator->getLogin(),
-                'subject' => $subject->getLogin(),
+                'finished_at_ts' => $finished_at_ts,
+                'initiator' => $initiator_login,
+                'subject' => $subject_login,
                 'file_size' => $file_size,
                 'actions' => $this->renderer->render($actions),
             ];
@@ -120,16 +140,27 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         Order $order,
         ?array $filter_data,
         ?array $additional_parameters
-    ): Generator
-    {
-        [$field, $dir] = $order->join([], fn ($ret, $k, $v) => [$k, $v]);
-        usort($this->records, static function ($a, $b) use ($field) {
-            $va = $a[$field] ?? null;
-            $vb = $b[$field] ?? null;
-            return $va <=> $vb;
-        });
-        if ($dir === 'DESC') {
-            $this->records = array_reverse($this->records);
+    ): Generator {
+        $this->records = $this->loadRecords($filter_data);
+
+        $field = $order->join([], fn($ret, $k, $v) => [$k, $v]);
+        if (!empty($field)) {
+            [$sort_field, $dir] = $field;
+
+            $mapping = [
+                'created_at' => 'created_at_ts',
+                'finished_at' => 'finished_at_ts'
+            ];
+            $sort_key = $mapping[$sort_field] ?? $sort_field;
+
+            usort($this->records, static function ($a, $b) use ($sort_key) {
+                $va = $a[$sort_key] ?? null;
+                $vb = $b[$sort_key] ?? null;
+                return $va <=> $vb;
+            });
+            if ($dir === Order::DESC) {
+                $this->records = array_reverse($this->records);
+            }
         }
 
         $this->records = array_slice($this->records, $range->getStart(), $range->getLength());
@@ -141,6 +172,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
     public function getTotalRowCount(?array $filter_data, ?array $additional_parameters): ?int
     {
-        return count($this->repository->findAll());
+        return count($this->loadRecords($filter_data));
     }
 }

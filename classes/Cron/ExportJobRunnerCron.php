@@ -28,7 +28,7 @@ use ilLogger;
 
 class ExportJobRunnerCron extends \ilCronJob
 {
-    public const ID = 'personal_data_export_export_job_runner';
+    public const ID = 'pdat_exp_export_job_runner';
 
     protected Container $dic;
     protected ilPersonalDataExportPlugin $plugin;
@@ -39,9 +39,9 @@ class ExportJobRunnerCron extends \ilCronJob
     public function __construct(Container $dic)
     {
         $this->dic = $dic;
-        $this->logger = $dic['plugin.personaldataexport.logger'];
-        $this->repository = $dic['plugin.personaldataexport.repository'];
-        $this->service = $dic['plugin.personaldataexport.service'];
+        $this->logger = $dic['plugin.pdat_exp.logger'];
+        $this->repository = $dic['plugin.pdat_exp.repository'];
+        $this->service = $dic['plugin.pdat_exp.service'];
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
     }
 
@@ -52,12 +52,12 @@ class ExportJobRunnerCron extends \ilCronJob
 
     public function getTitle(): string
     {
-        return $this->plugin->txt('personal_data_export_export_job_runner_title');
+        return $this->plugin->txt('pdat_exp_export_job_runner_title');
     }
 
     public function getDescription(): string
     {
-        return $this->plugin->txt('personal_data_export_export_job_runner_description');
+        return $this->plugin->txt('pdat_exp_export_job_runner_description');
     }
 
     public function hasAutoActivation(): bool

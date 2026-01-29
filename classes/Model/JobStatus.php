@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Model;
 
+use ilPersonalDataExportPlugin;
+
 enum JobStatus: string
 {
     case PENDING = 'pending';
@@ -25,4 +27,22 @@ enum JobStatus: string
     case FINISHED = 'finished';
     case FAILED = 'failed';
     case CANCELLED = 'cancelled';
+
+    public static function getStatuses(): array
+    {
+        return array_map(static fn(JobStatus $s) => $s->value, self::cases());
+    }
+
+    public function getTranslation(): string
+    {
+        return ilPersonalDataExportPlugin::getInstance()->txt('pdat_exp_status_' . $this->value);
+    }
+
+    public static function getStatusesWithLabel(): array
+    {
+        return array_combine(
+            self::getStatuses(),
+            array_map(static fn(JobStatus $s) => $s->getTranslation(), self::cases())
+        );
+    }
 }
