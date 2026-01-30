@@ -21,18 +21,13 @@ namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 class Attachment
 {
     public function __construct(
-        public string $sourceAbsolutePath,
+        public string $sourcePath,
         public string $targetFileName
     ) {}
 
-    public function __toString(): string
+    public function getSourcePath(): string
     {
-        return $this->targetFileName;
-    }
-
-    public function getSourceAbsolutePath(): string
-    {
-        return $this->sourceAbsolutePath;
+        return $this->sourcePath;
     }
 
     public function getTargetFileName(): string

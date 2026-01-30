@@ -62,13 +62,14 @@ class ExportJobService
                 ExportFormat::from($job->getFormat())
             );
 
+            $current_lang = $this->dic->language();
             $collector = $this->plugin->getProviderCollector();
             $export_groups = [];
 
             foreach ($providers_ids as $provider_id) {
                 $provider = $collector->getProvider($provider_id);
                 if ($provider) {
-                    $export_groups[] = $provider->export($export_request);
+                    $export_groups[] = $provider->export($export_request, $current_lang);
                 }
             }
 
@@ -81,7 +82,7 @@ class ExportJobService
             if ($job->getFormat() === ExportFormat::JSON->value) {
                 $formatter = new JsonExportFormatter($filesystem);
             } else {
-                $formatter = new HtmlExportFormatter($filesystem, $this->plugin);
+                $formatter = new HtmlExportFormatter($filesystem, $this->plugin, $this->dic->language());
             }
 
             $file_path = $formatter->format($export_groups, $storage_dir, $job->getId());

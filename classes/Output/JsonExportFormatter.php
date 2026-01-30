@@ -76,8 +76,8 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         foreach ($group->getAttachments() as $attachment) {
-            if (file_exists($attachment->getSourceAbsolutePath())) {
-                $content = file_get_contents($attachment->getSourceAbsolutePath());
+            if (file_exists($attachment->getSourcePath())) {
+                $content = file_get_contents($attachment->getSourcePath());
                 $this->filesystem->write($base_dir . "/" . $current_path . $attachment->getTargetFileName(), $content);
             }
         }

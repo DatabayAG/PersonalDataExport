@@ -36,5 +36,5 @@ interface ExportProvider
     /**
      *  Returns export data.
      */
-    public function export(ExportRequest $request): ExportGroup;
+    public function export(ExportRequest $request, \ilLanguage $lng): ExportGroup;
 }

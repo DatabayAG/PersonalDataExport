@@ -121,15 +121,12 @@
     <ul class='list-group'>
         <!-- BEGIN attachment_item -->
         <li class='list-group-item'>
-            <!-- BEGIN attachment_image -->
-            <img src='{IMAGE_BASE64}'><br>
-            <!-- END attachment_image -->
-            <!-- BEGIN attachment_link -->
-            <a href='{ATTACHMENT_HREF}'>{ATTACHMENT_NAME}</a>
-            <!-- END attachment_link -->
             <!-- BEGIN attachment_text -->
-            {ATTACHMENT_NAME_TEXT}
+            {ATTACHMENT_NAME_TEXT}<br>
             <!-- END attachment_text -->
+            <!-- BEGIN attachment_image -->
+            <img src='{IMAGE_BASE64}'>
+            <!-- END attachment_image -->
         </li>
         <!-- END attachment_item -->
     </ul>

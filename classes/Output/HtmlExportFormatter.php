@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\Base64Attachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ilPersonalDataExportPlugin;
@@ -28,11 +29,13 @@ class HtmlExportFormatter implements ExportFormatter
 
     private Filesystem $filesystem;
     private ilPersonalDataExportPlugin $plugin;
+    private \ilLanguage $language;
 
-    public function __construct(Filesystem $filesystem, ilPersonalDataExportPlugin $plugin)
+    public function __construct(Filesystem $filesystem, ilPersonalDataExportPlugin $plugin, \ilLanguage $lng)
     {
         $this->filesystem = $filesystem;
         $this->plugin = $plugin;
+        $this->language = $lng;
     }
 
     /**
@@ -83,10 +86,10 @@ class HtmlExportFormatter implements ExportFormatter
     {
         $tpl = $this->plugin->getTemplate('tpl.export_group.html');
         $tpl->setVariable('TITLE', $group->title);
-        $tpl->setVariable('TXT_BACK', $this->plugin->txt('back'));
+        $tpl->setVariable('TXT_BACK', $this->language->txt('back'));
         $tpl->setVariable('BACK_HREF', '../index.html');
 
-        if (!empty($group->getAttributes())) {
+        if ($group->getAttributes()) {
             $tpl->setCurrentBlock('attributes_table');
             foreach ($group->getAttributes() as $attribute) {
                 $value = $attribute->getValue();
@@ -102,30 +105,15 @@ class HtmlExportFormatter implements ExportFormatter
             $tpl->parseCurrentBlock();
         }
 
-        if (!empty($group->getAttachments())) {
+        if ($group->getAttachments()) {
             $tpl->setCurrentBlock('attachments_section');
-            $tpl->setVariable('TXT_ATTACHMENTS', $this->plugin->txt('attachments'));
+            $tpl->setVariable('TXT_ATTACHMENTS', $this->language->txt('attachments'));
             foreach ($group->getAttachments() as $attachment) {
-                if (file_exists($attachment->getSourceAbsolutePath())) {
-                    $target_file = $attachment->getTargetFileName();
-
-                    $content_to_copy = file_get_contents($attachment->getSourceAbsolutePath());
-                    $this->filesystem->write($current_dir . "/" . $target_file, $content_to_copy);
-
-                    $tpl->setCurrentBlock('attachment_item');
-                    if ($this->isImage($target_file)) {
-                        $base64 = $this->getBase64Image($attachment->getSourceAbsolutePath());
-                        $tpl->setCurrentBlock('attachment_image');
-                        $tpl->setVariable('IMAGE_BASE64', $base64);
-                        $tpl->parseCurrentBlock();
-
-                        $tpl->setCurrentBlock('attachment_text');
-                        $tpl->setVariable('ATTACHMENT_NAME_TEXT', $target_file);
-                    } else {
-                        $tpl->setCurrentBlock('attachment_link');
-                        $tpl->setVariable('ATTACHMENT_HREF', $target_file);
-                        $tpl->setVariable('ATTACHMENT_NAME', $target_file);
-                    }
+                if ($attachment instanceof Base64Attachment) {
+                    $tpl->setCurrentBlock('attachment_image');
+                    $tpl->setVariable('IMAGE_BASE64', $attachment->getContent());
+                    $tpl->setCurrentBlock('attachment_text');
+                    $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getTargetFileName());
                     $tpl->parseCurrentBlock();
                     $tpl->setCurrentBlock('attachment_item');
                     $tpl->parseCurrentBlock();
