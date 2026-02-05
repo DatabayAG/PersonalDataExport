@@ -202,19 +202,6 @@ Technisch gelten hohe Anforderungen: Zugriffsschutz aller Aktionen und Dateien, 
 
 ## TODO: Implementierung der Komponenten
 
-### Lernfortschritte (Provider: LearningProgressProvider)
-
-**API:** `\ilTrQuery` ?
-
-  ```php
-  $lp_status = \ilTrQuery::getObjectsDataForUser($userId, ...);
-  ```
-
-### Zertifikate (Provider: CertificateProvider)
-
-**API:** `...` ?  
-Müssen hier PDF-Dateien generiert oder kopiert werden?
-
 ### Foren (Provider: ForumProvider)
 
 - **API:** `ilObjForum` / `ilForumPost` ?

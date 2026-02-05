@@ -86,9 +86,9 @@ class ExportJobService
                 $formatter = new HtmlExportFormatter($filesystem, $this->plugin, $this->dic->language());
             }
 
-            $file_path = $formatter->format($export_groups, $storage_dir, $job->getId());
+            $zip_file_path = $formatter->formatAndZip($export_groups, $storage_dir, $job->getId());
 
-            $job->finished($file_path);
+            $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
 
             $this->sendNotification($job);
@@ -121,7 +121,6 @@ class ExportJobService
         $dir = dirname($relative_path);
 
         if ($filesystem->has($relative_path) && $filesystem->hasDir($dir)) {
-            //$filesystem->delete($relative_path);
             $filesystem->deleteDir($dir);
         }
 

@@ -38,7 +38,7 @@ class JsonExportFormatter implements ExportFormatter
      * @param int $job_id
      * @return string Final ZIP file path
      */
-    public function format(array $groups, string $storage_dir, int $job_id): string
+    public function formatAndZip(array $groups, string $storage_dir, int $job_id): string
     {
         $temp_dir = $storage_dir . "/json_temp";
         if (!$this->filesystem->hasDir($temp_dir)) {
