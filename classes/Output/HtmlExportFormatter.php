@@ -21,6 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\Base64Attachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
 use ilPersonalDataExportPlugin;
 
 class HtmlExportFormatter implements ExportFormatter
@@ -109,15 +110,22 @@ class HtmlExportFormatter implements ExportFormatter
             $tpl->setCurrentBlock('attachments_section');
             $tpl->setVariable('TXT_ATTACHMENTS', $this->language->txt('attachments'));
             foreach ($group->getAttachments() as $attachment) {
-                if ($attachment instanceof Base64Attachment) {
-                    $tpl->setCurrentBlock('attachment_image');
-                    $tpl->setVariable('IMAGE_BASE64', $attachment->getContent());
-                    $tpl->setCurrentBlock('attachment_text');
-                    $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getTargetFileName());
-                    $tpl->parseCurrentBlock();
-                    $tpl->setCurrentBlock('attachment_item');
-                    $tpl->parseCurrentBlock();
+
+                $tpl->setCurrentBlock('attachment_image');
+                if ($attachment instanceof FileAttachment) {
+                    $this->filesystem->write(
+                        $current_dir . "/" . $attachment->getName(),
+                        file_get_contents($attachment->getSource())
+                    );
+                    $tpl->setVariable('IMAGE_SRC', $attachment->getName());
+                } else if ($attachment instanceof Base64Attachment) {
+                    $tpl->setVariable('IMAGE_SRC', $attachment->getSource());
                 }
+                $tpl->setCurrentBlock('attachment_text');
+                $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getName());
+                $tpl->parseCurrentBlock();
+                $tpl->setCurrentBlock('attachment_item');
+                $tpl->parseCurrentBlock();
             }
             $tpl->setCurrentBlock('attachments_section');
             $tpl->parseCurrentBlock();
