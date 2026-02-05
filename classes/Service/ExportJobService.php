@@ -62,6 +62,7 @@ class ExportJobService
                 ExportFormat::from($job->getFormat())
             );
 
+            $db = $this->dic->database();
             $current_lang = $this->dic->language();
             $collector = $this->plugin->getProviderCollector();
             $export_groups = [];
@@ -69,7 +70,7 @@ class ExportJobService
             foreach ($providers_ids as $provider_id) {
                 $provider = $collector->getProvider($provider_id);
                 if ($provider) {
-                    $export_groups[] = $provider->export($export_request, $current_lang);
+                    $export_groups[] = $provider->export($db, $export_request, $current_lang);
                 }
             }
 

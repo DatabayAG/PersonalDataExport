@@ -202,36 +202,18 @@ Technisch gelten hohe Anforderungen: Zugriffsschutz aller Aktionen und Dateien, 
 
 ## TODO: Implementierung der Komponenten
 
-### Profildaten (Provider: UserProfileProvider)
-
-- **Datenquelle:** die Getter des ilObjUser.
-- **User Defined Fields:** Über `ilUserDefinedFields::_getInstance()->getDefinitions()`.
-- **Export:** Ein ExportGroup "Profile" mit Key-Values.
-
 ### Lernfortschritte (Provider: LearningProgressProvider)
 
 **API:** `\ilTrQuery` ?
 
   ```php
-  $lpStatus = \ilTrQuery::getObjectsDataForUser($userId, ...);
-  foreach ($lpStatus as $item) {
-      yield new ExportGroup("Course: " . $item['title'], [
-          'status' => $item['status_text'],
-          'percentage' => $item['percentage'],
-          'last_access' => $item['last_access']
-      ]);
-  }
+  $lp_status = \ilTrQuery::getObjectsDataForUser($userId, ...);
   ```
 
 ### Zertifikate (Provider: CertificateProvider)
 
 **API:** `...` ?  
-Frage: Müssen hier PDF-Dateien generiert oder kopiert werden?
-
-### Badges (Provider: BadgeProvider)
-
-**API:** `\ilBadgeHandler` ?  
-Wenn Badges kleine Grafiken enthalten, könnten diese als Base64 in das HTML eingebettet werden.
+Müssen hier PDF-Dateien generiert oder kopiert werden?
 
 ### Foren (Provider: ForumProvider)
 
