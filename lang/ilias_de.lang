@@ -57,3 +57,6 @@ pdat_exp_export_job_runner_description#:#Führt alle neu erstellten persönliche
 
 pdat_exp_mail_finished_subject#:#Exportvorgang für %s abgeschlossen
 pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins oder über diesen link: %s heruntergeladen werden.
+pdat_exp_mail#:#E-Mail versenden
+pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
+pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.

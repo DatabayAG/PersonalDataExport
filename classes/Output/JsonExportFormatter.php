@@ -20,6 +20,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
 
 class JsonExportFormatter implements ExportFormatter
 {
@@ -76,9 +77,13 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         foreach ($group->getAttachments() as $attachment) {
-            if (file_exists($attachment->getSourcePath())) {
-                $content = file_get_contents($attachment->getSourcePath());
-                $this->filesystem->write($base_dir . "/" . $current_path . $attachment->getTargetFileName(), $content);
+            $filepath = $base_dir . "/" . $current_path;
+            if (file_exists($attachment->getSource())) {
+                $content = file_get_contents($attachment->getSource());
+                $this->filesystem->write($filepath . $attachment->getName(), $content);
+            } else {
+                $filename = $attachment->getName() . ".webp";
+                $this->filesystem->write($filepath . $filename, base64_decode($attachment->getSource()));
             }
         }
 
@@ -97,6 +102,9 @@ class JsonExportFormatter implements ExportFormatter
         ];
 
         foreach ($group->getAttributes() as $attribute) {
+            if ($attribute instanceof ExportGroupDivider) {
+                continue;
+            }
             $data['attributes'][$attribute->getKey()] = $attribute->getValue();
         }
 
@@ -105,7 +113,7 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         foreach ($group->getAttachments() as $attachment) {
-            $data['attachments'][] = $attachment->getTargetFileName();
+            $data['attachments'][] = $attachment->getName();
         }
 
         return $data;

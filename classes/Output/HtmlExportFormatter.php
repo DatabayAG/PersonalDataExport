@@ -21,6 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\Base64Attachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
 use ilPersonalDataExportPlugin;
 
@@ -93,13 +94,22 @@ class HtmlExportFormatter implements ExportFormatter
         if ($group->getAttributes()) {
             $tpl->setCurrentBlock('attributes_table');
             foreach ($group->getAttributes() as $attribute) {
-                $value = $attribute->getValue();
-                if (is_array($value)) {
-                    $value = json_encode($value);
+                if ($attribute instanceof ExportGroupDivider) {
+                    $tpl->setCurrentBlock('divider_row');
+                    if ($attribute->getTitle()) {
+                        $tpl->setVariable('DIVIDER_TITLE', htmlspecialchars($attribute->getTitle()));
+                    }
+                } else {
+                    $value = $attribute->getValue();
+                    if (is_array($value)) {
+                        $value = json_encode($value);
+                    }
+                    $tpl->setCurrentBlock('attribute_row');
+                    $tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
+                    $tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
                 }
-                $tpl->setCurrentBlock('attribute_row');
-                $tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
-                $tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
+                $tpl->parseCurrentBlock();
+                $tpl->setCurrentBlock('row');
                 $tpl->parseCurrentBlock();
             }
             $tpl->setCurrentBlock('attributes_table');

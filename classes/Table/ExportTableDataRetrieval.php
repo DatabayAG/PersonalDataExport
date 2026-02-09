@@ -95,6 +95,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
             $this->ctrl->setParameterByClass(\ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
             $download_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'download');
+            $mail_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'mail');
             $delete_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'delete');
 
             $delete_button = $this->ui_factory->button()->primary($this->plugin->txt('pdat_exp_delete'), $delete_url);
@@ -108,6 +109,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $action_items = [];
             if ($export_job->getStatus() === JobStatus::FINISHED) {
                 $action_items[] = $this->ui_factory->link()->standard($this->plugin->txt('pdat_exp_download'), $download_url);
+                $action_items[] = $this->ui_factory->link()->standard($this->plugin->txt('pdat_exp_mail'), $mail_url);
             }
             $action_items[] = $this->ui_factory->button()->shy($this->plugin->txt('pdat_exp_delete'), '#')->withOnClick($delete_modal->getShowSignal());
 

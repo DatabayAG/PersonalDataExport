@@ -40,6 +40,7 @@ use ILIAS\UI\URLBuilder;
 final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 {
     private Container $dic;
+    private ilCtrl $ctrl;
     protected WrapperFactory $wrapper;
     protected RefineryFactory $refinery;
     private ExportFormBuilder $form_builder;
@@ -48,6 +49,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         global $DIC;
         $this->dic = $DIC;
+        $this->ctrl = $DIC->ctrl();
         $this->wrapper = $DIC->http()->wrapper();
         $this->refinery = $DIC->refinery();
         $plugin = \ilPersonalDataExportPlugin::getInstance();
@@ -61,6 +63,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             'create' => $this->create(),
             'save' => $this->save(),
             'download' => $this->download(),
+            'mail' => $this->mail(),
             'delete' => $this->delete(),
             'multiDelete' => $this->multiDelete(),
             default => $this->list(),
@@ -265,6 +268,54 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         \ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
+    }
+
+    private function mail(): void
+    {
+        /** @var ExportJobDatabaseRepository $repository */
+        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $export_job = $repository->findById($this->retrieveJobId());
+
+        $plugin = $this->getPluginObject();
+
+        if (!$export_job) {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
+            $this->dic->ctrl()->redirect($this, 'list');
+        }
+
+        if ($export_job->getStatus() !== JobStatus::FINISHED) {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_finished'), true);
+            $this->dic->ctrl()->redirect($this, 'list');
+        }
+
+        $file_path = $export_job->getFilePath();
+        if (empty($file_path) || !file_exists($file_path)) {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_file_not_found'), true);
+            $this->dic->ctrl()->redirect($this, 'list');
+        }
+
+        $subject_user = new \ilObjUser($export_job->getSubjectId());
+        $subject_login = $subject_user->getLogin();
+
+        $mail = new ilMail($export_job->getInitiatorId());
+
+        $attachment = new ilFileDataMail($export_job->getInitiatorId());
+
+        $attachment_name = "Export_" . $subject_user->getLogin() . "_" . date('Y-m-d_H-i-s') . ".zip";
+        $attachment->copyAttachmentFile($export_job->getFilePath(), $attachment_name);
+
+        $mail->persistToStage(
+            $export_job->getInitiatorId(),
+            [$attachment_name],
+            $subject_login,
+            '',
+            '',
+            $plugin->txt('pdat_exp_mail_subject'),
+            $plugin->txt('pdat_exp_mail_message'),
+            false
+        );
+
+        $this->ctrl->redirectToURL('ilias.php?baseClass=ilMailGUI&type=search_res');
     }
 
     private function delete(): void

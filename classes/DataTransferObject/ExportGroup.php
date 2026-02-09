@@ -21,7 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 class ExportGroup {
     public function __construct(
         public readonly string $title,
-        /** @var ExportGroupAttribute[] */
+        /** @var ExportGroupAttribute[]|ExportGroupDivider[] */
         private array $attributes = [],
         /** @var self[] */
         private array $subGroups = [],
@@ -29,9 +29,15 @@ class ExportGroup {
         private array $attachments = []
     ) {}
 
-    public function addAttribute(ExportGroupAttribute $attribute): self
+    public function addAttribute(ExportGroupAttribute|ExportGroupDivider $attribute): self
     {
         $this->attributes[] = $attribute;
+        return $this;
+    }
+
+    public function addDivider(?string $title = ''): self
+    {
+        $this->attributes[] = new ExportGroupDivider($title);
         return $this;
     }
 
@@ -47,7 +53,7 @@ class ExportGroup {
         return $this;
     }
 
-    /** @return ExportGroupAttribute[] */
+    /** @return ExportGroupAttribute[]|ExportGroupDivider[] */
     public function getAttributes(): array
     {
         return $this->attributes;
