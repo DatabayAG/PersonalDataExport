@@ -77,3 +77,11 @@ pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
 pdat_exp_title#:#Personal Data Export
 pdat_exp_about_title#:#About this download
 pdat_exp_about_info#:#The information in this download is divided into various components such as user data, forum content, certificates, etc. Each component is located in its own folder and has its own index.html file.<br>All attachments (images, PDFs, etc.) are available as separate files, and images are also displayed within the body text.<br><br>The export is designed so that you can navigate through all the content from here.
+
+pdat_exp_badge_received#:#Badges Received
+pdat_exp_badge_received_on#:#Received on
+pdat_exp_badge_issued#:#Badges Issued
+pdat_exp_badge_issued_on#:#Awarded on
+
+pdat_exp_draft#:#Draft
+pdat_exp_post#:#Reply
