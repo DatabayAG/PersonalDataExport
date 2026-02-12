@@ -6,7 +6,9 @@ pdat_exp_date_start#:#Start Date
 pdat_exp_date_end#:#End Date
 pdat_exp_date_range#:#Date Range
 pdat_exp_timespan#:#Timespan
+pdat_exp_timespan_last_week#:#Last Week
 pdat_exp_timespan_last_month#:#Last Month
+pdat_exp_timespan_last_3_months#:#Last 3 Months
 pdat_exp_timespan_last_6_months#:#Last 6 Months
 pdat_exp_timespan_last_year#:#Last Year
 pdat_exp_timespan_last_3_years#:#Last 3 Years
@@ -15,6 +17,17 @@ pdat_exp_timespan_custom#:#Custom Date Range
 pdat_exp_format#:#Export Format
 pdat_exp_html_byline#:#With this format the exported data is visually and easily understandable.
 pdat_exp_json_byline#:#This format is designed for automated processing of the data.
+pdat_exp_lang#:#Language
+pdat_exp_lang_subject#:#Language of the subject user
+pdat_exp_lang_initiator#:#Language of the initiation user
+pdat_exp_lang_custom#:#Custom language
+pdat_exp_your_lang#:#Your current language
+pdat_exp_choose_lang#:#Choose language
+pdat_exp_date_rep#:#Date format
+pdat_exp_date_rep_initiator#:#Date format of the initiation user
+pdat_exp_date_rep_subject#:#Date format of the subject user
+pdat_exp_date_rep_utc#:#UTC (Coordinated Universal Time)
+pdat_exp_your_date_rep#:#Your current date format
 pdat_exp_components#:#Components
 pdat_exp_export_started#:#Export process has been started in the background.
 pdat_exp_provider_user_profile#:#User Profile
@@ -56,7 +69,11 @@ pdat_exp_export_job_runner_title#:#Create Personal Data Export
 pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.
 
 pdat_exp_mail_finished_subject#:#Export process for %s completed
-pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard or via this link: %s.
+pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard: %s
 pdat_exp_mail#:#Mail
 pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
+
+pdat_exp_title#:#Personal Data Export
+pdat_exp_about_title#:#About this download
+pdat_exp_about_info#:#The information in this download is organized into distinct components such as Userdata, Forum-Content, Certificates, etc. Each component has been stored in its own unique folder and is accompanied by its own index.html file.<br>All related attachments are available as separate files and images are additionally displayed directly inline for convenience.<br><br>We've designed it so that you can navigate through everything starting from here (the main index.html file).

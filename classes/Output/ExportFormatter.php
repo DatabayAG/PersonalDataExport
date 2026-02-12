@@ -28,5 +28,5 @@ interface ExportFormatter
      * @param int $job_id
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id): string;
+    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string;
 }

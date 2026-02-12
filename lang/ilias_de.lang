@@ -6,7 +6,9 @@ pdat_exp_date_start#:#Startdatum
 pdat_exp_date_end#:#Enddatum
 pdat_exp_date_range#:#Zeitraum
 pdat_exp_timespan#:#Zeitraum auswählen
+pdat_exp_timespan_last_week#:#Letzte Woche
 pdat_exp_timespan_last_month#:#Letzter Monat
+pdat_exp_timespan_last_3_months#:#Letzte 3 Monate
 pdat_exp_timespan_last_6_months#:#Letzte 6 Monate
 pdat_exp_timespan_last_year#:#Letztes Jahr
 pdat_exp_timespan_last_3_years#:#Letzte 3 Jahre
@@ -15,6 +17,17 @@ pdat_exp_timespan_custom#:#Benutzerdefinierter Zeitraum
 pdat_exp_format#:#Exportformat
 pdat_exp_html_byline#:#Mit diesem Format werden die exportierten Daten visuell und einfach verständlich dargestellt.
 pdat_exp_json_byline#:#Dieses Format ist für die automatisierte Weiterverarbeitung der Daten gedacht.
+pdat_exp_lang#:#Sprache
+pdat_exp_lang_subject#:#Sprache des Betroffenen
+pdat_exp_lang_initiator#:#Sprache des Initiators
+pdat_exp_lang_custom#:#Benutzerdefinierte Sprache
+pdat_exp_your_lang#:#Ihre aktuelle Sprache
+pdat_exp_choose_lang#:#Sprache auswählen
+pdat_exp_date_rep#:#Datumsformat
+pdat_exp_date_rep_initiator#:#Datumsformat des Initiators
+pdat_exp_date_rep_subject#:#Datumsformat des Betroffenen
+pdat_exp_date_rep_utc#:#UTC (Koordinierte Weltzeit)
+pdat_exp_your_date_rep#:#Ihre aktuelle Datumsformatierung
 pdat_exp_components#:#Komponenten
 pdat_exp_export_started#:#Der Exportvorgang wurde im Hintergrund gestartet.
 pdat_exp_provider_user_profile#:#Benutzerprofil
@@ -56,7 +69,11 @@ pdat_exp_export_job_runner_title#:#Personliche Datenexporte erstellen
 pdat_exp_export_job_runner_description#:#Führt alle neu erstellten persönlichen Datenexporte aus.
 
 pdat_exp_mail_finished_subject#:#Exportvorgang für %s abgeschlossen
-pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins oder über diesen link: %s heruntergeladen werden.
+pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins heruntergeladen werden: %s
 pdat_exp_mail#:#E-Mail versenden
 pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
+
+pdat_exp_title#:#Export personenbezogener Daten
+pdat_exp_about_title#:#Über diesen Download
+pdat_exp_about_info#:#Die Informationen in diesem Download sind in verschiedene Komponenten wie Benutzerdaten, Forum-Inhalte, Zertifikate usw. unterteilt. Jede Komponente befindet sich in einem eigenen Ordner und verfügt über eine eigene index.html-Datei.<br>Alle zugehörigen Anhänge sind als separate Dateien verfügbar, und Bilder werden zur besseren Übersichtlichkeit direkt im Fließtext mit angezeigt.<br><br>Wir haben die Navigation so gestaltet, dass Sie von hier aus (der Hauptdatei index.html) durch alle Inhalte navigieren können.

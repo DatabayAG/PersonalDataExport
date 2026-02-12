@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
+use ILIAS\Data\DateFormat\DateFormat;
+
 class ProviderCollector
 {
     /** @var ExportProvider[] */
@@ -50,13 +52,13 @@ class ProviderCollector
                     continue;
                 }
 
-                $provider = new $class_name();
-                if (!$provider instanceof ExportProvider) {
+                $provider_id = $class_name::getProviderId();
+                if (!$provider_id) {
                     // error logging
                     continue;
                 }
 
-                $this->addProvider($provider);
+                $this->addProvider($provider_id, $class_name);
 
             } catch (\Throwable $e) {
                 // error logging
@@ -65,9 +67,9 @@ class ProviderCollector
         }
     }
 
-    public function addProvider(ExportProvider $provider): void
+    public function addProvider(string $provider_id, string $provider_class): void
     {
-        $this->providers[$provider->getProviderId()] = $provider;
+        $this->providers[$provider_id] = $provider_class;
     }
 
     /**
@@ -78,8 +80,21 @@ class ProviderCollector
         return $this->providers;
     }
 
-    public function getProvider(string $id): ?ExportProvider
+    public function getProvider(
+        string $id,
+        \ilDBInterface $db,
+        \ilLanguage $lng,
+        DateFormat $date_format,
+        string $timezone
+    ): ?PreparedExportProvider
     {
-        return $this->providers[$id] ?? null;
+        $provider_class = $this->providers[$id];
+
+        return new $provider_class(
+            $db,
+            $lng,
+            $date_format,
+            $timezone
+        );
     }
 }

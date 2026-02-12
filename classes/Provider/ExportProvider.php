@@ -26,15 +26,15 @@ interface ExportProvider
     /**
      * Unique ID of the provider (e.g. "core_user_profile" or "plugin_xy_cert")
      */
-    public function getProviderId(): string;
+    public static function getProviderId(): string;
 
     /**
      * Name of the provider to be displayed in the UI
      */
-    public function getProviderName(\ilLanguage $lng): string;
+    public static function getProviderName(\ilLanguage $lng): string;
 
     /**
      *  Returns export data.
      */
-    public function export(\ilDBInterface $db, ExportRequest $request, \ilLanguage $lng): ExportGroup;
+    public function export(ExportRequest $request): ExportGroup;
 }

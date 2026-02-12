@@ -65,6 +65,16 @@ if (!$ilDB->tableExists($table_name)) {
             'length' => 255,
             'notnull' => true
         ],
+        'language' => [
+            'type' => ildbConstants::T_TEXT,
+            'length' => 32,
+            'notnull' => false
+        ],
+        'date_representation' => [
+            'type' => ildbConstants::T_TEXT,
+            'length' => 32,
+            'notnull' => false
+        ],
     ];
 
     $ilDB->createTable($table_name, $fields);

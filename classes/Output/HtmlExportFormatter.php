@@ -23,6 +23,8 @@ use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 use ilPersonalDataExportPlugin;
 
 class HtmlExportFormatter implements ExportFormatter
@@ -44,9 +46,10 @@ class HtmlExportFormatter implements ExportFormatter
      * @param ExportGroup[] $groups
      * @param string $storage_dir
      * @param int $job_id
+     * @param string $date_string
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id): string
+    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string
     {
         $temp_dir = $storage_dir . "/html_temp";
         if (!$this->filesystem->hasDir($temp_dir)) {
@@ -54,7 +57,9 @@ class HtmlExportFormatter implements ExportFormatter
         }
 
         $tpl = $this->plugin->getTemplate('tpl.export_index.html');
-        $tpl->setVariable('TITLE', 'Personal Data Export');
+        $tpl->setVariable('ABOUT_TITLE', $this->plugin->txt('pdat_exp_about_title'));
+        $tpl->setVariable('ABOUT_INFO', $this->plugin->txt('pdat_exp_about_info'));
+        $tpl->setVariable('TITLE', $this->plugin->txt('pdat_exp_title'));
 
         foreach ($groups as $group) {
             $group_dir_name = $this->sanitizeFileName($group->title);
@@ -120,20 +125,37 @@ class HtmlExportFormatter implements ExportFormatter
             $tpl->setCurrentBlock('attachments_section');
             $tpl->setVariable('TXT_ATTACHMENTS', $this->language->txt('attachments'));
             foreach ($group->getAttachments() as $attachment) {
-
-                $tpl->setCurrentBlock('attachment_image');
-                if ($attachment instanceof FileAttachment) {
+                $filename = $attachment->getName();
+                if ($attachment instanceof ImageAttachment) {
                     $this->filesystem->write(
-                        $current_dir . "/" . $attachment->getName(),
+                        $current_dir . "/" . $filename,
                         file_get_contents($attachment->getSource())
                     );
-                    $tpl->setVariable('IMAGE_SRC', $attachment->getName());
-                } else if ($attachment instanceof Base64Attachment) {
-                    $tpl->setVariable('IMAGE_SRC', $attachment->getSource());
+                    $tpl->setCurrentBlock('attachment_image');
+                    $tpl->setVariable('IMAGE_SRC', $filename);
+                    $tpl->parseCurrentBlock();
+                    $tpl->setCurrentBlock('attachment_text');
+                    $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getName());
+                    $tpl->parseCurrentBlock();
+                } elseif ($attachment instanceof PdfAttachment) {
+                    $this->filesystem->write(
+                        $current_dir . "/" . $filename,
+                        file_get_contents($attachment->getSource())
+                    );
+                    $tpl->setCurrentBlock('attachment_pdf');
+                    $tpl->setVariable('PDF_HREF', $filename);
+                    $tpl->setVariable('PDF_NAME', $filename);
+                    $tpl->parseCurrentBlock();
+                } elseif ($attachment instanceof FileAttachment) {
+                    $this->filesystem->write(
+                        $current_dir . "/" . $filename,
+                        file_get_contents($attachment->getSource())
+                    );
+                    $tpl->setCurrentBlock('attachment_file');
+                    $tpl->setVariable('FILE_HREF', $filename);
+                    $tpl->setVariable('FILE_NAME', $filename);
+                    $tpl->parseCurrentBlock();
                 }
-                $tpl->setCurrentBlock('attachment_text');
-                $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getName());
-                $tpl->parseCurrentBlock();
                 $tpl->setCurrentBlock('attachment_item');
                 $tpl->parseCurrentBlock();
             }

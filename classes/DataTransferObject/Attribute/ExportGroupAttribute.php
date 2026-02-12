@@ -18,20 +18,9 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class FileAttachment implements Attachment
+interface ExportGroupAttribute
 {
-    public function __construct(
-        public string $source_path,
-        public string $file_name
-    ) {}
+    public function getKey(): string;
 
-    public function getSource(): string
-    {
-        return $this->source_path;
-    }
-
-    public function getName(): string
-    {
-        return $this->file_name;
-    }
+    public function getValue(): string;
 }

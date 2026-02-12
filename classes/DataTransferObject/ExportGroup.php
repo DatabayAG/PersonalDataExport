@@ -53,6 +53,36 @@ class ExportGroup {
         return $this;
     }
 
+    public function addStringAttribute(string $key, string $value): self
+    {
+        $this->attributes[] = new ExportGroupStringAttribute($key, $value);
+        return $this;
+    }
+
+    public function addDateAttribute(string $key, ExportDateTime $value, string $format = 'Y-m-d', string $timezone = 'UTC'): self
+    {
+        $this->attributes[] = new ExportGroupDateAttribute($key, $value, $format, $timezone);
+        return $this;
+    }
+
+    public function addImageAttachment(ImageAttachment $attachment): self
+    {
+        $this->attachments[] = $attachment;
+        return $this;
+    }
+
+    public function addPdfAttachment(PdfAttachment $attachment): self
+    {
+        $this->attachments[] = $attachment;
+        return $this;
+    }
+
+    public function addFileAttachment(FileAttachment $attachment): self
+    {
+        $this->attachments[] = $attachment;
+        return $this;
+    }
+
     /** @return ExportGroupAttribute[]|ExportGroupDivider[] */
     public function getAttributes(): array
     {

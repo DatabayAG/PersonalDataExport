@@ -114,4 +114,9 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
         return $this->provider_collector;
     }
+
+    public function getPrefix(): string
+    {
+        return 'ui_uihk_' . $this->getId();
+    }
 }

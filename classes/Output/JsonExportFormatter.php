@@ -37,9 +37,10 @@ class JsonExportFormatter implements ExportFormatter
      * @param ExportGroup[] $groups
      * @param string $storage_dir
      * @param int $job_id
+     * @param string $date_string
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id): string
+    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string
     {
         $temp_dir = $storage_dir . "/json_temp";
         if (!$this->filesystem->hasDir($temp_dir)) {
@@ -48,7 +49,7 @@ class JsonExportFormatter implements ExportFormatter
 
         $export_data = [];
         foreach ($groups as $group) {
-            $export_data[] = $this->groupToArray($group);
+            $export_data[] = $this->groupToArray($group, $date_string);
         }
 
         $json_file = $temp_dir . "/export.json";
@@ -92,7 +93,7 @@ class JsonExportFormatter implements ExportFormatter
         }
     }
 
-    private function groupToArray(ExportGroup $group): array
+    private function groupToArray(ExportGroup $group, string $date_string): array
     {
         $data = [
             'title' => $group->title,
@@ -109,7 +110,7 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         foreach ($group->getSubGroups() as $sub_group) {
-            $data['sub_groups'][] = $this->groupToArray($sub_group);
+            $data['sub_groups'][] = $this->groupToArray($sub_group, $date_string);
         }
 
         foreach ($group->getAttachments() as $attachment) {

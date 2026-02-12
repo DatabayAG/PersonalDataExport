@@ -230,11 +230,15 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
                 'start' => $start_date,
                 'end' => $end_date,
                 'providers' => array_keys(array_filter($data['providers'] ?? [])),
-            ])
+            ]),
+            ($data['language'][0] === 'custom') ? $data['language'][1]['language'] : $data['language'][0],
+            $data['date_representation']
         );
 
         $repository = new ExportJobDatabaseRepository($this->dic->database());
-        $repository->create($exportJob);
+        $id = $repository->create($exportJob);
+
+        $this->triggerBackgroundTask($id);
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage(
             'success',

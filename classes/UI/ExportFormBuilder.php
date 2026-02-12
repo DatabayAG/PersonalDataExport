@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\UI;
 
 use ILIAS\DI\Container;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguage;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\Timespan;
@@ -41,10 +43,10 @@ class ExportFormBuilder
         $field_factory = $ui_factory->input()->field();
 
         $providers = $this->plugin->getProviderCollector()->getProviders();
-        $provider_options = [];
-        foreach ($providers as $provider) {
-            $provider_options[$provider->getProviderId()] = $provider->getProviderName($this->dic->language());
-        }
+        $provider_options = array_map(function ($class) {
+            return $class::getProviderName($this->dic->language());
+        }, $providers);
+
         asort($provider_options);
 
         $user_input = $field_factory->text(
@@ -80,11 +82,48 @@ class ExportFormBuilder
             $this->plugin->txt('pdat_exp_components')
         );
 
+        $installed_languages = $this->dic->language()->getInstalledLanguages();
+
+        $language_options = [];
+        foreach ($installed_languages as $lang_key) {
+            $language_options[$lang_key] = \ilLanguage::_lookupEntry($lang_key, 'meta', 'meta_l_' . $lang_key);
+        }
+
+        $subject_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_subject'));
+        $initiator_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_initiator'). ' (' . $this->plugin->txt('pdat_exp_your_lang') . ')');
+        $custom_lang_group = $field_factory->group(
+            [
+                'language' => $field_factory->select($this->plugin->txt('pdat_exp_choose_lang'), $language_options)
+            ],
+            $this->plugin->txt('pdat_exp_lang_custom')
+        )->withRequired(true);
+
+        $language_input = $field_factory->switchableGroup(
+            [
+                ExportLanguage::SUBJECT->value => $subject_lang_group,
+                ExportLanguage::INITIATOR->value => $initiator_lang_group,
+                ExportLanguage::CUSTOM->value => $custom_lang_group
+            ],
+            $this->plugin->txt('pdat_exp_lang'),
+        )->withValue(ExportLanguage::SUBJECT->value)->withRequired(true);
+
+        $date_representation_input = $field_factory->radio($this->plugin->txt('pdat_exp_date_rep'))
+            ->withOption(ExportDateRepresentation::SUBJECT->value, $this->plugin->txt('pdat_exp_date_rep_subject'))
+            ->withOption(
+                ExportDateRepresentation::INITIATOR->value,
+                $this->plugin->txt('pdat_exp_date_rep_initiator') . ' (' . $this->plugin->txt('pdat_exp_your_date_rep') . ')'
+            )
+            ->withOption(ExportDateRepresentation::UTC->value, $this->plugin->txt('pdat_exp_date_rep_utc'))
+            ->withValue(ExportDateRepresentation::SUBJECT->value)
+            ->withRequired(true);
+
         $fields = [
             'user' => $user_input,
             'timespan' => $timespan_input,
             'format' => $format_input,
-            'providers' => $provider_input
+            'language' => $language_input,
+            'date_representation' => $date_representation_input,
+            'providers' => $provider_input,
         ];
 
         return $ui_factory->input()->container()->form()->standard($form_action, $fields);

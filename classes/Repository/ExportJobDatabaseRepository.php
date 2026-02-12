@@ -45,6 +45,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'finished_at' => [ilDBConstants::T_INTEGER, $exportJob->getFinishedAt()],
             'file_path' => [ilDBConstants::T_TEXT, $exportJob->getFilePath()],
             'filter_config' => [ilDBConstants::T_TEXT, $exportJob->getFilterConfig()],
+            'language' => [ilDBConstants::T_TEXT, $exportJob->getLanguage()],
+            'date_representation' => [ilDBConstants::T_TEXT, $exportJob->getDateRepresentation()],
         ]);
 
         return $id;
@@ -68,7 +70,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 $row['file_path'],
-                $row['filter_config']
+                $row['filter_config'],
+                $row['language'] ?? null,
+                $row['date_representation'] ?? null
             );
         }
 
@@ -97,7 +101,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             (int) $row['created_at'],
             (int) $row['finished_at'],
             (string) $row['file_path'],
-            (string) $row['filter_config']
+            (string) $row['filter_config'],
+            $row['language'] ?? null,
+            $row['date_representation'] ?? null
         );
     }
 
@@ -116,6 +122,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'status' => [ilDBConstants::T_TEXT, $job->getStatus()->value],
             'finished_at' => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
             'file_path' => [ilDBConstants::T_TEXT, $job->getFilePath()],
+            'language' => [ilDBConstants::T_TEXT, $job->getLanguage()],
+            'date_representation' => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
         ], [
             'id' => [ilDBConstants::T_INTEGER, $job->getId()]
         ]);
@@ -132,6 +140,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'finished_at' => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
             'file_path' => [ilDBConstants::T_TEXT, $job->getFilePath()],
             'filter_config' => [ilDBConstants::T_TEXT, $job->getFilterConfig()],
+            'language' => [ilDBConstants::T_TEXT, $job->getLanguage()],
+            'date_representation' => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
         ], [
             'id' => [ilDBConstants::T_INTEGER, $job->getId()]
         ]);
@@ -159,7 +169,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                (string) $row['filter_config']
+                (string) $row['filter_config'],
+                $row['language'] ?? null,
+                $row['date_representation'] ?? null
             );
         }
 
@@ -188,7 +200,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                (string) $row['filter_config']
+                (string) $row['filter_config'],
+                $row['language'] ?? null,
+                $row['date_representation'] ?? null
             );
         }
 

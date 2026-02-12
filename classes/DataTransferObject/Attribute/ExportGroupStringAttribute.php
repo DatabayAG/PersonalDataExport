@@ -18,20 +18,20 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class Base64Attachment implements Attachment
+class ExportGroupStringAttribute implements ExportGroupAttribute
 {
     public function __construct(
-        public string $content,
-        public string $name
+        public string $key,
+        public string $value,
     ) {}
 
-    public function getSource(): string
+    public function getValue(): string
     {
-        return $this->content;
+        return $this->value;
     }
 
-    public function getName(): string
+    public function getKey(): string
     {
-        return $this->name;
+        return $this->key;
     }
 }

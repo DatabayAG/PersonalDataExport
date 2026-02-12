@@ -82,7 +82,7 @@ namespace ILIAS\User\Export;
 use ILIAS\Plugin\PersonalDataExport\Provider\ExportProvider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupAttribute;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
 
 class UserProfileExportProvider implements ExportProvider
 {
@@ -105,20 +105,20 @@ class UserProfileExportProvider implements ExportProvider
 
         // Create the first sub-node for "personal data"
         $personal_data = new ExportGroup('Personal Data');
-        $personal_data->addAttribute(new ExportGroupAttribute('name', $user->getName()));
-        $personal_data->addAttribute(new ExportGroupAttribute('birthday', $user->getBirthday()));
+        $personal_data->addAttribute(new ExportGroupStringAttribute('name', $user->getName()));
+        $personal_data->addAttribute(new ExportGroupStringAttribute('birthday', $user->getBirthday()));
         // Now we add the "personal data" node to the root node
         $group->addSubGroup($personal_data);
 
         // Create the second sub-node for "contact data"
         $contact_data = new ExportGroup('Contact Data');
-        $contact_data->addAttribute(new ExportGroupAttribute('phone', $user->getPhone()));
+        $contact_data->addAttribute(new ExportGroupStringAttribute('phone', $user->getPhone()));
         
         // Create a sub-sub-node for the "postal address"
         $postal_address = new ExportGroup('Postal Address');
-        $postal_address->addAttribute(new ExportGroupAttribute('street', $user->getStreet()));
-        $postal_address->addAttribute(new ExportGroupAttribute('zipcode', $user->getZipCode()));
-        $postal_address->addAttribute(new ExportGroupAttribute('city', $user->getCity()));
+        $postal_address->addAttribute(new ExportGroupStringAttribute('street', $user->getStreet()));
+        $postal_address->addAttribute(new ExportGroupStringAttribute('zipcode', $user->getZipCode()));
+        $postal_address->addAttribute(new ExportGroupStringAttribute('city', $user->getCity()));
         // Add the "postal address" node to the contact node
         $contact_data->addSubGroup($postal_address);
         
@@ -194,11 +194,11 @@ Providers get automatically collected during the ILIAS setup run process.
 
 ## Aufgabe
 
-Ein ILIAS-Plugin, um Betroffenenrechte nach DSGVO (GDPR) umzusetzen. In der ersten Ausbaustufe soll ein globaler Administrator über die Plugin-Verwaltung persönliche Daten eines bestimmten Benutzerkontos exportieren können. Dazu gehört eine Benutzeroberfläche mit Suchfeld (Autocomplete/Type-Ahead) zum Finden von Benutzerkonten, Auswahl des Zeitraums und Formats (HTML oder JSON) sowie auswählbaren Komponenten (z. B. Profildaten, Lernfortschritt, Zertifikate, Badges, Forenbeiträge).
+Ein ILIAS-Plugin, um Betroffenenrechte nach DSGVO (GDPR) umzusetzen. In der ersten Ausbaustufe soll ein globaler Administrator über die Plugin-Verwaltung persönliche Daten eines bestimmten Benutzerkontos exportieren können. Dazu gehört eine Benutzeroberfläche mit Suchfeld (Autocomplete/Type-Ahead) zum Finden von Benutzerkonten, Auswahl des Zeitraums und Formats (HTML oder JSON) sowie auswählbaren Komponenten (z.B. Profildaten, Lernfortschritt, Zertifikate, Badges, Forenbeiträge).
 
 Der Exportprozess läuft im Hintergrund (über BackgroundTasks/Cron-Jobs) und informiert den Initiator per E-Mail oder Notification über Abschluss und Löschfrist (7 Tage). Die Exporte können anschließend heruntergeladen, gelöscht oder im ILIAS-Mail-System an den betroffenen Nutzer gesendet werden. Eine tabellarische Übersicht mit Filter-, Sortier- und Paginierungsfunktionen zeigt alle Exporte samt Metadaten (Benutzername, Erstellungsdatum, Format, Zeitraum, Größe).
 
-Technisch gelten hohe Anforderungen: Zugriffsschutz aller Aktionen und Dateien, Nutzung aktueller ILIAS-APIs, PHP 8.1 und ILIAS ≥ 9, konsequente Dependency-Injection ohne globale Variablen oder Singletons, Verwendung von Value-Objects/Entities, sauberes Error-Handling und Logging, performanceorientierte Implementierung (Lazy Loading, Generatoren). Es ist eine zentrale Export-Komponente zu schaffen, die Schnittstellen für Datenlieferanten (Provider) definiert. HTML- und JSON-Exporte sollen strukturiert (analog Facebook) als ZIP bereitgestellt werden, mit indexbasiertem HTML-Verzeichnis, komponentenbasierten Unterordnern sowie ggf. base64-kodierten Bildern.
+Technisch gelten hohe Anforderungen: Zugriffsschutz aller Aktionen und Dateien, Nutzung aktueller ILIAS-APIs, PHP 8.1 und ILIAS≥9, konsequente Dependency-Injection ohne globale Variablen oder Singletons, Verwendung von Value-Objects/Entities, sauberes Error-Handling und Logging, performanceorientierte Implementierung (Lazy Loading, Generatoren). Es ist eine zentrale Export-Komponente zu schaffen, die Schnittstellen für Datenlieferanten (Provider) definiert. HTML- und JSON-Exporte sollen strukturiert (analog Facebook) als ZIP bereitgestellt werden, mit indexbasiertem HTML-Verzeichnis, komponentenbasierten Unterordnern sowie ggf. base64-kodierten Bildern.
 
 ## TODO: Implementierung der Komponenten
 

@@ -18,8 +18,13 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Model;
 
+use ilObjUser;
+
 class ExportJob
 {
+    private ?ilObjUser $initiator_obj;
+    private ?ilObjUser $subject_obj;
+
     public function __construct(
         private readonly ?int $id,
         private readonly int $initiatorId,
@@ -30,6 +35,8 @@ class ExportJob
         private int $finishedAt = 0,
         private string $filePath = '',
         private string $filterConfig = '',
+        private ?string $language = null,
+        private ?string $date_representation = null
     ) {
     }
 
@@ -43,9 +50,27 @@ class ExportJob
         return $this->initiatorId;
     }
 
+    public function getInitiatorObj(): ilObjUser
+    {
+        if (!isset($this->initiator_obj)) {
+            $this->initiator_obj = new ilObjUser($this->initiatorId);
+        }
+
+        return $this->initiator_obj;
+    }
+
     public function getSubjectId(): int
     {
         return $this->subjectId;
+    }
+
+    public function getSubjectObj(): ilObjUser
+    {
+        if (!isset($this->subject_obj)) {
+            $this->subject_obj = new ilObjUser($this->subjectId);
+        }
+
+        return $this->subject_obj;
     }
 
     public function getStatus(): JobStatus
@@ -96,6 +121,26 @@ class ExportJob
     public function setFilterConfig(string $filterConfig): void
     {
         $this->filterConfig = $filterConfig;
+    }
+
+    public function getLanguage(): ?string
+    {
+        return $this->language;
+    }
+
+    public function setLanguage(?string $language): void
+    {
+        $this->language = $language;
+    }
+
+    public function getDateRepresentation(): ?string
+    {
+        return $this->date_representation;
+    }
+
+    public function setDateRepresentation(?string $date_representation): void
+    {
+        $this->date_representation = $date_representation;
     }
 
     public function running(): void

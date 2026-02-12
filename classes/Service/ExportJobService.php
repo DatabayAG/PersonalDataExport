@@ -18,7 +18,13 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Service;
 
+use ILIAS\Data\DateFormat\DateFormat;
+use ILIAS\Data\DateFormat\Factory as DateFormatFactory;
+use ILIAS\Data\DateFormat\FormatBuilder;
+use ILIAS\Data\Factory as DataFactory;
 use ILIAS\DI\Container;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguage;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
@@ -31,12 +37,16 @@ use ilPersonalDataExportPlugin;
 class ExportJobService
 {
     protected Container $dic;
+    protected DataFactory $df;
+    protected DateFormatFactory $dff;
     protected ilPersonalDataExportPlugin $plugin;
     protected ExportJobDatabaseRepository $repository;
 
     public function __construct(Container $dic, ilPersonalDataExportPlugin $plugin, ExportJobDatabaseRepository $repository)
     {
         $this->dic = $dic;
+        $this->df = new DataFactory();
+        $this->dff = new DateFormatFactory(new FormatBuilder());
         $this->plugin = $plugin;
         $this->repository = $repository;
     }
@@ -63,14 +73,24 @@ class ExportJobService
             );
 
             $db = $this->dic->database();
-            $current_lang = $this->dic->language();
             $collector = $this->plugin->getProviderCollector();
             $export_groups = [];
 
+            $initiator_user = new \ilObjUser($job->getInitiatorId());
+            $subject_user = new \ilObjUser($job->getSubjectId());
+
+            $lang = match ($job->getLanguage()) {
+                ExportLanguage::INITIATOR->value => \ilLanguageFactory::_getLanguage($initiator_user->getLanguage()),
+                ExportLanguage::SUBJECT->value   => \ilLanguageFactory::_getLanguage($subject_user->getLanguage()),
+                default                          => \ilLanguageFactory::_getLanguage($job->getLanguage()),
+            };
+
+            [$date_format, $timezone] = $this->getDateAndTimezoneFormat($job);
+
             foreach ($providers_ids as $provider_id) {
-                $provider = $collector->getProvider($provider_id);
+                $provider = $collector->getProvider($provider_id, $db, $lang, $date_format, $timezone);
                 if ($provider) {
-                    $export_groups[] = $provider->export($db, $export_request, $current_lang);
+                    $export_groups[] = $provider->export($export_request);
                 }
             }
 
@@ -81,12 +101,13 @@ class ExportJobService
             }
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
-                $formatter = new JsonExportFormatter($filesystem);
+                $export_formatter = new JsonExportFormatter($filesystem);
             } else {
-                $formatter = new HtmlExportFormatter($filesystem, $this->plugin, $this->dic->language());
+                $export_formatter = new HtmlExportFormatter($filesystem, $this->plugin, $lang);
             }
 
-            $zip_file_path = $formatter->formatAndZip($export_groups, $storage_dir, $job->getId());
+            $date_string = $start_date->format('Y-m-d'); // todo: ändern!
+            $zip_file_path = $export_formatter->formatAndZip($export_groups, $storage_dir, $job->getId(), $date_string);
 
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
@@ -136,10 +157,16 @@ class ExportJobService
             $this->translate('pdat_exp_mail_finished_subject', $initiator_user->getLanguage()),
             $subject_user->getLogin()
         );
+
+        $list_link = ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTargetByClass(
+            \ilPersonalDataExportConfigGUI::class,
+            'list'
+        );
+
         $mail_body = sprintf(
             $this->translate('pdat_exp_mail_finished_body', $initiator_user->getLanguage()),
             $subject_user->getLogin(),
-            "<noch nicht implementiert>"
+            $list_link
         );
 
         $mail = new \ilMail(ANONYMOUS_USER_ID);
@@ -165,5 +192,31 @@ class ExportJobService
             "{$plugin_lng_module}_{$lng_var}",
             $user_lng
         );
+    }
+
+    /**
+     * @param ExportJob $job
+     * @return DateFormat|array
+     */
+    private function getDateAndTimezoneFormat(ExportJob $job): DateFormat|array
+    {
+        $user = null;
+        switch ($job->getDateRepresentation()) {
+            case ExportDateRepresentation::UTC->value:
+                $job->getSubjectObj()->getDateFormat();
+                // $date_format = "YYYY-MM-DDThh:mm:ssZ";
+                $date_format = $this->dff->custom()->year()->colon()->month()->colon()->day()->space()->hours12()->minutes()->seconds()->get();
+                return [$date_format, 'UTC'];
+
+            case ExportDateRepresentation::INITIATOR->value:
+                $user = $job->getInitiatorObj();
+                break;
+
+            case ExportDateRepresentation::SUBJECT->value:
+                $user = $job->getSubjectObj();
+                break;
+        }
+
+        return [$user->getDateFormat(), $user->getTimeZone()];
     }
 }

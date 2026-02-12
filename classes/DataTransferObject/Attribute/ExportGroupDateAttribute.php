@@ -18,16 +18,18 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroupAttribute
+class ExportGroupDateAttribute implements ExportGroupAttribute
 {
     public function __construct(
         public string $key,
-        public mixed $value,
+        public ExportDateTime $value,
+        public string $format = 'Y-m-d',
+        public string $timezone = 'UTC'
     ) {}
 
-    public function getValue(): mixed
+    public function getValue(): string
     {
-        return $this->value;
+        return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
     }
 
     public function getKey(): string
