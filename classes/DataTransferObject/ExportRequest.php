@@ -25,7 +25,8 @@ class ExportRequest {
         public int $targetUserId,
         public \DateTimeImmutable $dateStart,
         public \DateTimeImmutable $dateEnd,
-        public ExportFormat $format
+        public ExportFormat $format,
+        public string $dateRepresentation
     ) {}
 
     public function getTargetUserId(): int
@@ -51,5 +52,10 @@ class ExportRequest {
     public function getFormat(): ExportFormat
     {
         return $this->format;
+    }
+
+    public function getDateRepresentation(): string
+    {
+        return $this->dateRepresentation;
     }
 }

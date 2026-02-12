@@ -19,15 +19,21 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
 use ILIAS\Data\DateFormat\DateFormat;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDateAttributeFactory;
 
 abstract class PreparedExportProvider implements ExportProvider
 {
+    protected ExportGroupDateAttributeFactory $dateAttributeFactory;
+
     public function __construct(
         protected \ilDBInterface $db,
         protected \ilLanguage $lang,
         protected DateFormat $date_format,
-        protected string $timezone
-    ) {}
+        protected string $timezone,
+        string $date_representation
+    ) {
+        $this->dateAttributeFactory = new ExportGroupDateAttributeFactory($date_format->toString(), $timezone, $date_representation);
+    }
 
     protected function txt(string $topic): string
     {

@@ -24,12 +24,20 @@ class ExportGroupDateAttribute implements ExportGroupAttribute
         public string $key,
         public ExportDateTime $value,
         public string $format = 'Y-m-d',
-        public string $timezone = 'UTC'
+        public string $timezone = 'UTC',
+        public string $dateRepresentation = 'UTC'
     ) {}
 
     public function getValue(): string
     {
-        return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
+        if ($this->dateRepresentation === ExportDateRepresentation::UTC->value) {
+            return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
+        }
+
+        $user_time = $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
+        $utc_time = $this->value->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
+
+        return $user_time . ' (' . $utc_time . ')';
     }
 
     public function getKey(): string

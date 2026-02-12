@@ -69,7 +69,8 @@ class ExportJobService
                 $job->getSubjectId(),
                 $start_date,
                 $end_date,
-                ExportFormat::from($job->getFormat())
+                ExportFormat::from($job->getFormat()),
+                $job->getDateRepresentation()
             );
 
             $db = $this->dic->database();
@@ -88,7 +89,7 @@ class ExportJobService
             [$date_format, $timezone] = $this->getDateAndTimezoneFormat($job);
 
             foreach ($providers_ids as $provider_id) {
-                $provider = $collector->getProvider($provider_id, $db, $lang, $date_format, $timezone);
+                $provider = $collector->getProvider($provider_id, $db, $lang, $date_format, $timezone, $job->getDateRepresentation());
                 if ($provider) {
                     $export_groups[] = $provider->export($export_request);
                 }

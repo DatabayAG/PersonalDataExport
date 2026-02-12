@@ -85,7 +85,8 @@ class ProviderCollector
         \ilDBInterface $db,
         \ilLanguage $lng,
         DateFormat $date_format,
-        string $timezone
+        string $timezone,
+        string $date_representation
     ): ?PreparedExportProvider
     {
         $provider_class = $this->providers[$id];
@@ -94,7 +95,8 @@ class ProviderCollector
             $db,
             $lng,
             $date_format,
-            $timezone
+            $timezone,
+            $date_representation
         );
     }
 }

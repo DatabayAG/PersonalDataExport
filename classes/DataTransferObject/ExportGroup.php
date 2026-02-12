@@ -59,9 +59,9 @@ class ExportGroup {
         return $this;
     }
 
-    public function addDateAttribute(string $key, ExportDateTime $value, string $format = 'Y-m-d', string $timezone = 'UTC'): self
+    public function addDateAttribute(ExportGroupDateAttribute $attribute): self
     {
-        $this->attributes[] = new ExportGroupDateAttribute($key, $value, $format, $timezone);
+        $this->attributes[] = $attribute;
         return $this;
     }
 
