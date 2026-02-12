@@ -4,166 +4,259 @@
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>{TITLE}</title>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.5;
-            color: #333;
-            background-color: #f8f9fa;
-            margin: 0;
-            padding: 0;
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #636e72;
+            --primary: #006cfa;
+            --border: #dfe6e9;
+            --divider-bg: #e9ecef;
         }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px 0;
+        }
+
         .container {
             width: 100%;
-            max-width: 600px;
-            margin-right: auto;
-            margin-left: auto;
-            padding-right: 15px;
-            padding-left: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 15px;
             box-sizing: border-box;
         }
-        .mt-4 { margin-top: 1.5rem !important; }
-        .mt-2 { margin-top: 0.5rem !important; }
 
-        h1 { font-size: 1.75rem; margin-bottom: 1rem; color: #212529; }
-        h2 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #495057; }
+        h1 { font-size: 2rem; margin-bottom: 1.5rem; color: #1a1a1a; }
 
-        .list-group {
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 1rem;
+            padding: 5px 10px;
+            background: #fff;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .nav-link:hover { color: var(--text-main); border-color: #b2bec3; }
+
+        .nav-link::before {
+            content: '←';
+            font-weight: bold;
+            font-size: 1.6rem;
+            line-height: 0;
+            opacity: 0.5;
+            padding-bottom: 8px;
+        }
+
+        .data-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .attribute-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            border-bottom: 1px solid var(--border);
+        }
+
+        @media (min-width: 600px) {
+            .attribute-row { grid-template-columns: 35% 65%; }
+        }
+
+        .attribute-key {
+            background-color: #fafbfc;
+            padding: 12px 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .attribute-value {
+            padding: 12px 20px;
+            word-wrap: break-word;
+        }
+
+        .section-divider {
+            grid-column: 1 / -1;
+            background-color: var(--divider-bg);
+            padding: 15px 20px;
+            margin: 0;
+            font-size: 1.1rem;
+            color: #495057;
+            border-bottom: 1px solid var(--border);
+            border-top: 1px solid var(--border);
+        }
+        .attribute-row:first-child .section-divider { border-top: none; }
+
+        .attachments-section { margin-top: 2rem; }
+        .attachments-section h2 { font-size: 1.4rem; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+
+        .attachment-list {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .attachment-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
-            padding-left: 0;
-            margin-bottom: 0;
-            border-radius: 0.25rem;
-            list-style: none;
-            background-color: #fff;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-        }
-        .list-group-item {
-            position: relative;
-            display: block;
-            padding: 0.75rem 1.25rem;
-            background-color: #fff;
-            border: 1px solid rgba(0, 0, 0, 0.125);
-            margin-bottom: -1px;
-        }
-        .list-group-item:first-child {
-            border-top-left-radius: inherit;
-            border-top-right-radius: inherit;
-        }
-        .list-group-item:last-child {
-            border-bottom-right-radius: inherit;
-            border-bottom-left-radius: inherit;
-            margin-bottom: 0;
-        }
-        .list-group-item a {
-            color: #007bff;
-            display: block;
-        }
-        .list-group-item a:hover {
-            color: #0056b3;
-            text-decoration: underline;
+            align-items: flex-start;
         }
 
-        .table {
-            width: 100%;
-            margin-bottom: 1rem;
-            color: #212529;
-            border-collapse: collapse;
-            background-color: #fff;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.25rem;
-            overflow: hidden;
-        }
-        .table th, .table td {
-            padding: 0.75rem;
-            vertical-align: top;
-            border-top: 1px solid #dee2e6;
-            text-align: left;
-        }
-        .table th {
-            background-color: #f2f2f2;
-            font-weight: 600;
-            width: 40%;
-        }
-
-        img {
-            max-width: 200px;
+        .attachment-item img {
+            max-width: 100%;
             height: auto;
-            border-radius: 0.25rem;
-            margin-bottom: 0.5rem;
-            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-top: 10px;
+            border: 1px solid var(--border);
         }
 
-        a { text-decoration: none; }
-        p a {
-            color: #6c757d;
-            font-size: 0.9rem;
+        .attachment-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            word-break: break-all;
         }
-        p a:hover { color: #343a40; }
+        .attachment-link:hover { text-decoration: underline; }
+
+        /* Subgroups Section */
+        .subgroups-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+
+        .subgroup-item {
+            margin-bottom: 10px;
+        }
+
+        .subgroup-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .subgroup-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-color: #b2bec3;
+            color: var(--primary);
+        }
+
+        @media print {
+            body { background: white; color: black; }
+            .container { max-width: 100%; padding: 0; }
+            .data-card, .nav-link, .subgroup-link { box-shadow: none; border: 1px solid #ccc; }
+            a { text-decoration: underline; color: black; }
+        }
     </style>
 </head>
 <body>
-<div class='container mt-4'>
-    <h1>{TITLE}</h1>
+<div class='container'>
 
-    <p class='mt-2'>
-        <a href='{BACK_HREF}'>◄ {TXT_BACK}</a>
-    </p>
+    <a href="#main-content" style="position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;">Skip to content</a>
 
-    <!-- BEGIN attributes_table -->
-    <table class='table'>
-        <!-- BEGIN row -->
-        <!-- BEGIN attribute_row -->
-        <tr>
-            <th>{ATTRIBUTE_KEY}</th>
-            <td>{ATTRIBUTE_VALUE}</td>
-        </tr>
-        <!-- END attribute_row -->
-        <!-- BEGIN divider_row -->
-        <tr>
-            <td colspan="2">
-                <span class="divider-title">{DIVIDER_TITLE}</span>
-            </td>
-        </tr>
-        <!-- END divider_row -->
-        <!-- END row -->
-    </table>
-    <!-- END attributes_table -->
+    <nav aria-label="Breadcrumb">
+        <a href='{BACK_HREF}' class="nav-link">{TXT_BACK}</a>
+    </nav>
 
-    <!-- BEGIN attachments_section -->
-    <h2>{TXT_ATTACHMENTS}</h2>
-    <ul class='list-group'>
-        <!-- BEGIN attachment_item -->
-        <li class='list-group-item'>
-            <!-- BEGIN attachment_text -->
-            {ATTACHMENT_NAME_TEXT}<br>
-            <!-- END attachment_text -->
-            <!-- BEGIN attachment_image -->
-            <img src='{IMAGE_SRC}'>
-            <!-- END attachment_image -->
-            <!-- BEGIN attachment_pdf -->
-            <a href='{PDF_HREF}' target='_blank'>{PDF_NAME}</a>
-            <!-- END attachment_pdf -->
-            <!-- BEGIN attachment_file -->
-            <a href='{FILE_HREF}' download>{FILE_NAME}</a>
-            <!-- END attachment_file -->
-        </li>
-        <!-- END attachment_item -->
-    </ul>
-    <!-- END attachments_section -->
+    <main id="main-content">
+        <h1>{TITLE}</h1>
 
-    <!-- BEGIN subgroups_section -->
-    <ul class='list-group'>
-        <!-- BEGIN subgroup_item -->
-        <li class='list-group-item'>
-            <a href='{SUBGROUP_HREF}'>↳ {SUBGROUP_TITLE}</a>
-        </li>
-        <!-- END subgroup_item -->
-    </ul>
-    <!-- END subgroups_section -->
+        <!-- BEGIN attributes_table -->
+        <div class="data-card" role="list">
+            <!-- BEGIN row -->
 
-    <p class='mt-2'>
-        <a href='{BACK_HREF}'>◄ {TXT_BACK}</a>
-    </p>
+            <!-- BEGIN attribute_row -->
+            <div class="attribute-row" role="listitem">
+                <div class="attribute-key">{ATTRIBUTE_KEY}</div>
+                <div class="attribute-value">{ATTRIBUTE_VALUE}</div>
+            </div>
+            <!-- END attribute_row -->
+
+            <!-- BEGIN divider_row -->
+            <div class="attribute-row" role="presentation">
+                <h2 class="section-divider">{DIVIDER_TITLE}</h2>
+            </div>
+            <!-- END divider_row -->
+
+            <!-- END row -->
+        </div>
+        <!-- END attributes_table -->
+
+        <!-- BEGIN attachments_section -->
+        <section class="attachments-section" aria-labelledby="attach-header">
+            <h2 id="attach-header">{TXT_ATTACHMENTS}</h2>
+            <ul class='attachment-list'>
+                <!-- BEGIN attachment_item -->
+                <li class='attachment-item'>
+                    <!-- BEGIN attachment_text -->
+                    <span>{ATTACHMENT_NAME_TEXT}</span>
+                    <!-- END attachment_text -->
+
+                    <!-- BEGIN attachment_image -->
+                    <img src='{IMAGE_SRC}' alt="Attachment Image">
+                    <!-- END attachment_image -->
+
+                    <!-- BEGIN attachment_pdf -->
+                    <a href='{PDF_HREF}' target='_blank' class="attachment-link" aria-label="Open PDF: {PDF_NAME}">{PDF_NAME}</a>
+                    <!-- END attachment_pdf -->
+
+                    <!-- BEGIN attachment_file -->
+                    <a href='{FILE_HREF}' download class="attachment-link" aria-label="Download file: {FILE_NAME}">{FILE_NAME}</a>
+                    <!-- END attachment_file -->
+                </li>
+                <!-- END attachment_item -->
+            </ul>
+        </section>
+        <!-- END attachments_section -->
+
+        <!-- BEGIN subgroups_section -->
+        <section aria-label="Sub Groups">
+            <ul class='subgroups-list'>
+                <!-- BEGIN subgroup_item -->
+                <li class='subgroup-item'>
+                    <a href='{SUBGROUP_HREF}' class="subgroup-link">{SUBGROUP_TITLE}</a>
+                </li>
+                <!-- END subgroup_item -->
+            </ul>
+        </section>
+        <!-- END subgroups_section -->
+
+    </main>
+
+    <nav aria-label="Footer Navigation" class="mt-4">
+        <a href='{BACK_HREF}' class="nav-link">{TXT_BACK}</a>
+    </nav>
 </div>
 </body>
 </html>
