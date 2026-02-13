@@ -47,10 +47,27 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
     ) {
     }
 
-    /**
-     * @param array<string, mixed>|null $filter_data
-     * @return array<int, array<string, mixed>>
-     */
+    private function parseDateString(?string $str): ?int
+    {
+        if (!$str) {
+            return null;
+        }
+        $formats = [
+            'Y-m-d H:i',
+            'Y-m-d',
+            'Y.m.d H:i',
+            'Y.m.d',
+        ];
+        foreach ($formats as $format) {
+            $dt = \DateTimeImmutable::createFromFormat($format, $str);
+            if ($dt !== false) {
+                return $dt->getTimestamp();
+            }
+        }
+        return null;
+    }
+
+    /** @inheritdoc */
     private function loadRecords(?array $filter_data = null): array
     {
         if ($this->records !== null && $this->filter_data === $filter_data) {
@@ -58,6 +75,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         }
 
         $this->filter_data = $filter_data;
+
         $export_jobs = $this->repository->findAll();
 
         $rows = [];
@@ -76,20 +94,26 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $subject_login = $subject->getLogin();
 
             if ($filter_data !== null) {
-                if (isset($filter_data['status']) && $export_job->getStatus()->value !== $filter_data['status']) {
+                if (isset($filter_data['status']) && trim($filter_data['status']) !== '' && $export_job->getStatus()->value !== $filter_data['status']) {
                     continue;
                 }
-                if (isset($filter_data['initiator']) && stripos($initiator_login, $filter_data['initiator']) === false) {
+                if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '' && stripos($initiator_login, $filter_data['initiator']) === false) {
                     continue;
                 }
-                if (isset($filter_data['subject']) && stripos($subject_login, $filter_data['subject']) === false) {
+                if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '' && stripos($subject_login, $filter_data['subject']) === false) {
                     continue;
                 }
-                if (isset($filter_data['created_at_from']) && $created_at_ts < strtotime($filter_data['created_at_from'])) {
-                    continue;
+                if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '' && $filter_data['created_at_from'] !== '') {
+                    $from_ts = $this->parseDateString($filter_data['created_at_from']);
+                    if ($from_ts !== null && $created_at_ts < $from_ts) {
+                        continue;
+                    }
                 }
-                if (isset($filter_data['created_at_to']) && $created_at_ts > strtotime($filter_data['created_at_to'])) {
-                    continue;
+                if (isset($filter_data['created_at_to']) && trim($filter_data['created_at_to']) !== '' && $filter_data['created_at_to'] !== '') {
+                    $to_ts = $this->parseDateString($filter_data['created_at_to']);
+                    if ($to_ts !== null && $created_at_ts > $to_ts) {
+                        continue;
+                    }
                 }
             }
 
