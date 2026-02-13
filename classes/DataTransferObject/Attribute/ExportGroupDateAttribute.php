@@ -31,7 +31,7 @@ class ExportGroupDateAttribute implements ExportGroupAttribute
     public function getValue(): string
     {
         if ($this->dateRepresentation === ExportDateRepresentation::UTC->value) {
-            return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
+            return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format(\DateTimeInterface::ATOM);
         }
 
         $user_time = $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);

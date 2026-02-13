@@ -206,7 +206,14 @@ class ExportJobService
             case ExportDateRepresentation::UTC->value:
                 $job->getSubjectObj()->getDateFormat();
                 // $date_format = "YYYY-MM-DDThh:mm:ssZ";
-                $date_format = $this->dff->custom()->year()->colon()->month()->colon()->day()->space()->hours12()->minutes()->seconds()->get();
+                $date_format = $this->dff->custom()
+                    ->year()
+                    ->dash()->month()
+                    ->dash()->day()
+                    ->space()->hours12()
+                    ->colon()->minutes()
+                    ->colon()->seconds()
+                    ->get();
                 return [$date_format, 'UTC'];
 
             case ExportDateRepresentation::INITIATOR->value:
