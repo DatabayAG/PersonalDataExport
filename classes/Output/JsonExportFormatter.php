@@ -47,17 +47,19 @@ class JsonExportFormatter implements ExportFormatter
             $this->filesystem->createDir($temp_dir);
         }
 
-        $export_data = [];
+        $index_data = [];
         foreach ($groups as $group) {
-            $export_data[] = $this->groupToArray($group, $date_string);
+            $group_dir_name = $this->sanitizeFileName($group->title);
+            $group_dir = $temp_dir . "/" . $group_dir_name;
+            if (!$this->filesystem->hasDir($group_dir)) {
+                $this->filesystem->createDir($group_dir);
+            }
+            $this->formatGroup($group, $group_dir, $date_string);
+            $index_data[] = $group_dir_name . "/index.json";
         }
 
-        $json_file = $temp_dir . "/export.json";
-        $this->filesystem->write($json_file, json_encode($export_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-
-        foreach ($groups as $group) {
-            $this->copyAttachments($group, $temp_dir, "");
-        }
+        $index_file = $temp_dir . "/index.json";
+        $this->filesystem->write($index_file, json_encode($index_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
         $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
         $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
@@ -70,36 +72,12 @@ class JsonExportFormatter implements ExportFormatter
         return $zip_file;
     }
 
-    private function copyAttachments(ExportGroup $group, string $base_dir, string $path): void
-    {
-        $current_path = $path . $group->title . "/";
-        if (!$this->filesystem->hasDir($base_dir . "/" . $current_path)) {
-            $this->filesystem->createDir($base_dir . "/" . $current_path);
-        }
-
-        foreach ($group->getAttachments() as $attachment) {
-            $filepath = $base_dir . "/" . $current_path;
-            if (file_exists($attachment->getSource())) {
-                $content = file_get_contents($attachment->getSource());
-                $this->filesystem->write($filepath . $attachment->getName(), $content);
-            } else {
-                $filename = $attachment->getName() . ".webp";
-                $this->filesystem->write($filepath . $filename, base64_decode($attachment->getSource()));
-            }
-        }
-
-        foreach ($group->getSubGroups() as $sub_group) {
-            $this->copyAttachments($sub_group, $base_dir, $current_path);
-        }
-    }
-
-    private function groupToArray(ExportGroup $group, string $date_string): array
+    private function formatGroup(ExportGroup $group, string $current_dir, string $date_string): void
     {
         $data = [
             'title' => $group->title,
             'attributes' => [],
             'sub_groups' => [],
-            'attachments' => []
         ];
 
         foreach ($group->getAttributes() as $attribute) {
@@ -109,14 +87,39 @@ class JsonExportFormatter implements ExportFormatter
             $data['attributes'][$attribute->getKey()] = $attribute->getValue();
         }
 
-        foreach ($group->getSubGroups() as $sub_group) {
-            $data['sub_groups'][] = $this->groupToArray($sub_group, $date_string);
-        }
-
+        $attachment_names = [];
         foreach ($group->getAttachments() as $attachment) {
-            $data['attachments'][] = $attachment->getName();
+            $filename = $attachment->getName();
+            $filepath = $current_dir . "/" . $filename;
+            if (file_exists($attachment->getSource())) {
+                $content = file_get_contents($attachment->getSource());
+                $this->filesystem->write($filepath, $content);
+            } else {
+                $filename .= ".webp";
+                $filepath = $current_dir . "/" . $filename;
+                $this->filesystem->write($filepath, base64_decode($attachment->getSource()));
+            }
+            $attachment_names[] = $filename;
+        }
+        if (!empty($attachment_names)) {
+            $data['attachments'] = $attachment_names;
         }
 
-        return $data;
+        foreach ($group->getSubGroups() as $sub_group) {
+            $sub_dir_name = $this->sanitizeFileName($sub_group->title);
+            $sub_dir = $current_dir . "/" . $sub_dir_name;
+            if (!$this->filesystem->hasDir($sub_dir)) {
+                $this->filesystem->createDir($sub_dir);
+            }
+            $this->formatGroup($sub_group, $sub_dir, $date_string);
+            $data['sub_groups'][] = $sub_dir_name . "/index.json";
+        }
+
+        $this->filesystem->write($current_dir . "/index.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    private function sanitizeFileName(string $name): string
+    {
+        return preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
     }
 }
