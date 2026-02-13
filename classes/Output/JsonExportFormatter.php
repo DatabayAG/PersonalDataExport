@@ -21,6 +21,9 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 
 class JsonExportFormatter implements ExportFormatter
 {
@@ -54,7 +57,7 @@ class JsonExportFormatter implements ExportFormatter
             if (!$this->filesystem->hasDir($group_dir)) {
                 $this->filesystem->createDir($group_dir);
             }
-            $this->formatGroup($group, $group_dir, $date_string);
+            $this->formatGroupMerged($group, $group_dir, $date_string);
             $index_data[] = $group_dir_name . "/index.json";
         }
 
@@ -72,7 +75,7 @@ class JsonExportFormatter implements ExportFormatter
         return $zip_file;
     }
 
-    private function formatGroup(ExportGroup $group, string $current_dir, string $date_string): void
+    private function formatGroupMerged(ExportGroup $group, string $current_dir, string $date_string): void
     {
         $data = [
             'title' => $group->title,
@@ -106,16 +109,43 @@ class JsonExportFormatter implements ExportFormatter
         }
 
         foreach ($group->getSubGroups() as $sub_group) {
-            $sub_dir_name = $this->sanitizeFileName($sub_group->title);
-            $sub_dir = $current_dir . "/" . $sub_dir_name;
-            if (!$this->filesystem->hasDir($sub_dir)) {
-                $this->filesystem->createDir($sub_dir);
-            }
-            $this->formatGroup($sub_group, $sub_dir, $date_string);
-            $data['sub_groups'][] = $sub_dir_name . "/index.json";
+            $this->mergeSubGroup($sub_group, $data, $current_dir);
         }
 
         $this->filesystem->write($current_dir . "/index.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    private function mergeSubGroup(ExportGroup $sub_group, array &$data, string $current_dir): void
+    {
+        $sub_data = [
+            'title' => $sub_group->title,
+            'attributes' => []
+        ];
+
+        foreach ($sub_group->getAttributes() as $attribute) {
+            if ($attribute instanceof ExportGroupDivider) {
+                continue;
+            }
+            $sub_data['attributes'][$attribute->getKey()] = $attribute->getValue();
+        }
+
+        $attachment_names = [];
+        foreach ($sub_group->getAttachments() as $attachment) {
+            $filename = $attachment->getName();
+            $this->filesystem->write(
+                $current_dir . "/" . $filename,
+                file_get_contents($attachment->getSource())
+            );
+            $attachment_names[] = $filename;
+        }
+
+        if (!empty($attachment_names)) {
+            $sub_data['attachments'] = $attachment_names;
+        }
+        $data['sub_groups'][] = $sub_data;
+        foreach ($sub_group->getSubGroups() as $sg) {
+            $this->mergeSubGroup($sg, $data, $current_dir);
+        }
     }
 
     private function sanitizeFileName(string $name): string
