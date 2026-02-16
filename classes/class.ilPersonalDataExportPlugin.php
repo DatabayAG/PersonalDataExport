@@ -16,6 +16,9 @@
 
 declare(strict_types=1);
 
+use ILIAS\Data\DateFormat\Factory;
+use ILIAS\Data\DateFormat\FormatBuilder;
+use ILIAS\Data\Factory as DataFactory;
 use ILIAS\DI\Container;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobCleanupCron;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobRunnerCron;
@@ -30,8 +33,6 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
     private static bool $initialized = false;
     private Container $dic;
     private readonly ilSetting $settings;
-    private ?ProviderCollector $provider_collector = null;
-
 
     public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
     {
@@ -52,16 +53,21 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         }
         self::$initialized = true;
 
-        $this->dic['plugin.pdat_exp.repository']
-            = static fn (Container $c) => new ExportJobDatabaseRepository($c->database());
-        $this->dic['plugin.pdat_exp.service']
-            = static fn (Container $c) => new ExportJobService(
-                $c,
-                ilPersonalDataExportPlugin::getInstance(),
-                $c['plugin.pdat_exp.repository']
-            );
-        $this->dic['plugin.pdat_exp.logger']
-            = static fn (Container $c) => $c->logger()->otpl();
+        $this->dic['plugin.pdat_exp.repository'] = static fn (Container $c) => new ExportJobDatabaseRepository($c->database());
+        $this->dic['plugin.pdat_exp.provider_collector'] = static fn (Container $c) => new ProviderCollector();
+        $this->dic['plugin.pdat_exp.logger'] = static fn (Container $c) => $c->logger()->otpl();
+        $this->dic['plugin.pdat_exp.service'] = static fn (Container $c) => new ExportJobService(
+            $c->ctrl(),
+            $c->database(),
+            $c->language(),
+            $c->filesystem()->storage(),
+            $c['plugin.pdat_exp.logger'],
+            new DataFactory(),
+            new Factory(new FormatBuilder()),
+            self::getInstance(),
+            $c['plugin.pdat_exp.provider_collector'],
+            $c['plugin.pdat_exp.repository'],
+        );
     }
 
     public static function getInstance(): self
@@ -78,6 +84,11 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         self::$instance->init();
 
         return self::$instance;
+    }
+
+    public function getPrefix(): string
+    {
+        return 'ui_uihk_' . $this->getId();
     }
 
     /**
@@ -104,19 +115,5 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
     public function settings(): ilSetting
     {
         return $this->settings;
-    }
-
-    public function getProviderCollector(): ProviderCollector
-    {
-        if (!$this->provider_collector) {
-            $this->provider_collector = new ProviderCollector();
-        }
-
-        return $this->provider_collector;
-    }
-
-    public function getPrefix(): string
-    {
-        return 'ui_uihk_' . $this->getId();
     }
 }

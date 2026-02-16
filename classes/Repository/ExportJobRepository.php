@@ -29,7 +29,7 @@ interface ExportJobRepository
 
     public function findById(int $id): ?ExportJob;
 
-    public function delete(int $id): void;
+    public function delete(int $id): bool;
 
     public function updateJobStatus(ExportJob $job): void;
 

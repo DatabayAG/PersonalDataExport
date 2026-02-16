@@ -18,9 +18,10 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\UI;
 
-use ILIAS\DI\Container;
+use ILIAS\UI\Factory;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateRepresentation;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguage;
+use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\Timespan;
@@ -28,23 +29,20 @@ use ilPersonalDataExportPlugin;
 
 class ExportFormBuilder
 {
-    private Container $dic;
-    private ilPersonalDataExportPlugin $plugin;
-
-    public function __construct(Container $dic, ilPersonalDataExportPlugin $plugin)
-    {
-        $this->dic = $dic;
-        $this->plugin = $plugin;
-    }
+    public function __construct(
+        private readonly \ilLanguage $lng,
+        private readonly Factory $uf,
+        private readonly ilPersonalDataExportPlugin $plugin,
+        private readonly ProviderCollector $collector
+    ){}
 
     public function buildForm(string $form_action): Standard
     {
-        $ui_factory = $this->dic->ui()->factory();
-        $field_factory = $ui_factory->input()->field();
+        $field_factory = $this->uf->input()->field();
 
-        $providers = $this->plugin->getProviderCollector()->getProviders();
+        $providers = $this->collector->getProviders();
         $provider_options = array_map(function ($class) {
-            return $class::getProviderName($this->dic->language());
+            return $class::getProviderName($this->lng);
         }, $providers);
 
         asort($provider_options);
@@ -82,7 +80,7 @@ class ExportFormBuilder
             $this->plugin->txt('pdat_exp_components')
         );
 
-        $installed_languages = $this->dic->language()->getInstalledLanguages();
+        $installed_languages = $this->lng->getInstalledLanguages();
 
         $language_options = [];
         foreach ($installed_languages as $lang_key) {
@@ -126,6 +124,6 @@ class ExportFormBuilder
             'providers' => $provider_input,
         ];
 
-        return $ui_factory->input()->container()->form()->standard($form_action, $fields);
+        return $this->uf->input()->container()->form()->standard($form_action, $fields);
     }
 }

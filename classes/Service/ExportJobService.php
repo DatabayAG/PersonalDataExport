@@ -18,38 +18,33 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Service;
 
-use ILIAS\Data\DateFormat\DateFormat;
 use ILIAS\Data\DateFormat\Factory as DateFormatFactory;
-use ILIAS\Data\DateFormat\FormatBuilder;
 use ILIAS\Data\Factory as DataFactory;
-use ILIAS\DI\Container;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateRepresentation;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguage;
+use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
+use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
 use ilObjUser;
 use ilPersonalDataExportPlugin;
 
 class ExportJobService
 {
-    protected Container $dic;
-    protected DataFactory $df;
-    protected DateFormatFactory $dff;
-    protected ilPersonalDataExportPlugin $plugin;
-    protected ExportJobDatabaseRepository $repository;
-
-    public function __construct(Container $dic, ilPersonalDataExportPlugin $plugin, ExportJobDatabaseRepository $repository)
-    {
-        $this->dic = $dic;
-        $this->df = new DataFactory();
-        $this->dff = new DateFormatFactory(new FormatBuilder());
-        $this->plugin = $plugin;
-        $this->repository = $repository;
-    }
+    public function __construct(
+        protected \ilCtrlInterface $ctrl,
+        protected \ilDBInterface $db,
+        protected \ilLanguage $lng,
+        protected Filesystem $fs,
+        protected \ilLogger $logger,
+        protected DataFactory $df,
+        protected DateFormatFactory $dff,
+        protected ilPersonalDataExportPlugin $plugin,
+        protected ProviderCollector $collector,
+        protected ExportJobDatabaseRepository $repository,
+    ) {}
 
     /**
      * @throws \Exception
@@ -62,71 +57,47 @@ class ExportJobService
         try {
             $filter_config = json_decode($job->getFilterConfig(), true);
             $providers_ids = $filter_config['providers'] ?? [];
-            $start_date = isset($filter_config['start']) ? new \DateTimeImmutable($filter_config['start']) : new \DateTimeImmutable('1970-01-01');
-            $end_date = isset($filter_config['end']) ? new \DateTimeImmutable($filter_config['end']) : new \DateTimeImmutable();
 
-            $export_request = new ExportRequest(
-                $job->getSubjectId(),
-                $start_date,
-                $end_date,
-                ExportFormat::from($job->getFormat()),
-                $job->getDateRepresentation()
-            );
-
-            $db = $this->dic->database();
-            $collector = $this->plugin->getProviderCollector();
             $export_groups = [];
 
-            $initiator_user = new \ilObjUser($job->getInitiatorId());
-            $subject_user = new \ilObjUser($job->getSubjectId());
+            $export_request = new ExportRequest($job);
 
-            $lang = match ($job->getLanguage()) {
-                ExportLanguage::INITIATOR->value => \ilLanguageFactory::_getLanguage($initiator_user->getLanguage()),
-                ExportLanguage::SUBJECT->value   => \ilLanguageFactory::_getLanguage($subject_user->getLanguage()),
-                default                          => \ilLanguageFactory::_getLanguage($job->getLanguage()),
-            };
-
-            [$date_format, $timezone] = $this->getDateAndTimezoneFormat($job);
-
-            foreach ($providers_ids as $provider_id) {
-                $provider = $collector->getProvider($provider_id, $db, $lang, $date_format, $timezone, $job->getDateRepresentation());
+            foreach ($providers_ids as $id) {
+                $provider = $this->collector->getProvider($id, $this->db, $export_request);
                 if ($provider) {
-                    $export_groups[] = $provider->export($export_request);
+                    $export_groups[] = $provider->export();
                 }
             }
 
-            $filesystem = $this->dic->filesystem()->storage();
             $storage_dir = "personal_data_export/job_" . $job->getId();
-            if (!$filesystem->hasDir($storage_dir)) {
-                $filesystem->createDir($storage_dir);
+            if (!$this->fs->hasDir($storage_dir)) {
+                $this->fs->createDir($storage_dir);
             }
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
-                $export_formatter = new JsonExportFormatter($filesystem);
+                $export_formatter = new JsonExportFormatter($this->fs);
             } else {
-                $export_formatter = new HtmlExportFormatter($filesystem, $this->plugin, $lang);
+                $export_formatter = new HtmlExportFormatter($this->fs, $this->plugin, $export_request->getLanguage());
             }
 
-            $date_string = $start_date->format('Y-m-d'); // todo: ändern!
+            $date_string = $export_request->getDateStart()->format('Y-m-d'); // todo: ändern!
             $zip_file_path = $export_formatter->formatAndZip($export_groups, $storage_dir, $job->getId(), $date_string);
 
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
-
-            $this->sendNotification($job);
         } catch (\Exception $e) {
             $job->failed();
             $this->repository->updateJobStatus($job);
             throw $e;
         }
+
+        $this->sendNotification($export_request);
     }
 
     public function deleteJob(ExportJob $job): bool
     {
         $file_was_deleted = $this->deleteFiles($job);
-        $id = $this->dic['plugin.pdat_exp.repository']->delete($job->getId());
-
-        return is_int($id);
+        return $this->repository->delete($job->getId());
     }
 
     private function deleteFiles(ExportJob $job): bool
@@ -136,37 +107,50 @@ class ExportJobService
             return false;
         }
 
-        $filesystem = $this->dic->filesystem()->storage();
         $data_dir = \ilFileUtils::getDataDir();
 
         $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
         $dir = dirname($relative_path);
 
-        if ($filesystem->has($relative_path) && $filesystem->hasDir($dir)) {
-            $filesystem->deleteDir($dir);
+        if ($this->fs->has($relative_path) && $this->fs->hasDir($dir)) {
+            $this->fs->deleteDir($dir);
         }
 
         return true;
     }
 
-    private function sendNotification(ExportJob $export_job): void
+    private function sendNotification(ExportRequest $export_request): void
     {
-        $initiator_user = new ilObjUser($export_job->getInitiatorId());
-        $subject_user = new ilObjUser($export_job->getSubjectId());
+        $initiator_user = new ilObjUser($export_request->getInitiatorUserId());
+        $target_user = new ilObjUser($export_request->getTargetUserId());
+
+        $plugin_lng_module = 'ui_uihk_' . ilPersonalDataExportPlugin::ID;
 
         $mail_subject = sprintf(
-            $this->translate('pdat_exp_mail_finished_subject', $initiator_user->getLanguage()),
-            $subject_user->getLogin()
+            $this->lng->txtlng(
+                $plugin_lng_module,
+                "{$plugin_lng_module}_pdat_exp_mail_finished_subject",
+                $initiator_user->getLanguage()
+            ),
+            $target_user->getLogin()
         );
 
-        $list_link = ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTargetByClass(
-            \ilPersonalDataExportConfigGUI::class,
-            'list'
-        );
+        try {
+            $list_link = ILIAS_HTTP_PATH . '/' . $this->ctrl->getLinkTargetByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'list'
+            );
+        } catch (\Exception $e) {
+            $list_link = '';
+        }
 
         $mail_body = sprintf(
-            $this->translate('pdat_exp_mail_finished_body', $initiator_user->getLanguage()),
-            $subject_user->getLogin(),
+            $this->lng->txtlng(
+                $plugin_lng_module,
+                "{$plugin_lng_module}_pdat_exp_mail_finished_body",
+                $initiator_user->getLanguage()
+            ),
+            $target_user->getLogin(),
             $list_link
         );
 
@@ -175,56 +159,12 @@ class ExportJobService
         $mail->appendInstallationSignature(true);
 
         $errors = $mail->enqueue(
-            ilObjUser::_lookupLogin($export_job->getInitiatorId()),
+            ilObjUser::_lookupLogin($export_request->getInitiatorUserId()),
             '',
             '',
             $mail_subject,
             $mail_body,
             []
         );
-    }
-
-    private function translate(string $lng_var, string $user_lng): string
-    {
-        $plugin_lng_module = 'ui_uihk_' . ilPersonalDataExportPlugin::ID;
-
-        return $this->dic->language()->txtlng(
-            $plugin_lng_module,
-            "{$plugin_lng_module}_{$lng_var}",
-            $user_lng
-        );
-    }
-
-    /**
-     * @param ExportJob $job
-     * @return DateFormat|array
-     */
-    private function getDateAndTimezoneFormat(ExportJob $job): DateFormat|array
-    {
-        $user = null;
-        switch ($job->getDateRepresentation()) {
-            case ExportDateRepresentation::UTC->value:
-                $job->getSubjectObj()->getDateFormat();
-                // $date_format = "YYYY-MM-DDThh:mm:ssZ";
-                $date_format = $this->dff->custom()
-                    ->year()
-                    ->dash()->month()
-                    ->dash()->day()
-                    ->space()->hours12()
-                    ->colon()->minutes()
-                    ->colon()->seconds()
-                    ->get();
-                return [$date_format, 'UTC'];
-
-            case ExportDateRepresentation::INITIATOR->value:
-                $user = $job->getInitiatorObj();
-                break;
-
-            case ExportDateRepresentation::SUBJECT->value:
-                $user = $job->getSubjectObj();
-                break;
-        }
-
-        return [$user->getDateFormat(), $user->getTimeZone()];
     }
 }

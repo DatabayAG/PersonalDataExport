@@ -19,43 +19,111 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
 use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
+use ilObjUser;
 
 class ExportRequest {
-    public function __construct(
-        public int $targetUserId,
-        public \DateTimeImmutable $dateStart,
-        public \DateTimeImmutable $dateEnd,
-        public ExportFormat $format,
-        public string $dateRepresentation
-    ) {}
+    private \ilLanguage $lng;
+    private ilObjUser $initiator_user;
+    private ilObjUser $target_user;
+    private \DateTimeImmutable $start_date;
+    private \DateTimeImmutable $end_date;
+    private ExportFormat $export_format;
+    private ExportDateRepresentation $date_representation;
+    private string $date_format;
+    private string $timezone;
+
+    public function __construct(ExportJob $job)
+    {
+        $this->date_representation = ExportDateRepresentation::from($job->getDateRepresentation());
+        $this->initiator_user = new \ilObjUser($job->getInitiatorId());
+        $this->target_user = new \ilObjUser($job->getSubjectId());
+
+        $filter_config = json_decode($job->getFilterConfig(), true);
+
+        $this->start_date = isset($filter_config['start'])
+            ? new \DateTimeImmutable($filter_config['start'])
+            : new \DateTimeImmutable('1970-01-01');
+        $this->end_date = isset($filter_config['end'])
+            ? new \DateTimeImmutable($filter_config['end'])
+            : new \DateTimeImmutable();
+
+        $this->lng = match ($job->getLanguage()) {
+            ExportLanguage::INITIATOR->value => \ilLanguageFactory::_getLanguage($this->initiator_user->getLanguage()),
+            ExportLanguage::SUBJECT->value   => \ilLanguageFactory::_getLanguage($this->target_user->getLanguage()),
+            default                          => \ilLanguageFactory::_getLanguage($job->getLanguage()),
+        };
+
+        $this->export_format = ExportFormat::from($job->getFormat());
+
+        switch ($job->getDateRepresentation()) {
+            case ExportDateRepresentation::UTC->value:
+                $this->date_format = 'Y-m-d\TH:i:s\Z';
+                $this->timezone = 'UTC';
+                break;
+            case ExportDateRepresentation::INITIATOR->value:
+                $this->date_format = $this->initiator_user->getDateFormat()->toString();
+                $this->timezone = $this->initiator_user->getTimeZone();
+                break;
+            case ExportDateRepresentation::SUBJECT->value:
+                $this->date_format = $this->target_user->getDateFormat()->toString();
+                $this->timezone = $this->target_user->getTimeZone();
+                break;
+        }
+    }
+
+    public function getTargetUser(): ilObjUser
+    {
+        return $this->target_user;
+    }
 
     public function getTargetUserId(): int
     {
-        return $this->targetUserId;
+        return $this->target_user->getId();
     }
 
-    public function getTargetUser(): ?\ilObjUser
+    public function getInitiatorUser(): ilObjUser
     {
-        return null;
+        return $this->initiator_user;
+    }
+
+    public function getInitiatorUserId(): int
+    {
+        return $this->initiator_user->getId();
     }
 
     public function getDateStart(): \DateTimeImmutable
     {
-        return $this->dateStart;
+        return $this->start_date;
     }
 
     public function getDateEnd(): \DateTimeImmutable
     {
-        return $this->dateEnd;
+        return $this->end_date;
     }
 
-    public function getFormat(): ExportFormat
+    public function getExportFormat(): ExportFormat
     {
-        return $this->format;
+        return $this->export_format;
     }
 
-    public function getDateRepresentation(): string
+    public function getDateFormat(): string
     {
-        return $this->dateRepresentation;
+        return $this->date_format;
+    }
+
+    public function getTimezone(): string
+    {
+        return $this->timezone;
+    }
+
+    public function getLanguage(): \ilLanguage
+    {
+        return $this->lng;
+    }
+
+    public function getDateRepresentation(): ExportDateRepresentation
+    {
+        return $this->date_representation;
     }
 }

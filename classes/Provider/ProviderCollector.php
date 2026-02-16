@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
-use ILIAS\Data\DateFormat\DateFormat;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 
 class ProviderCollector
 {
@@ -83,20 +83,11 @@ class ProviderCollector
     public function getProvider(
         string $id,
         \ilDBInterface $db,
-        \ilLanguage $lng,
-        DateFormat $date_format,
-        string $timezone,
-        string $date_representation
+        ExportRequest $request
     ): ?PreparedExportProvider
     {
         $provider_class = $this->providers[$id];
 
-        return new $provider_class(
-            $db,
-            $lng,
-            $date_format,
-            $timezone,
-            $date_representation
-        );
+        return new $provider_class($db, $request);
     }
 }

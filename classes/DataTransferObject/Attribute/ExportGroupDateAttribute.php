@@ -25,12 +25,12 @@ class ExportGroupDateAttribute implements ExportGroupAttribute
         public ExportDateTime $value,
         public string $format = 'Y-m-d',
         public string $timezone = 'UTC',
-        public string $dateRepresentation = 'UTC'
+        public ExportDateRepresentation $dateRepresentation = ExportDateRepresentation::UTC
     ) {}
 
     public function getValue(): string
     {
-        if ($this->dateRepresentation === ExportDateRepresentation::UTC->value) {
+        if ($this->dateRepresentation === ExportDateRepresentation::UTC) {
             return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format(\DateTimeInterface::ATOM);
         }
 

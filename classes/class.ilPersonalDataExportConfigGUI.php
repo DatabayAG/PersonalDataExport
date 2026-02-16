@@ -43,17 +43,24 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private ilCtrl $ctrl;
     protected WrapperFactory $wrapper;
     protected RefineryFactory $refinery;
+    private ilPersonalDataExportPlugin $plugin;
     private ExportFormBuilder $form_builder;
 
     public function __construct()
     {
         global $DIC;
         $this->dic = $DIC;
+
         $this->ctrl = $DIC->ctrl();
         $this->wrapper = $DIC->http()->wrapper();
         $this->refinery = $DIC->refinery();
-        $plugin = \ilPersonalDataExportPlugin::getInstance();
-        $this->form_builder = new ExportFormBuilder($this->dic, $plugin);
+        $this->plugin = \ilPersonalDataExportPlugin::getInstance();
+        $this->form_builder = new ExportFormBuilder(
+            $this->dic->language(),
+            $this->dic->ui()->factory(),
+            $this->plugin,
+            $this->dic['plugin.pdat_exp.provider_collector']
+        );
     }
 
     public function performCommand(string $cmd): void
@@ -75,33 +82,31 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $f = $this->dic->ui()->factory();
 
         $toolbar = $this->dic->toolbar();
-        /** @var ilPersonalDataExportPlugin $plugin */
-        $plugin = $this->getPluginObject();
 
         $toolbar->addComponent(
             $f->button()->standard(
-                $plugin->txt('pdat_exp_add_export'),
+                $this->plugin->txt('pdat_exp_add_export'),
                 $this->dic->ctrl()->getLinkTarget($this, 'create')
             )
         );
 
         $columns = [
-            'initiator' => $f->table()->column()->text($plugin->txt('pdat_exp_initiator')),
-            'subject' => $f->table()->column()->text($plugin->txt('pdat_exp_subject')),
-            'status' => $f->table()->column()->text($plugin->txt('pdat_exp_status')),
-            'format' => $f->table()->column()->text($plugin->txt('pdat_exp_format')),
-            'created_at' => $f->table()->column()->text($plugin->txt('pdat_exp_created_at')),
-            'finished_at' => $f->table()->column()->text($plugin->txt('pdat_exp_finished_at')),
-            'file_size' => $f->table()->column()->text($plugin->txt('pdat_exp_file_size')),
-            'actions' => $f->table()->column()->text($plugin->txt('pdat_exp_actions')),
+            'initiator' => $f->table()->column()->text($this->plugin->txt('pdat_exp_initiator')),
+            'subject' => $f->table()->column()->text($this->plugin->txt('pdat_exp_subject')),
+            'status' => $f->table()->column()->text($this->plugin->txt('pdat_exp_status')),
+            'format' => $f->table()->column()->text($this->plugin->txt('pdat_exp_format')),
+            'created_at' => $f->table()->column()->text($this->plugin->txt('pdat_exp_created_at')),
+            'finished_at' => $f->table()->column()->text($this->plugin->txt('pdat_exp_finished_at')),
+            'file_size' => $f->table()->column()->text($this->plugin->txt('pdat_exp_file_size')),
+            'actions' => $f->table()->column()->text($this->plugin->txt('pdat_exp_actions')),
         ];
 
         $retrieval = new ExportTableDataRetrieval(
-            $this->dic['plugin.pdat_exp.repository'],
+            $this->dic->ctrl(),
             $this->dic->ui()->factory(),
             $this->dic->ui()->renderer(),
-            $this->dic->ctrl(),
-            $plugin,
+            $this->plugin,
+            $this->dic['plugin.pdat_exp.repository'],
         );
 
         $here_uri = (new DataFactory())->uri(ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTarget($this, 'multiDelete'));
@@ -115,7 +120,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $actions = [
             'multiDelete' => $f->table()->action()->multi(
-                $plugin->txt('pdat_exp_multi_delete'),
+                $this->plugin->txt('pdat_exp_multi_delete'),
                 $url_builder->withParameter($action_parameter_token, "multiDelete"),
                 $row_id_token
             )
@@ -123,13 +128,13 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $filter_inputs = [
             'status' => $f->input()->field()->select(
-                $plugin->txt('pdat_exp_filter_status'),
+                $this->plugin->txt('pdat_exp_filter_status'),
                 JobStatus::getStatusesWithLabel()
             ),
-            'initiator' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_initiator')),
-            'subject' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_subject')),
-            'created_at_from' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_created_at_from')),
-            'created_at_to' => $f->input()->field()->text($plugin->txt('pdat_exp_filter_created_at_to')),
+            'initiator' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_initiator')),
+            'subject' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_subject')),
+            'created_at_from' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_from')),
+            'created_at_to' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_to')),
         ];
 
         $filter = $this->dic->uiService()->filter()->standard(
@@ -143,7 +148,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $filter_data = $this->dic->uiService()->filter()->getData($filter);
 
-        $table = $f->table()->data($plugin->txt('pdat_exp_exports'), $columns, $retrieval)
+        $table = $f->table()->data($this->plugin->txt('pdat_exp_exports'), $columns, $retrieval)
             ->withRange(new Range(0, 10))
             ->withOrder(new Order('created_at', Order::DESC))
             ->withRequest($this->dic->http()->request())
@@ -280,8 +285,6 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $repository = $this->dic['plugin.pdat_exp.repository'];
         $export_job = $repository->findById($this->retrieveJobId());
 
-        $plugin = $this->getPluginObject();
-
         if (!$export_job) {
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
             $this->dic->ctrl()->redirect($this, 'list');
@@ -314,8 +317,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $subject_login,
             '',
             '',
-            $plugin->txt('pdat_exp_mail_subject'),
-            $plugin->txt('pdat_exp_mail_message'),
+            $this->plugin->txt('pdat_exp_mail_subject'),
+            $this->plugin->txt('pdat_exp_mail_message'),
             false
         );
 
@@ -376,7 +379,6 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $factory = $this->dic->backgroundTasks()->taskFactory();
         $manager = $this->dic->backgroundTasks()->taskManager();
-        $renderer = $this->dic->ui()->renderer();
 
         $job_task = $factory->createTask(ExportJobTask::class, [$job_id]);
 

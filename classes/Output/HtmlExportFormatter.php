@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\Base64Attachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
@@ -31,16 +30,11 @@ class HtmlExportFormatter implements ExportFormatter
 {
     use ZipTrait;
 
-    private Filesystem $filesystem;
-    private ilPersonalDataExportPlugin $plugin;
-    private \ilLanguage $language;
-
-    public function __construct(Filesystem $filesystem, ilPersonalDataExportPlugin $plugin, \ilLanguage $lng)
-    {
-        $this->filesystem = $filesystem;
-        $this->plugin = $plugin;
-        $this->language = $lng;
-    }
+    public function __construct(
+        private readonly Filesystem $filesystem,
+        private readonly ilPersonalDataExportPlugin $plugin,
+        private readonly \ilLanguage $lng
+    ){}
 
     /**
      * @param ExportGroup[] $groups
@@ -93,7 +87,7 @@ class HtmlExportFormatter implements ExportFormatter
     {
         $tpl = $this->plugin->getTemplate('tpl.export_group.html');
         $tpl->setVariable('TITLE', $group->title);
-        $tpl->setVariable('TXT_BACK', $this->language->txt('back'));
+        $tpl->setVariable('TXT_BACK', $this->lng->txt('back'));
         $tpl->setVariable('BACK_HREF', '../index.html');
 
         if ($group->getAttributes()) {
@@ -123,7 +117,7 @@ class HtmlExportFormatter implements ExportFormatter
 
         if ($group->getAttachments()) {
             $tpl->setCurrentBlock('attachments_section');
-            $tpl->setVariable('TXT_ATTACHMENTS', $this->language->txt('attachments'));
+            $tpl->setVariable('TXT_ATTACHMENTS', $this->lng->txt('attachments'));
             foreach ($group->getAttachments() as $attachment) {
                 $filename = $attachment->getName();
                 if ($attachment instanceof ImageAttachment) {

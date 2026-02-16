@@ -39,11 +39,11 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
     private ?array $filter_data = null;
 
     public function __construct(
-        private readonly ExportJobRepository $repository,
+        private readonly \ilCtrlInterface $ctrl,
         private readonly Factory $ui_factory,
         private readonly Renderer $renderer,
-        private readonly \ilCtrlInterface $ctrl,
         private readonly \ilPersonalDataExportPlugin $plugin,
+        private readonly ExportJobRepository $repository,
     ) {
     }
 

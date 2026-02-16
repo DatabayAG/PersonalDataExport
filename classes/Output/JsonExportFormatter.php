@@ -21,20 +21,14 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 
 class JsonExportFormatter implements ExportFormatter
 {
     use ZipTrait;
 
-    private Filesystem $filesystem;
-
-    public function __construct(Filesystem $filesystem)
-    {
-        $this->filesystem = $filesystem;
-    }
+    public function __construct(
+        private readonly Filesystem $filesystem
+    ){}
 
     /**
      * @param ExportGroup[] $groups

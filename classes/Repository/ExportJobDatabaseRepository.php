@@ -107,13 +107,15 @@ class ExportJobDatabaseRepository implements ExportJobRepository
         );
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->db->manipulateF(
+        $result = $this->db->manipulateF(
             "DELETE FROM pdat_exp_jobs WHERE id = %s",
             [ilDBConstants::T_INTEGER],
             [$id]
         );
+
+        return $result === 1;
     }
 
     public function updateJobStatus(ExportJob $job): void

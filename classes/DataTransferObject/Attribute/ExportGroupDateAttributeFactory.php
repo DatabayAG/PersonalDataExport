@@ -6,9 +6,9 @@ class ExportGroupDateAttributeFactory
 {
     private string $format;
     private string $timezone;
-    private string $dateRepresentation;
+    private ExportDateRepresentation $dateRepresentation;
 
-    public function __construct(string $format, string $timezone, string $dateRepresentation)
+    public function __construct(string $format, string $timezone, ExportDateRepresentation $dateRepresentation)
     {
         $this->format = $format;
         $this->timezone = $timezone;

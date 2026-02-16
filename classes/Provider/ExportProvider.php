@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 
 interface ExportProvider
@@ -36,5 +35,5 @@ interface ExportProvider
     /**
      *  Returns export data.
      */
-    public function export(ExportRequest $request): ExportGroup;
+    public function export(): ExportGroup;
 }
