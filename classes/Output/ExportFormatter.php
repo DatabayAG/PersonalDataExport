@@ -19,14 +19,15 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 
 interface ExportFormatter
 {
     /**
      * @param ExportGroup[] $groups
      * @param string $storage_dir
-     * @param int $job_id
+     * @param ExportJob $job
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string;
+    public function formatAndZip(array $groups, string $storage_dir, ExportJob $job, string $date_string): string;
 }

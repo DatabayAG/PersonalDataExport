@@ -21,6 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
+use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 
 class JsonExportFormatter implements ExportFormatter
 {
@@ -33,11 +34,11 @@ class JsonExportFormatter implements ExportFormatter
     /**
      * @param ExportGroup[] $groups
      * @param string $storage_dir
-     * @param int $job_id
+     * @param ExportJob $job
      * @param string $date_string
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string
+    public function formatAndZip(array $groups, string $storage_dir, ExportJob $job, string $date_string): string
     {
         $temp_dir = $storage_dir . "/json_temp";
         if (!$this->filesystem->hasDir($temp_dir)) {
@@ -60,7 +61,7 @@ class JsonExportFormatter implements ExportFormatter
 
         $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
         $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
-        $zip_file = $absolute_storage_dir . "/export_" . $job_id . ".zip";
+        $zip_file = $absolute_storage_dir . "/export_" . $job->getId() . ".zip";
 
         $this->createZip($zip_file, $absolute_temp_dir);
 

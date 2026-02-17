@@ -105,6 +105,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl(),
             $this->dic->ui()->factory(),
             $this->dic->ui()->renderer(),
+            $this->dic->user(),
             $this->plugin,
             $this->dic['plugin.pdat_exp.repository'],
         );

@@ -79,7 +79,7 @@ class ExportJobService
             }
 
             $date_string = $export_request->getDateStart()->format('Y-m-d'); // todo: ändern!
-            $zip_file_path = $export_formatter->formatAndZip($export_groups, $storage_dir, $job->getId(), $date_string);
+            $zip_file_path = $export_formatter->formatAndZip($export_groups, $storage_dir, $job, $date_string);
 
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);

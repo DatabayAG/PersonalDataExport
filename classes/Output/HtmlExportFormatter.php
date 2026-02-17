@@ -24,6 +24,7 @@ use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
+use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ilPersonalDataExportPlugin;
 
 class HtmlExportFormatter implements ExportFormatter
@@ -39,11 +40,11 @@ class HtmlExportFormatter implements ExportFormatter
     /**
      * @param ExportGroup[] $groups
      * @param string $storage_dir
-     * @param int $job_id
+     * @param ExportJob $job_id
      * @param string $date_string
      * @return string Final ZIP file path
      */
-    public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string
+    public function formatAndZip(array $groups, string $storage_dir, ExportJob $job, string $date_string): string
     {
         $this->plugin->loadLngModule($this->lng);
 
@@ -55,6 +56,18 @@ class HtmlExportFormatter implements ExportFormatter
         $tpl = $this->plugin->getTemplate('tpl.export_index.html');
         $tpl->setVariable('ABOUT_TITLE', $this->plugin->translate('pdat_exp_about_title', $this->lng));
         $tpl->setVariable('ABOUT_INFO', $this->plugin->translate('pdat_exp_about_info', $this->lng));
+
+        $subject_user = $job->getSubjectObj();
+        $tpl->setVariable('USER_TITLE', $this->plugin->translate('pdat_exp_about_user', $this->lng));
+        $tpl->setVariable('USER_LOGIN_TITLE', $this->plugin->translate('pdat_exp_about_user_login', $this->lng));
+        $tpl->setVariable('USER_LOGIN', $subject_user->getLogin());
+        $tpl->setVariable('USER_NAME_TITLE', $this->plugin->translate('pdat_exp_about_user_name', $this->lng));
+        $tpl->setVariable('USER_NAME', $subject_user->getFullname());
+        $tpl->setVariable('ILIAS_VERSION_TITLE', $this->plugin->translate('pdat_exp_about_ilias_version', $this->lng));
+        $tpl->setVariable('ILIAS_VERSION', ILIAS_VERSION_NUMERIC);
+        $tpl->setVariable('ILIAS_ID_TITLE', $this->plugin->translate('pdat_exp_about_ilias_id', $this->lng));
+        $tpl->setVariable('ILIAS_ID', CLIENT_ID);
+
         $tpl->setVariable('TITLE', $this->plugin->translate('pdat_exp_title', $this->lng));
 
         foreach ($groups as $group) {
@@ -76,7 +89,7 @@ class HtmlExportFormatter implements ExportFormatter
 
         $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
         $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
-        $zip_file = $absolute_storage_dir . "/export_" . $job_id . ".zip";
+        $zip_file = $absolute_storage_dir . "/export_" . $job->getId() . ".zip";
 
         $this->createZip($zip_file, $absolute_temp_dir);
 
