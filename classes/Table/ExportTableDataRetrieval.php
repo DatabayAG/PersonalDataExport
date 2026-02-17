@@ -42,6 +42,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         private readonly \ilCtrlInterface $ctrl,
         private readonly Factory $ui_factory,
         private readonly Renderer $renderer,
+        private readonly \ilObjUser $current_user,
         private readonly \ilPersonalDataExportPlugin $plugin,
         private readonly ExportJobRepository $repository,
     ) {
@@ -74,6 +75,14 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             return $this->records;
         }
 
+        $date_format = $this->current_user->getDateFormat()->toString();
+        if ($this->current_user->getTimeFormat() === (string) \ilCalendarSettings::TIME_FORMAT_24) {
+            $time_format = 'H:i';
+        } else {
+            $time_format = 'H:i:s';
+        }
+        $timezone = $this->current_user->getTimeZone();
+
         $this->filter_data = $filter_data;
 
         $export_jobs = $this->repository->findAll();
@@ -81,12 +90,23 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         $rows = [];
         $this->modals = [];
         foreach ($export_jobs as $export_job) {
-            $created_at_ts = $export_job->getCreatedAt();
-            $created_at = date('Y-m-d H:i', $created_at_ts);
             $status = $export_job->getStatus()->getTranslation();
             $format = $export_job->getFormat();
-            $finished_at_ts = $export_job->getFinishedAt();
-            $finished_at = $finished_at_ts ? date('Y-m-d H:i', $finished_at_ts) : '-';
+
+            $created_at_ts = $export_job->getCreatedAt();
+            $created_at_date = new \DateTimeImmutable('@' . $created_at_ts);
+            $created_at_date = $created_at_date->setTimezone(new \DateTimeZone($timezone));
+            $created_at = $created_at_date->format($date_format . ' ' . $time_format);
+
+            if ($export_job->getFinishedAt() === 0) {
+                $finished_at = '-';
+            } else {
+                $finished_at_ts = $export_job->getFinishedAt();
+                $finished_at_date = new \DateTimeImmutable('@' . $finished_at_ts);
+                $finished_at_date = $finished_at_date->setTimezone(new \DateTimeZone($timezone));
+                $finished_at = $finished_at_date->format($date_format . ' ' . $time_format);
+            }
+
             $initiator = new \ilObjUser($export_job->getInitiatorId());
             $subject = new \ilObjUser($export_job->getSubjectId());
 
