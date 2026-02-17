@@ -34,7 +34,9 @@ class ExportJob
         private readonly int $createdAt,
         private int $finishedAt = 0,
         private string $filePath = '',
-        private string $filterConfig = '',
+        private ?int $startDate = null,
+        private ?int $endDate = null,
+        private array $providers = [],
         private ?string $language = null,
         private ?string $date_representation = null
     ) {
@@ -113,14 +115,34 @@ class ExportJob
         $this->filePath = $filePath;
     }
 
-    public function getFilterConfig(): string
+    public function getStartDate(): ?int
     {
-        return $this->filterConfig;
+        return $this->startDate;
     }
 
-    public function setFilterConfig(string $filterConfig): void
+    public function setStartDate(?int $startDate): void
     {
-        $this->filterConfig = $filterConfig;
+        $this->startDate = $startDate;
+    }
+
+    public function getEndDate(): ?int
+    {
+        return $this->endDate;
+    }
+
+    public function setEndDate(?int $endDate): void
+    {
+        $this->endDate = $endDate;
+    }
+
+    public function getProviders(): array
+    {
+        return $this->providers;
+    }
+
+    public function setProviders(array $providers): void
+    {
+        $this->providers = $providers;
     }
 
     public function getLanguage(): ?string

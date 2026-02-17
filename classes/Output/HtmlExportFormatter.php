@@ -45,15 +45,17 @@ class HtmlExportFormatter implements ExportFormatter
      */
     public function formatAndZip(array $groups, string $storage_dir, int $job_id, string $date_string): string
     {
+        $this->plugin->loadLngModule($this->lng);
+
         $temp_dir = $storage_dir . "/html_temp";
         if (!$this->filesystem->hasDir($temp_dir)) {
             $this->filesystem->createDir($temp_dir);
         }
 
         $tpl = $this->plugin->getTemplate('tpl.export_index.html');
-        $tpl->setVariable('ABOUT_TITLE', $this->plugin->txt('pdat_exp_about_title'));
-        $tpl->setVariable('ABOUT_INFO', $this->plugin->txt('pdat_exp_about_info'));
-        $tpl->setVariable('TITLE', $this->plugin->txt('pdat_exp_title'));
+        $tpl->setVariable('ABOUT_TITLE', $this->plugin->translate('pdat_exp_about_title', $this->lng));
+        $tpl->setVariable('ABOUT_INFO', $this->plugin->translate('pdat_exp_about_info', $this->lng));
+        $tpl->setVariable('TITLE', $this->plugin->translate('pdat_exp_title', $this->lng));
 
         foreach ($groups as $group) {
             $group_dir_name = $this->sanitizeFileName($group->title);

@@ -60,7 +60,17 @@ if (!$ilDB->tableExists($table_name)) {
             'length' => 255,
             'notnull' => true
         ],
-        'filter_config' => [
+        'start_date' => [
+            'type' => ilDBConstants::T_INTEGER,
+            'length' => 8,
+            'notnull' => false
+        ],
+        'end_date' => [
+            'type' => ilDBConstants::T_INTEGER,
+            'length' => 8,
+            'notnull' => false
+        ],
+        'providers' => [
             'type' => ildbConstants::T_TEXT,
             'length' => 255,
             'notnull' => true

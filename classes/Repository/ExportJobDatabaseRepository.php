@@ -44,7 +44,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'created_at' => [ilDBConstants::T_INTEGER, $exportJob->getCreatedAt()],
             'finished_at' => [ilDBConstants::T_INTEGER, $exportJob->getFinishedAt()],
             'file_path' => [ilDBConstants::T_TEXT, $exportJob->getFilePath()],
-            'filter_config' => [ilDBConstants::T_TEXT, $exportJob->getFilterConfig()],
+            'start_date' => [ilDBConstants::T_INTEGER, $exportJob->getStartDate()],
+            'end_date' => [ilDBConstants::T_INTEGER, $exportJob->getEndDate()],
+            'providers' => [ilDBConstants::T_TEXT, json_encode($exportJob->getProviders())],
             'language' => [ilDBConstants::T_TEXT, $exportJob->getLanguage()],
             'date_representation' => [ilDBConstants::T_TEXT, $exportJob->getDateRepresentation()],
         ]);
@@ -70,7 +72,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 $row['file_path'],
-                $row['filter_config'],
+                isset($row['start_date']) ? (int)$row['start_date'] : null,
+                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null
             );
@@ -101,7 +105,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             (int) $row['created_at'],
             (int) $row['finished_at'],
             (string) $row['file_path'],
-            (string) $row['filter_config'],
+            isset($row['start_date']) ? (int)$row['start_date'] : null,
+            isset($row['end_date']) ? (int)$row['end_date'] : null,
+            isset($row['providers']) ? json_decode($row['providers'], true) : [],
             $row['language'] ?? null,
             $row['date_representation'] ?? null
         );
@@ -141,7 +147,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             'created_at' => [ilDBConstants::T_INTEGER, $job->getCreatedAt()],
             'finished_at' => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
             'file_path' => [ilDBConstants::T_TEXT, $job->getFilePath()],
-            'filter_config' => [ilDBConstants::T_TEXT, $job->getFilterConfig()],
+            'start_date' => [ilDBConstants::T_INTEGER, $job->getStartDate()],
+            'end_date' => [ilDBConstants::T_INTEGER, $job->getEndDate()],
+            'providers' => [ilDBConstants::T_TEXT, json_encode($job->getProviders())],
             'language' => [ilDBConstants::T_TEXT, $job->getLanguage()],
             'date_representation' => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
         ], [
@@ -171,7 +179,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                (string) $row['filter_config'],
+                isset($row['start_date']) ? (int)$row['start_date'] : null,
+                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null
             );
@@ -202,7 +212,9 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                (string) $row['filter_config'],
+                isset($row['start_date']) ? (int)$row['start_date'] : null,
+                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null
             );

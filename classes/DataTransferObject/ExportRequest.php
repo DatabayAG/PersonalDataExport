@@ -39,13 +39,11 @@ class ExportRequest {
         $this->initiator_user = new \ilObjUser($job->getInitiatorId());
         $this->target_user = new \ilObjUser($job->getSubjectId());
 
-        $filter_config = json_decode($job->getFilterConfig(), true);
-
-        $this->start_date = isset($filter_config['start'])
-            ? new \DateTimeImmutable($filter_config['start'])
+        $this->start_date = $job->getStartDate()
+            ? (new \DateTimeImmutable())->setTimestamp($job->getStartDate())
             : new \DateTimeImmutable('1970-01-01');
-        $this->end_date = isset($filter_config['end'])
-            ? new \DateTimeImmutable($filter_config['end'])
+        $this->end_date = $job->getEndDate()
+            ? (new \DateTimeImmutable())->setTimestamp($job->getEndDate())
             : new \DateTimeImmutable();
 
         $this->lng = match ($job->getLanguage()) {

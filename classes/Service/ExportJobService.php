@@ -55,9 +55,7 @@ class ExportJobService
         $this->repository->updateJobStatus($job);
 
         try {
-            $filter_config = json_decode($job->getFilterConfig(), true);
-            $providers_ids = $filter_config['providers'] ?? [];
-
+            $providers_ids = $job->getProviders();
             $export_groups = [];
 
             $export_request = new ExportRequest($job);

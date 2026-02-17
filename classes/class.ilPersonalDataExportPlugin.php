@@ -86,11 +86,6 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         return self::$instance;
     }
 
-    public function getPrefix(): string
-    {
-        return 'ui_uihk_' . $this->getId();
-    }
-
     /**
      * @return list<ilCronJob>
      */
@@ -115,5 +110,20 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
     public function settings(): ilSetting
     {
         return $this->settings;
+    }
+
+    public function getPrefix(): string
+    {
+        return 'ui_uihk_' . $this->getId();
+    }
+
+    public function loadLngModule(\ilLanguage $lng): void
+    {
+        $lng->loadLanguageModule($this->getPrefix());
+    }
+
+    public function translate(string $key, \ilLanguage $lng): string
+    {
+        return $lng->txt($this->getPrefix() . '_' . $key);
     }
 }

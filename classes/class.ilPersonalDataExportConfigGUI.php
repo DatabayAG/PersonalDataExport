@@ -219,8 +219,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         [$start_date_obj, $end_date_obj] = $timespan_enum->getDateRange($custom_start, $custom_end);
 
-        $start_date = $start_date_obj?->format('Y-m-d H:i:s');
-        $end_date = $end_date_obj?->format('Y-m-d H:i:s');
+        $start_date = $start_date_obj?->getTimestamp();
+        $end_date = $end_date_obj?->getTimestamp();
 
         $exportJob = new ExportJob(
             null,
@@ -231,11 +231,9 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             time(),
             0,
             '',
-            json_encode([
-                'start' => $start_date,
-                'end' => $end_date,
-                'providers' => array_keys(array_filter($data['providers'] ?? [])),
-            ]),
+            $start_date,
+            $end_date,
+            array_keys(array_filter($data['providers'] ?? [])),
             ($data['language'][0] === 'custom') ? $data['language'][1]['language'] : $data['language'][0],
             $data['date_representation']
         );
