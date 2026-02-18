@@ -69,7 +69,7 @@ pdat_exp_export_job_runner_title#:#Create Personal Data Export
 pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.
 
 pdat_exp_mail_finished_subject#:#Export process for %s completed
-pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard.<br><br>The export file will be deleted on %s for data protection reasons.
+pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard: %s<br><br>The export file will be deleted on %s for data protection reasons.
 pdat_exp_mail#:#Mail
 pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
@@ -80,13 +80,15 @@ pdat_exp_about_info#:#The information in this download is divided into various c
 pdat_exp_about_user#:#About the user
 pdat_exp_about_user_login#:#Login
 pdat_exp_about_user_name#:#Name
-pdat_exp_about_ilias_version#:#Ilias system version
-pdat_exp_about_ilias_id#:#Ilias system ID
+pdat_exp_about_ilias_version#:#ILIAS system version
+pdat_exp_about_ilias_id#:#ILIAS client ID
 
 pdat_exp_badge_received#:#Badges Received
 pdat_exp_badge_received_on#:#Received on
 pdat_exp_badge_issued#:#Badges Issued
 pdat_exp_badge_issued_on#:#Awarded on
+pdat_exp_badge_id#:#Badge-ID
+pdat_exp_certificate_id#:#Certificate-ID
 
 pdat_exp_draft#:#Draft
 pdat_exp_post#:#Reply

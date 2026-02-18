@@ -133,18 +133,7 @@ class ExportJobService
             $target_user->getLogin()
         );
 
-        try {
-            // $list_link = \ilLink::_getStaticLink(null, "pdat_exp_list");
-            $list_link = ILIAS_HTTP_PATH . '/' . $this->ctrl->getLinkTargetByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'list'
-            );
-        } catch (\Exception $e) {
-            $list_link = '';
-        }
-
-        $delete_date = new \DateTime();
-        $delete_date->modify('+7 days');
+        $list_link = \ilLink::_getStaticLink(31, "userdataexport");
 
         $mail_body = sprintf(
             $this->lng->txtlng(
@@ -153,8 +142,8 @@ class ExportJobService
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin(),
-            //$list_link,
-            $delete_date->format($initiator_user->getDateFormat()->toString())
+            $list_link,
+            (new \DateTime())->modify('+7 days')->format($initiator_user->getDateFormat()->toString())
         );
 
         $mail = new \ilMail(ANONYMOUS_USER_ID);

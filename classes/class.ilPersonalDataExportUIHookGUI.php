@@ -20,6 +20,9 @@ use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Refinery\Factory;
 
+/**
+ * @ilCtrl_isCalledBy ilPersonalDataExportUIHookGUI: ilUIPluginRouterGUI
+ */
 final class ilPersonalDataExportUIHookGUI extends ilUIHookPluginGUI
 {
     public Container $dic;
@@ -38,5 +41,62 @@ final class ilPersonalDataExportUIHookGUI extends ilUIHookPluginGUI
 
     public function modifyGUI(string $a_comp, string $a_part, array $a_par = []): void
     {
+    }
+
+    public function checkGotoHook(string $a_target): array
+    {
+        global $DIC;
+
+        $user = $DIC->user();
+
+        if ($user->getId() === 0 || $user->isAnonymous()) {
+            return parent::checkGotoHook($a_target);
+        }
+
+        if (str_contains($a_target, 'userdataexport')) {
+            // $parts = array_filter(explode('_', $a_target));
+
+            $obj_data = ilObject::_getObjectsDataForType('cmps');
+            $obj_id = array_values($obj_data)[0]['id'];
+            $ref_id = array_values(ilObject::_getAllReferences($obj_id))[0];
+
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'ref_id',
+                $ref_id
+            );
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'ctype',
+                'Services'
+            );
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'cname',
+                'UIComponent'
+            );
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'slot_id',
+                'uihk'
+            );
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'plugin_id',
+                ilPersonalDataExportPlugin::ID
+            );
+            $this->ctrl->setParameterByClass(
+                \ilPersonalDataExportConfigGUI::class,
+                'pname',
+                'PersonalDataExport'
+            );
+
+            $this->ctrl->redirectByClass(
+                [\ilAdministrationGUI::class, \ilObjComponentSettingsGUI::class, \ilPersonalDataExportConfigGUI::class],
+                'list'
+            );
+        }
+
+        return parent::checkGotoHook($a_target);
     }
 }

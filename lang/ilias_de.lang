@@ -69,7 +69,7 @@ pdat_exp_export_job_runner_title#:#Personliche Datenexporte erstellen
 pdat_exp_export_job_runner_description#:#Führt alle neu erstellten persönlichen Datenexporte aus.
 
 pdat_exp_mail_finished_subject#:#Exportvorgang für %s abgeschlossen
-pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins heruntergeladen werden.<br><br>Die Export-Datei wird aus datenschutzrechtlichen Gründen am %s gelöscht.
+pdat_exp_mail_finished_body#:#Der Exportvorgang für den Benutzer %s wurde abgeschlossen. Die Datei kann im Dashboard des PersonalDataExport-Plugins heruntergeladen werden: %s<br><br>Die Export-Datei wird aus datenschutzrechtlichen Gründen am %s gelöscht.
 pdat_exp_mail#:#E-Mail versenden
 pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
@@ -80,13 +80,18 @@ pdat_exp_about_info#:#Die Informationen in diesem Download sind in verschiedene 
 pdat_exp_about_user#:#Über den Benutzer
 pdat_exp_about_user_login#:#Login
 pdat_exp_about_user_name#:#Name
-pdat_exp_about_ilias_version#:#Ilias-System-Version
-pdat_exp_about_ilias_id#:#Ilias-System-ID
+pdat_exp_about_ilias_version#:#ILIAS-System-Version
+pdat_exp_about_ilias_id#:#ILIAS-Client-ID
 
 pdat_exp_badge_received#:#Erhaltene Badges
 pdat_exp_badge_received_on#:#Erhalten am
 pdat_exp_badge_issued#:#Vergebene Badges
 pdat_exp_badge_issued_on#:#Vergeben am
+pdat_exp_badge_id#:#Badge-ID
+pdat_exp_certificate_id#:#Zertifikat-ID
+pdat_exp_forum_id#:#Forum-ID
+pdat_exp_forum_thread_id#:#Thread-ID
+pdat_exp_forum_post_id#:#Post-ID
 
 pdat_exp_draft#:#Entwurf
 pdat_exp_post#:#Antwort
