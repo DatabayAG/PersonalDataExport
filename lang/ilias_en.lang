@@ -69,7 +69,7 @@ pdat_exp_export_job_runner_title#:#Create Personal Data Export
 pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.
 
 pdat_exp_mail_finished_subject#:#Export process for %s completed
-pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard: %s
+pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard.<br><br>The export file will be deleted on %s for data protection reasons.
 pdat_exp_mail#:#Mail
 pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.

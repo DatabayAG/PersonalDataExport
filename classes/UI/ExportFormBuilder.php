@@ -59,6 +59,7 @@ class ExportFormBuilder
             ],
             $this->plugin->txt('pdat_exp_components')
         )->withValue('all')
+            ->withRequired(true)
             ->withByline($this->plugin->txt('pdat_exp_components_byline'));
 
         $user_input = $field_factory->text(
@@ -82,6 +83,7 @@ class ExportFormBuilder
             $groups,
             $this->plugin->txt('pdat_exp_timespan')
         )->withValue(Timespan::COMPLETE->value)
+            ->withRequired(true)
             ->withByline($this->plugin->txt('pdat_exp_timespan_byline'));
 
         $format_input = $field_factory->radio($this->plugin->txt('pdat_exp_format'))

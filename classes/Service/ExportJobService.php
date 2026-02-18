@@ -89,7 +89,7 @@ class ExportJobService
             throw $e;
         }
 
-        $this->sendNotification($export_request);
+        $this->sendNotification($export_request, $job);
     }
 
     public function deleteJob(ExportJob $job): bool
@@ -117,7 +117,7 @@ class ExportJobService
         return true;
     }
 
-    private function sendNotification(ExportRequest $export_request): void
+    private function sendNotification(ExportRequest $export_request, ExportJob $job): void
     {
         $initiator_user = new ilObjUser($export_request->getInitiatorUserId());
         $target_user = new ilObjUser($export_request->getTargetUserId());
@@ -134,6 +134,7 @@ class ExportJobService
         );
 
         try {
+            // $list_link = \ilLink::_getStaticLink(null, "pdat_exp_list");
             $list_link = ILIAS_HTTP_PATH . '/' . $this->ctrl->getLinkTargetByClass(
                 \ilPersonalDataExportConfigGUI::class,
                 'list'
@@ -142,6 +143,9 @@ class ExportJobService
             $list_link = '';
         }
 
+        $delete_date = new \DateTime();
+        $delete_date->modify('+7 days');
+
         $mail_body = sprintf(
             $this->lng->txtlng(
                 $plugin_lng_module,
@@ -149,7 +153,8 @@ class ExportJobService
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin(),
-            $list_link
+            //$list_link,
+            $delete_date->format($initiator_user->getDateFormat()->toString())
         );
 
         $mail = new \ilMail(ANONYMOUS_USER_ID);
