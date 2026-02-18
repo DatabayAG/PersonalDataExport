@@ -107,8 +107,8 @@
         .attachment-list {
             list-style: none;
             padding: 0;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 15px;
         }
 
@@ -222,11 +222,6 @@
                     <!-- BEGIN attachment_text -->
                     <span>{ATTACHMENT_NAME_TEXT}</span>
                     <!-- END attachment_text -->
-
-                    <!-- BEGIN attachment_image -->
-                    <img src='{IMAGE_SRC}' alt="Attachment Image">
-                    <!-- END attachment_image -->
-
                     <!-- BEGIN attachment_pdf -->
                     <a href='{PDF_HREF}' target='_blank' class="attachment-link" aria-label="Open PDF: {PDF_NAME}">{PDF_NAME}</a>
                     <!-- END attachment_pdf -->
@@ -234,6 +229,10 @@
                     <!-- BEGIN attachment_file -->
                     <a href='{FILE_HREF}' download class="attachment-link" aria-label="Download file: {FILE_NAME}">{FILE_NAME}</a>
                     <!-- END attachment_file -->
+
+                    <!-- BEGIN attachment_image -->
+                    <img src='{IMAGE_SRC}' alt="Attachment Image">
+                    <!-- END attachment_image -->
                 </li>
                 <!-- END attachment_item -->
             </ul>
@@ -254,7 +253,7 @@
 
     </main>
 
-    <nav aria-label="Footer Navigation" class="mt-4">
+    <nav aria-label="Footer Navigation" style="margin-top: 3rem;">
         <a href='{BACK_HREF}' class="nav-link">{TXT_BACK}</a>
     </nav>
 </div>
