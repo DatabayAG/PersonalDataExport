@@ -33,7 +33,7 @@ class ExportFormBuilder
         private readonly \ilLanguage $lng,
         private readonly Factory $uf,
         private readonly ilPersonalDataExportPlugin $plugin,
-        private readonly ProviderCollector $collector
+        public readonly ProviderCollector $collector
     ){}
 
     public function buildForm(string $form_action): Standard
@@ -46,6 +46,20 @@ class ExportFormBuilder
         }, $providers);
 
         asort($provider_options);
+
+        $provider_checkboxes = [];
+        foreach ($provider_options as $class => $name) {
+            $provider_checkboxes[$class] = $field_factory->checkbox($name);
+        }
+
+        $providers_switchable_group = $field_factory->switchableGroup(
+            [
+                'all' => $field_factory->group([], $this->plugin->txt('pdat_exp_all_providers')),
+                'manual' => $field_factory->group($provider_checkboxes, $this->plugin->txt('pdat_exp_manual_selection'))
+            ],
+            $this->plugin->txt('pdat_exp_components')
+        )->withValue('all')
+            ->withByline($this->plugin->txt('pdat_exp_components_byline'));
 
         $user_input = $field_factory->text(
             $this->plugin->txt('pdat_exp_user_search'),
@@ -67,7 +81,8 @@ class ExportFormBuilder
         $timespan_input = $field_factory->switchableGroup(
             $groups,
             $this->plugin->txt('pdat_exp_timespan')
-        )->withValue(Timespan::COMPLETE->value);
+        )->withValue(Timespan::COMPLETE->value)
+            ->withByline($this->plugin->txt('pdat_exp_timespan_byline'));
 
         $format_input = $field_factory->radio($this->plugin->txt('pdat_exp_format'))
             ->withOption(ExportFormat::HTML->value, 'HTML', $this->plugin->txt('pdat_exp_html_byline'))
@@ -75,10 +90,6 @@ class ExportFormBuilder
             ->withValue(ExportFormat::HTML->value)
             ->withRequired(true);
 
-        $provider_input = $field_factory->section(
-            array_map(static fn($name) => $field_factory->checkbox($name), $provider_options),
-            $this->plugin->txt('pdat_exp_components')
-        );
 
         $installed_languages = $this->lng->getInstalledLanguages();
 
@@ -103,7 +114,9 @@ class ExportFormBuilder
                 ExportLanguage::CUSTOM->value => $custom_lang_group
             ],
             $this->plugin->txt('pdat_exp_lang'),
-        )->withValue(ExportLanguage::SUBJECT->value)->withRequired(true);
+        )->withValue(ExportLanguage::SUBJECT->value)
+            ->withRequired(true)
+            ->withByline($this->plugin->txt('pdat_exp_lang_byline'));
 
         $date_representation_input = $field_factory->radio($this->plugin->txt('pdat_exp_date_rep'))
             ->withOption(ExportDateRepresentation::SUBJECT->value, $this->plugin->txt('pdat_exp_date_rep_subject'))
@@ -113,7 +126,8 @@ class ExportFormBuilder
             )
             ->withOption(ExportDateRepresentation::UTC->value, $this->plugin->txt('pdat_exp_date_rep_utc'))
             ->withValue(ExportDateRepresentation::SUBJECT->value)
-            ->withRequired(true);
+            ->withRequired(true)
+            ->withByline($this->plugin->txt('pdat_exp_date_rep_byline'));
 
         $fields = [
             'user' => $user_input,
@@ -121,7 +135,7 @@ class ExportFormBuilder
             'format' => $format_input,
             'language' => $language_input,
             'date_representation' => $date_representation_input,
-            'providers' => $provider_input,
+            'providers' => $providers_switchable_group,
         ];
 
         return $this->uf->input()->container()->form()->standard($form_action, $fields);

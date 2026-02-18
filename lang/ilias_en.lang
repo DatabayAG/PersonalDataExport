@@ -77,7 +77,7 @@ pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
 pdat_exp_title#:#Personal Data Export
 pdat_exp_about_title#:#About this download
 pdat_exp_about_info#:#The information in this download is divided into various components such as user data, forum content, certificates, etc. Each component is located in its own folder and has its own index.html file.<br>All attachments (images, PDFs, etc.) are available as separate files, and images are also displayed within the body text.<br><br>The export is designed so that you can navigate through all the content from here.
-pdat_exp_about_user:#About the user
+pdat_exp_about_user#:#About the user
 pdat_exp_about_user_login#:#Login
 pdat_exp_about_user_name#:#Name
 pdat_exp_about_ilias_version#:#Ilias system version
@@ -90,3 +90,9 @@ pdat_exp_badge_issued_on#:#Awarded on
 
 pdat_exp_draft#:#Draft
 pdat_exp_post#:#Reply
+pdat_exp_all_providers#:#All Providers
+pdat_exp_manual_selection#:#Manual Selection
+pdat_exp_components_byline#:#These are the specific parts of ILIAS that can be exported.
+pdat_exp_timespan_byline#:#Defines the time period from which the data is to be exported.
+pdat_exp_lang_byline#:#Determines the language in which the exported data is to be displayed.
+pdat_exp_date_rep_byline#:#Determines how dates and times are displayed in the export.

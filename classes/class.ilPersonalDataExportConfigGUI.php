@@ -223,6 +223,16 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $start_date = $start_date_obj?->getTimestamp();
         $end_date = $end_date_obj?->getTimestamp();
 
+        $providers_data = $data['providers'] ?? [];
+        $providers_key = (string) $providers_data[0];
+        $providers_values = $providers_data[1];
+
+        if ($providers_key === 'all') {
+            $providers = array_keys($this->form_builder->collector->getProviders());
+        } else {
+            $providers = array_keys(array_filter($providers_values));
+        }
+
         $exportJob = new ExportJob(
             null,
             $this->dic->user()->getId(),
@@ -234,7 +244,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             '',
             $start_date,
             $end_date,
-            array_keys(array_filter($data['providers'] ?? [])),
+            $providers,
             ($data['language'][0] === 'custom') ? $data['language'][1]['language'] : $data['language'][0],
             $data['date_representation']
         );

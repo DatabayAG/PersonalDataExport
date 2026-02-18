@@ -90,3 +90,9 @@ pdat_exp_badge_issued_on#:#Vergeben am
 
 pdat_exp_draft#:#Entwurf
 pdat_exp_post#:#Antwort
+pdat_exp_all_providers#:#Alle Komponenten
+pdat_exp_manual_selection#:#Manuelle Auswahl
+pdat_exp_components_byline#:#Dies sind die spezifischen Teile von ILIAS, die exportiert werden können.
+pdat_exp_timespan_byline#:#Definiert den Zeitraum, aus dem die Daten exportiert werden sollen.
+pdat_exp_lang_byline#:#Bestimmt die Sprache, in der die exportierten Daten angezeigt werden sollen.
+pdat_exp_date_rep_byline#:#Bestimmt, wie Daten und Zeiten im Export angezeigt werden.
