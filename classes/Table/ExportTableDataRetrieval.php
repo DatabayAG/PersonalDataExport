@@ -99,6 +99,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $created_at = $created_at_date->format($date_format . ' ' . $time_format);
 
             if ($export_job->getFinishedAt() === 0) {
+                $finished_at_ts = null;
                 $finished_at = '-';
             } else {
                 $finished_at_ts = $export_job->getFinishedAt();
