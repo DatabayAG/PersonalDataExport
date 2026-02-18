@@ -55,7 +55,9 @@ class ExportGroup {
 
     public function addStringAttribute(string $key, string $value): self
     {
-        $this->attributes[] = new ExportGroupStringAttribute($key, $value);
+        if ($value !== '') {
+            $this->attributes[] = new ExportGroupStringAttribute($key, $value);
+        }
         return $this;
     }
 
