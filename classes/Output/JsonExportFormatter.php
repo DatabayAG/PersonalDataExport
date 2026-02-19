@@ -65,11 +65,19 @@ class JsonExportFormatter extends BaseExportFormatter
         return $zip_file;
     }
 
-    private function formatGroupMerged(ExportGroup $group, string $current_dir): void
+    private function formatGroupMerged(ExportGroup $group, string $group_dir): void
+    {
+        $data = $this->mergeSubGroup($group, $group_dir, "");
+
+        $this->fs->write($group_dir . "/index.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    private function mergeSubGroup(ExportGroup $group, string $base_dir, string $relative_path): array
     {
         $data = [
             'title' => $group->getTitle(),
             'attributes' => [],
+            'attachments' => [],
             'sub_groups' => [],
         ];
 
@@ -77,69 +85,69 @@ class JsonExportFormatter extends BaseExportFormatter
             if ($attribute instanceof ExportGroupDivider) {
                 continue;
             }
-            $data['attributes'][$attribute->getKey()] = $attribute->getValue();
+            $data['attributes'][] = [
+                'key' => $attribute->getKey(),
+                'value' => $attribute->getValue()
+            ];
         }
 
-        $attachment_names = [];
+        $current_dir = $relative_path === "" ? $base_dir : $base_dir . "/" . $relative_path;
+
         foreach ($group->getAttachments() as $attachment) {
-            $filename = $attachment->getName();
-            $filepath = $current_dir . "/" . $filename;
-
-            if (file_exists($attachment->getSource())) {
-                $content = file_get_contents($attachment->getSource());
-                $this->fs->write($filepath, $content);
-            } else {
-                $filename .= ".webp";
-                $filepath = $current_dir . "/" . $filename;
-                $this->fs->write($filepath, base64_decode($attachment->getSource()));
-            }
-
-            $attachment_names[] = $filename;
-        }
-
-        if (!empty($attachment_names)) {
-            $data['attachments'] = $attachment_names;
-        }
-
-        foreach ($group->getSubGroups() as $sub_group) {
-            $this->mergeSubGroup($sub_group, $data, $current_dir);
-        }
-
-        $this->fs->write($current_dir . "/index.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    }
-
-    private function mergeSubGroup(ExportGroup $sub_group, array &$data, string $current_dir): void
-    {
-        $sub_data = [
-            'title' => $sub_group->getTitle(),
-            'attributes' => []
-        ];
-
-        foreach ($sub_group->getAttributes() as $attribute) {
-            if ($attribute instanceof ExportGroupDivider) {
-                continue;
-            }
-
-            $sub_data['attributes'][$attribute->getKey()] = $attribute->getValue();
-        }
-
-        $attachment_names = [];
-        foreach ($sub_group->getAttachments() as $attachment) {
             $filename = $attachment->getName();
             $this->fs->write(
                 $current_dir . "/" . $filename,
-                file_get_contents($attachment->getSource())
+                (string) file_get_contents($attachment->getSource())
             );
-            $attachment_names[] = $filename;
+
+            $data['attachments'][] = $relative_path === "" ? $filename : $relative_path . "/" . $filename;
         }
 
-        if (!empty($attachment_names)) {
-            $sub_data['attachments'] = $attachment_names;
+        if (empty($data['attributes'])) {
+            unset($data['attributes']);
         }
-        $data['sub_groups'][] = $sub_data;
 
-        foreach ($sub_group->getSubGroups() as $sg) {
-            $this->mergeSubGroup($sg, $data, $current_dir);
+        if (empty($data['attachments'])) {
+            unset($data['attachments']);
         }
+
+        $used_sub_names = [];
+        foreach ($group->getSubGroups() as $sub_group) {
+            if (!$this->hasAttachmentsRecursive($sub_group)) {
+                $data['sub_groups'][] = $this->mergeSubGroup($sub_group, $base_dir, $relative_path);
+                continue;
+            }
+
+            $sub_dir_name = $this->getUniqueDirName($sub_group->getTitle(), $used_sub_names);
+            $sub_rel_path = $relative_path === "" ? $sub_dir_name : $relative_path . "/" . $sub_dir_name;
+
+            $sub_dir = $base_dir . "/" . $sub_rel_path;
+            if (!$this->fs->hasDir($sub_dir)) {
+                $this->fs->createDir($sub_dir);
+            }
+
+            $data['sub_groups'][] = $this->mergeSubGroup($sub_group, $base_dir, $sub_rel_path);
+        }
+
+        if (empty($data['sub_groups'])) {
+            unset($data['sub_groups']);
+        }
+
+        return $data;
+    }
+
+    private function hasAttachmentsRecursive(ExportGroup $group): bool
+    {
+        if (!empty($group->getAttachments())) {
+            return true;
+        }
+
+        foreach ($group->getSubGroups() as $sub_group) {
+            if ($this->hasAttachmentsRecursive($sub_group)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
