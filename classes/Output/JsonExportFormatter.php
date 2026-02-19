@@ -50,9 +50,10 @@ class JsonExportFormatter implements ExportFormatter
             $this->fs->createDir($temp_dir);
         }
 
+        $used_names = [];
         $index_data = [];
         foreach ($groups as $group) {
-            $group_dir_name = $this->sanitizeFileName($group->title);
+            $group_dir_name = $this->getUniqueDirName($group->getTitle(), $used_names);
             $group_dir = $temp_dir . "/" . $group_dir_name;
             if (!$this->fs->hasDir($group_dir)) {
                 $this->fs->createDir($group_dir);
@@ -78,7 +79,7 @@ class JsonExportFormatter implements ExportFormatter
     private function formatGroupMerged(ExportGroup $group, string $current_dir): void
     {
         $data = [
-            'title' => $group->title,
+            'title' => $group->getTitle(),
             'attributes' => [],
             'sub_groups' => [],
         ];
@@ -118,7 +119,7 @@ class JsonExportFormatter implements ExportFormatter
     private function mergeSubGroup(ExportGroup $sub_group, array &$data, string $current_dir): void
     {
         $sub_data = [
-            'title' => $sub_group->title,
+            'title' => $sub_group->getTitle(),
             'attributes' => []
         ];
 
@@ -148,8 +149,16 @@ class JsonExportFormatter implements ExportFormatter
         }
     }
 
-    private function sanitizeFileName(string $name): string
+    private function getUniqueDirName(string $name, array &$used_names): string
     {
-        return preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
+        $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
+        $candidate = $sanitized;
+        $count = 1;
+        while (in_array($candidate, $used_names)) {
+            $candidate = $sanitized . "_" . ++$count;
+        }
+        $used_names[] = $candidate;
+
+        return $candidate;
     }
 }

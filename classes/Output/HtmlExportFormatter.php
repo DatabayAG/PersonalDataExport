@@ -83,8 +83,9 @@ class HtmlExportFormatter implements ExportFormatter
         $tpl->setVariable('ILIAS_ID_TITLE', $this->plugin->translate('pdat_exp_about_ilias_id', $lng));
         $tpl->setVariable('ILIAS_ID', CLIENT_ID);
 
+        $used_names = [];
         foreach ($groups as $group) {
-            $group_dir_name = $this->sanitizeFileName($group->title);
+            $group_dir_name = $this->getUniqueDirName($group->getTitle(), $used_names);
             $group_dir = $temp_dir . "/" . $group_dir_name;
             if (!$this->fs->hasDir($group_dir)) {
                 $this->fs->createDir($group_dir);
@@ -94,7 +95,7 @@ class HtmlExportFormatter implements ExportFormatter
 
             $tpl->setCurrentBlock('group_item');
             $tpl->setVariable('GROUP_HREF', $group_dir_name . '/index.html');
-            $tpl->setVariable('GROUP_TITLE', $group->title);
+            $tpl->setVariable('GROUP_TITLE', $group->getTitle());
             $tpl->parseCurrentBlock();
         }
 
@@ -116,7 +117,7 @@ class HtmlExportFormatter implements ExportFormatter
         $lng = $this->exp_req->getLanguage();
 
         $tpl = $this->plugin->getTemplate('tpl.export_group.html');
-        $tpl->setVariable('TITLE', $group->title);
+        $tpl->setVariable('TITLE', $group->getTitle());
         $tpl->setVariable('TXT_BACK', $lng->txt('back'));
         $tpl->setVariable('BACK_HREF', '../index.html');
 
@@ -189,8 +190,9 @@ class HtmlExportFormatter implements ExportFormatter
 
         if (!empty($group->getSubGroups())) {
             $tpl->setCurrentBlock('subgroups_section');
+            $used_sub_names = [];
             foreach ($group->getSubGroups() as $sub_group) {
-                $sub_dir_name = $this->sanitizeFileName($sub_group->title);
+                $sub_dir_name = $this->getUniqueDirName($sub_group->getTitle(), $used_sub_names);
                 $sub_dir = $current_dir . "/" . $sub_dir_name;
                 if (!$this->fs->hasDir($sub_dir)) {
                     $this->fs->createDir($sub_dir);
@@ -200,7 +202,7 @@ class HtmlExportFormatter implements ExportFormatter
 
                 $tpl->setCurrentBlock('subgroup_item');
                 $tpl->setVariable('SUBGROUP_HREF', $sub_dir_name . '/index.html');
-                $tpl->setVariable('SUBGROUP_TITLE', $sub_group->title);
+                $tpl->setVariable('SUBGROUP_TITLE', $sub_group->getTitle());
                 $tpl->parseCurrentBlock();
             }
             $tpl->setCurrentBlock('subgroups_section');
@@ -210,22 +212,17 @@ class HtmlExportFormatter implements ExportFormatter
         $this->fs->write($current_dir . "/index.html", $tpl->get());
     }
 
-    private function sanitizeFileName(string $name): string
+    private function getUniqueDirName(string $name, array &$used_names): string
     {
-        return preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
-    }
+        $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
+        $candidate = $sanitized;
+        $count = 1;
+        while (in_array($candidate, $used_names)) {
+            $candidate = $sanitized . "_" . ++$count;
+        }
+        $used_names[] = $candidate;
 
-    private function isImage(string $filename): bool
-    {
-        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        return in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'svg']);
-    }
-
-    private function getBase64Image(string $path): string
-    {
-        $type = pathinfo($path, PATHINFO_EXTENSION);
-        $data = file_get_contents($path);
-        return 'data:image/' . $type . ';base64,' . base64_encode($data);
+        return $candidate;
     }
 
     /**

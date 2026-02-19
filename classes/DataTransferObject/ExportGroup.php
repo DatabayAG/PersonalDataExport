@@ -20,7 +20,7 @@ namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
 class ExportGroup {
     public function __construct(
-        public readonly string $title,
+        private readonly string $title,
         /** @var ExportGroupAttribute[]|ExportGroupDivider[] */
         private array $attributes = [],
         /** @var self[] */
@@ -83,6 +83,11 @@ class ExportGroup {
     {
         $this->attachments[] = $attachment;
         return $this;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
     }
 
     /** @return ExportGroupAttribute[]|ExportGroupDivider[] */
