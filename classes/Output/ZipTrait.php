@@ -22,40 +22,4 @@ use ZipArchive;
 
 trait ZipTrait
 {
-    private function createZip(string $zip_file, string $source_dir): void
-    {
-        $zip = new ZipArchive();
-
-        if ($zip->open($zip_file, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-            $this->addRecursiveToZip($source_dir, $zip, "");
-
-            $zip->close();
-        }
-    }
-
-    private function addRecursiveToZip(string $dir, ZipArchive $zip, string $zip_path): void
-    {
-        $handle = opendir($dir);
-        if (!$handle) {
-            return;
-        }
-
-        while (($file = readdir($handle)) !== false) {
-            if ($file === "." || $file === "..") {
-                continue;
-            }
-
-            $full_path = $dir . "/" . $file;
-            $current_zip_path = $zip_path ? $zip_path . "/" . $file : $file;
-
-            if (is_dir($full_path)) {
-                $zip->addEmptyDir($current_zip_path);
-                $this->addRecursiveToZip($full_path, $zip, $current_zip_path);
-            } else {
-                $zip->addFile($full_path, $current_zip_path);
-            }
-        }
-
-        closedir($handle);
-    }
 }

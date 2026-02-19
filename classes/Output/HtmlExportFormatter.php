@@ -19,26 +19,13 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
-use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
-use ilPersonalDataExportPlugin;
 
-class HtmlExportFormatter implements ExportFormatter
+class HtmlExportFormatter extends BaseExportFormatter
 {
-    use ZipTrait;
-
-    public function __construct(
-        private readonly Filesystem $fs,
-        private readonly ilPersonalDataExportPlugin $plugin,
-        private readonly ExportJob $exp_job,
-        private readonly ExportRequest $exp_req
-    ){}
-
     /**
      * @param ExportGroup[] $groups
      * @return string
@@ -50,9 +37,6 @@ class HtmlExportFormatter implements ExportFormatter
             $this->fs->createDir($storage_dir);
         }
 
-        $lng = $this->exp_req->getLanguage();
-        $this->plugin->loadLngModule($lng);
-
         $temp_dir = $storage_dir . "/html_temp";
         if (!$this->fs->hasDir($temp_dir)) {
             $this->fs->createDir($temp_dir);
@@ -61,26 +45,26 @@ class HtmlExportFormatter implements ExportFormatter
         $tpl = $this->plugin->getTemplate('tpl.export_index.html');
         $subject_user = $this->exp_req->getTargetUser();
 
-        $tpl->setVariable('TITLE', $this->plugin->translate('pdat_exp_title', $lng));
+        $tpl->setVariable('TITLE', $this->plugin->translate('pdat_exp_title', $this->lng));
 
-        $tpl->setVariable('GENERAL_INFO_TITLE', $this->plugin->translate('pdat_exp_general_title', $lng));
-        $tpl->setVariable('GENERAL_INFO', $this->plugin->translate('pdat_exp_general', $lng));
+        $tpl->setVariable('GENERAL_INFO_TITLE', $this->plugin->translate('pdat_exp_general_title', $this->lng));
+        $tpl->setVariable('GENERAL_INFO', $this->plugin->translate('pdat_exp_general', $this->lng));
 
-        $tpl->setVariable('EXPORT_INFO_TITLE', $this->plugin->translate('pdat_exp_export_info_title', $lng));
-        $tpl->setVariable('DATE_RANGE_TITLE', $this->plugin->translate('pdat_exp_date_range', $lng));
+        $tpl->setVariable('EXPORT_INFO_TITLE', $this->plugin->translate('pdat_exp_export_info_title', $this->lng));
+        $tpl->setVariable('DATE_RANGE_TITLE', $this->plugin->translate('pdat_exp_date_range', $this->lng));
         $tpl->setVariable('DATE_RANGE', $this->getDateRangeString());
-        $tpl->setVariable('REQUESTED_AT_TITLE', $this->plugin->translate('pdat_exp_requested_at', $lng));
+        $tpl->setVariable('REQUESTED_AT_TITLE', $this->plugin->translate('pdat_exp_requested_at', $this->lng));
         $tpl->setVariable('REQUESTED_AT', date($this->exp_req->getDateFormat(), $this->exp_job->getCreatedAt()));
-        $tpl->setVariable('EXPORTED_AT_TITLE', $this->plugin->translate('pdat_exp_exported_at', $lng));
+        $tpl->setVariable('EXPORTED_AT_TITLE', $this->plugin->translate('pdat_exp_exported_at', $this->lng));
         $tpl->setVariable('EXPORTED_AT', date($this->exp_req->getDateFormat()));
-        $tpl->setVariable('USER_TITLE', $this->plugin->translate('pdat_exp_about_user', $lng));
-        $tpl->setVariable('USER_LOGIN_TITLE', $this->plugin->translate('pdat_exp_about_user_login', $lng));
+        $tpl->setVariable('USER_TITLE', $this->plugin->translate('pdat_exp_about_user', $this->lng));
+        $tpl->setVariable('USER_LOGIN_TITLE', $this->plugin->translate('pdat_exp_about_user_login', $this->lng));
         $tpl->setVariable('USER_LOGIN', $subject_user->getLogin());
-        $tpl->setVariable('USER_NAME_TITLE', $this->plugin->translate('pdat_exp_about_user_name', $lng));
+        $tpl->setVariable('USER_NAME_TITLE', $this->plugin->translate('pdat_exp_about_user_name', $this->lng));
         $tpl->setVariable('USER_NAME', $subject_user->getFullname());
-        $tpl->setVariable('ILIAS_VERSION_TITLE', $this->plugin->translate('pdat_exp_about_ilias_version', $lng));
+        $tpl->setVariable('ILIAS_VERSION_TITLE', $this->plugin->translate('pdat_exp_about_ilias_version', $this->lng));
         $tpl->setVariable('ILIAS_VERSION', ILIAS_VERSION_NUMERIC);
-        $tpl->setVariable('ILIAS_ID_TITLE', $this->plugin->translate('pdat_exp_about_ilias_id', $lng));
+        $tpl->setVariable('ILIAS_ID_TITLE', $this->plugin->translate('pdat_exp_about_ilias_id', $this->lng));
         $tpl->setVariable('ILIAS_ID', CLIENT_ID);
 
         $used_names = [];
@@ -114,15 +98,14 @@ class HtmlExportFormatter implements ExportFormatter
 
     private function formatGroup(ExportGroup $group, string $current_dir): void
     {
-        $lng = $this->exp_req->getLanguage();
-
         $tpl = $this->plugin->getTemplate('tpl.export_group.html');
         $tpl->setVariable('TITLE', $group->getTitle());
-        $tpl->setVariable('TXT_BACK', $lng->txt('back'));
+        $tpl->setVariable('TXT_BACK', $this->lng->txt('back'));
         $tpl->setVariable('BACK_HREF', '../index.html');
 
         if ($group->getAttributes()) {
             $tpl->setCurrentBlock('attributes_table');
+
             foreach ($group->getAttributes() as $attribute) {
                 if ($attribute instanceof ExportGroupDivider) {
                     $tpl->setCurrentBlock('divider_row');
@@ -138,24 +121,28 @@ class HtmlExportFormatter implements ExportFormatter
                     $tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
                     $tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
                 }
+
                 $tpl->parseCurrentBlock();
                 $tpl->setCurrentBlock('row');
                 $tpl->parseCurrentBlock();
             }
+
             $tpl->setCurrentBlock('attributes_table');
             $tpl->parseCurrentBlock();
         }
 
         if ($group->getAttachments()) {
             $tpl->setCurrentBlock('attachments_section');
-            $tpl->setVariable('TXT_ATTACHMENTS', $lng->txt('attachments'));
+            $tpl->setVariable('TXT_ATTACHMENTS', $this->lng->txt('attachments'));
+
             foreach ($group->getAttachments() as $attachment) {
                 $filename = $attachment->getName();
+                $this->fs->write(
+                    $current_dir . "/" . $filename,
+                    file_get_contents($attachment->getSource())
+                );
+
                 if ($attachment instanceof ImageAttachment) {
-                    $this->fs->write(
-                        $current_dir . "/" . $filename,
-                        file_get_contents($attachment->getSource())
-                    );
                     $tpl->setCurrentBlock('attachment_image');
                     $tpl->setVariable('IMAGE_SRC', $filename);
                     $tpl->parseCurrentBlock();
@@ -163,27 +150,21 @@ class HtmlExportFormatter implements ExportFormatter
                     $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getName());
                     $tpl->parseCurrentBlock();
                 } elseif ($attachment instanceof PdfAttachment) {
-                    $this->fs->write(
-                        $current_dir . "/" . $filename,
-                        file_get_contents($attachment->getSource())
-                    );
                     $tpl->setCurrentBlock('attachment_pdf');
                     $tpl->setVariable('PDF_HREF', $filename);
                     $tpl->setVariable('PDF_NAME', $filename);
                     $tpl->parseCurrentBlock();
                 } elseif ($attachment instanceof FileAttachment) {
-                    $this->fs->write(
-                        $current_dir . "/" . $filename,
-                        file_get_contents($attachment->getSource())
-                    );
                     $tpl->setCurrentBlock('attachment_file');
                     $tpl->setVariable('FILE_HREF', $filename);
                     $tpl->setVariable('FILE_NAME', $filename);
                     $tpl->parseCurrentBlock();
                 }
+
                 $tpl->setCurrentBlock('attachment_item');
                 $tpl->parseCurrentBlock();
             }
+
             $tpl->setCurrentBlock('attachments_section');
             $tpl->parseCurrentBlock();
         }
@@ -191,6 +172,7 @@ class HtmlExportFormatter implements ExportFormatter
         if (!empty($group->getSubGroups())) {
             $tpl->setCurrentBlock('subgroups_section');
             $used_sub_names = [];
+
             foreach ($group->getSubGroups() as $sub_group) {
                 $sub_dir_name = $this->getUniqueDirName($sub_group->getTitle(), $used_sub_names);
                 $sub_dir = $current_dir . "/" . $sub_dir_name;
@@ -205,47 +187,11 @@ class HtmlExportFormatter implements ExportFormatter
                 $tpl->setVariable('SUBGROUP_TITLE', $sub_group->getTitle());
                 $tpl->parseCurrentBlock();
             }
+
             $tpl->setCurrentBlock('subgroups_section');
             $tpl->parseCurrentBlock();
         }
 
         $this->fs->write($current_dir . "/index.html", $tpl->get());
-    }
-
-    private function getUniqueDirName(string $name, array &$used_names): string
-    {
-        $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
-        $candidate = $sanitized;
-        $count = 1;
-        while (in_array($candidate, $used_names)) {
-            $candidate = $sanitized . "_" . ++$count;
-        }
-        $used_names[] = $candidate;
-
-        return $candidate;
-    }
-
-    /**
-     * @return string
-     */
-    private function getDateRangeString(): string
-    {
-        $lng = $this->exp_req->getLanguage();
-        $start = $this->exp_job->getStartDate();
-        $end = $this->exp_job->getEndDate();
-        if (!$start && !$end) {
-            $date_range_str = $this->plugin->translate('pdat_exp_timespan_complete', $lng);
-        } else {
-            $start_date = $start ? date($this->exp_req->getDateFormat(), $start) : $this->plugin->translate('pdat_exp_timespan_begin', $lng);
-            $end_date = $end ? date($this->exp_req->getDateFormat(), $end) : date($this->exp_req->getDateFormat());
-            $date_range_str = sprintf(
-                '%s %s %s %s',
-                $this->plugin->translate('pdat_exp_timespan_from', $lng),
-                $start_date,
-                $this->plugin->translate('pdat_exp_timespan_until', $lng),
-                $end_date
-            );
-        }
-        return $date_range_str;
     }
 }

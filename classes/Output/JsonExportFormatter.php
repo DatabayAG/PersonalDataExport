@@ -19,24 +19,13 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
-use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 
-class JsonExportFormatter implements ExportFormatter
+class JsonExportFormatter extends BaseExportFormatter
 {
-    use ZipTrait;
-
-    public function __construct(
-        private readonly Filesystem $fs,
-        private readonly ExportJob $exp_job,
-        private readonly ExportRequest $exp_req
-    ){}
-
     /**
      * @param ExportGroup[] $groups
-     * @return string Final ZIP file path
+     * @return string
      */
     public function formatAndZip(array $groups): string
     {
@@ -95,6 +84,7 @@ class JsonExportFormatter implements ExportFormatter
         foreach ($group->getAttachments() as $attachment) {
             $filename = $attachment->getName();
             $filepath = $current_dir . "/" . $filename;
+
             if (file_exists($attachment->getSource())) {
                 $content = file_get_contents($attachment->getSource());
                 $this->fs->write($filepath, $content);
@@ -103,8 +93,10 @@ class JsonExportFormatter implements ExportFormatter
                 $filepath = $current_dir . "/" . $filename;
                 $this->fs->write($filepath, base64_decode($attachment->getSource()));
             }
+
             $attachment_names[] = $filename;
         }
+
         if (!empty($attachment_names)) {
             $data['attachments'] = $attachment_names;
         }
@@ -127,6 +119,7 @@ class JsonExportFormatter implements ExportFormatter
             if ($attribute instanceof ExportGroupDivider) {
                 continue;
             }
+
             $sub_data['attributes'][$attribute->getKey()] = $attribute->getValue();
         }
 
@@ -144,21 +137,9 @@ class JsonExportFormatter implements ExportFormatter
             $sub_data['attachments'] = $attachment_names;
         }
         $data['sub_groups'][] = $sub_data;
+
         foreach ($sub_group->getSubGroups() as $sg) {
             $this->mergeSubGroup($sg, $data, $current_dir);
         }
-    }
-
-    private function getUniqueDirName(string $name, array &$used_names): string
-    {
-        $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
-        $candidate = $sanitized;
-        $count = 1;
-        while (in_array($candidate, $used_names)) {
-            $candidate = $sanitized . "_" . ++$count;
-        }
-        $used_names[] = $candidate;
-
-        return $candidate;
     }
 }

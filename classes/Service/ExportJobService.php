@@ -68,7 +68,7 @@ class ExportJobService
             }
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
-                $export_formatter = new JsonExportFormatter($this->fs, $job, $export_request);
+                $export_formatter = new JsonExportFormatter($this->fs, $this->plugin, $job, $export_request);
             } else {
                 $export_formatter = new HtmlExportFormatter($this->fs, $this->plugin, $job, $export_request);
             }
