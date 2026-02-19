@@ -49,17 +49,17 @@ class ExportJobService
     /**
      * @throws \Exception
      */
-    public function runJob(ExportJob $job): void
+    public function runExportJob(ExportJob $job): void
     {
         $job->running();
         $this->repository->updateJobStatus($job);
 
         try {
             $providers_ids = $job->getProviders();
-            $export_groups = [];
 
             $export_request = new ExportRequest($job);
 
+            $export_groups = [];
             foreach ($providers_ids as $id) {
                 $provider = $this->collector->getProvider($id, $this->db, $export_request);
                 if ($provider) {
@@ -67,19 +67,13 @@ class ExportJobService
                 }
             }
 
-            $storage_dir = "personal_data_export/job_" . $job->getId();
-            if (!$this->fs->hasDir($storage_dir)) {
-                $this->fs->createDir($storage_dir);
-            }
-
             if ($job->getFormat() === ExportFormat::JSON->value) {
-                $export_formatter = new JsonExportFormatter($this->fs);
+                $export_formatter = new JsonExportFormatter($this->fs, $job, $export_request);
             } else {
-                $export_formatter = new HtmlExportFormatter($this->fs, $this->plugin, $export_request->getLanguage());
+                $export_formatter = new HtmlExportFormatter($this->fs, $this->plugin, $job, $export_request);
             }
 
-            $date_string = $export_request->getDateStart()->format('Y-m-d'); // todo: ändern!
-            $zip_file_path = $export_formatter->formatAndZip($export_groups, $storage_dir, $job, $date_string);
+            $zip_file_path = $export_formatter->formatAndZip($export_groups);
 
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
@@ -89,7 +83,7 @@ class ExportJobService
             throw $e;
         }
 
-        $this->sendNotification($export_request, $job);
+        $this->sendNotification($export_request);
     }
 
     public function deleteJob(ExportJob $job): bool
@@ -117,7 +111,7 @@ class ExportJobService
         return true;
     }
 
-    private function sendNotification(ExportRequest $export_request, ExportJob $job): void
+    private function sendNotification(ExportRequest $export_request): void
     {
         $initiator_user = new ilObjUser($export_request->getInitiatorUserId());
         $target_user = new ilObjUser($export_request->getTargetUserId());

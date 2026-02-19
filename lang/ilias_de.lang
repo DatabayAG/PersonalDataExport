@@ -75,9 +75,14 @@ pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
 pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
 
 pdat_exp_title#:#Export personenbezogener Daten
-pdat_exp_about_title#:#Über diesen Download
-pdat_exp_about_info#:#Die Informationen in diesem Download sind in verschiedene Komponenten wie Benutzerdaten, Forum-Inhalte, Zertifikate usw. unterteilt. Jede Komponente befindet sich in einem eigenen Ordner und verfügt über eine eigene index.html-Datei.<br>Alle Anhänge (Bilder, PDF's, ...) sind als separate Dateien verfügbar, und Bilder werden zusätzlich im Fließtext mit angezeigt.<br><br>Der Export ist so gestaltet, dass Sie von hier aus durch alle Inhalte navigieren können.
-pdat_exp_about_user#:#Über den Benutzer
+pdat_exp_general_title#:#Allgemeine Informationen
+pdat_exp_general#:#Die Informationen in diesem Download sind in verschiedene Komponenten wie Benutzerdaten, Forum-Inhalte, Zertifikate usw. unterteilt. Jede Komponente befindet sich in einem eigenen Ordner und verfügt über eine eigene index.html-Datei.<br>Alle Anhänge (Bilder, PDF's, ...) sind als separate Dateien verfügbar, und Bilder werden zusätzlich im Fließtext mit angezeigt.<br><br>Der Export ist so gestaltet, dass Sie von hier aus durch alle Inhalte navigieren können.
+pdat_exp_export_info_title#:#Informationen zu diesem Export
+pdat_exp_requested_at#:#Export angefordert am
+pdat_exp_timespan_from#:#Vom
+pdat_exp_timespan_begin#:#Registrierungsdatum
+pdat_exp_timespan_until#:#bis zum
+pdat_exp_exported_at#:#Exportiert am
 pdat_exp_about_user_login#:#Login
 pdat_exp_about_user_name#:#Name
 pdat_exp_about_ilias_version#:#ILIAS-System-Version

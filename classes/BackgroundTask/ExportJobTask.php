@@ -47,7 +47,7 @@ class ExportJobTask extends AbstractJob
         $job = $repository->findById($job_id);
 
         try {
-            $service->runJob($job);
+            $service->runExportJob($job);
         } catch (\Exception $e) {
             throw $e;
         }

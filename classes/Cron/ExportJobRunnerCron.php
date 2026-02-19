@@ -86,7 +86,7 @@ class ExportJobRunnerCron extends \ilCronJob
 
         foreach ($pending_export_jobs as $job) {
             try {
-                $this->service->runJob($job);
+                $this->service->runExportJob($job);
             } catch (\Exception $e) {
                 $this->logger->error("Cron job failed for export job ID " . $job->getId() . ": " . $e->getMessage());
             }
