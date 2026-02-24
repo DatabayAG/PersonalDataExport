@@ -57,87 +57,124 @@ Developers can easily implement their own data providers to include additional d
 
 ---
 
-## Developer Guide
-
-Other ILIAS components or plugins can register as a **Provider** to add their data to the export file.
-Data is created in a tree-like structure.
-
-### Implementing a Provider
-
-Inside `classes` create a folder `Export`.
-Create a provider class implementing `ILIAS\Plugin\PersonalDataExport\Provider\ExportProviderInterface`.
-
-Let's assume we want to implement a "UserDataProvider" to export personal data of a specific user.
-For this example we assume the user can customize two types of data in their profile:
-- Personal information: name and birthdate
-- Contact information: postal address and phone number
-The postal address can be further split into street, zip code and city.
-
-That means we create a main node "UserProfile" with two sub-nodes "Personal Data" and "Contact Info". 
-And "Contact Info" contains the sub-node "Postal Address".
-
-```PHP
-namespace ILIAS\User\Export;
-
-use ILIAS\Plugin\PersonalDataExport\Provider\ExportProvider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
-
-class UserProfileExportProvider implements ExportProvider
-{
-    public function getProviderId(): string
-    {
-        return 'user_profile';
-    }
-
-    public function getProviderName(\ilLanguage $lng): string
-    {
-        return "Profile Data";
-    }
-
-    public function export(ExportRequest $request): ExportGroup
-    {
-        $user = new \ilObjUser($request->getTargetUserId());
-        
-        // Create a root node
-        $group = new ExportGroup("Profile Data");
-
-        // Create the first sub-node for "personal data"
-        $personal_data = new ExportGroup('Personal Data');
-        $personal_data->addAttribute(new ExportGroupStringAttribute('name', $user->getName()));
-        $personal_data->addAttribute(new ExportGroupStringAttribute('birthday', $user->getBirthday()));
-        // Now we add the "personal data" node to the root node
-        $group->addSubGroup($personal_data);
-
-        // Create the second sub-node for "contact data"
-        $contact_data = new ExportGroup('Contact Data');
-        $contact_data->addAttribute(new ExportGroupStringAttribute('phone', $user->getPhone()));
-        
-        // Create a sub-sub-node for the "postal address"
-        $postal_address = new ExportGroup('Postal Address');
-        $postal_address->addAttribute(new ExportGroupStringAttribute('street', $user->getStreet()));
-        $postal_address->addAttribute(new ExportGroupStringAttribute('zipcode', $user->getZipCode()));
-        $postal_address->addAttribute(new ExportGroupStringAttribute('city', $user->getCity()));
-        // Add the "postal address" node to the contact node
-        $contact_data->addSubGroup($postal_address);
-        
-        // Now we add the "contact" node to the root node
-        $group->addSubGroup($contact_data);
-
-        return $group;
-    }
-}
-
-```
-
-Providers get automatically collected during the ILIAS setup run process.
-
----
-
 ## Additional Information
 
 - **Cleanup:** A Cron-Job automatically deletes export files and database entries **7 days** after generation.
+
+---
+
+## Developer Guide
+
+Other ILIAS components or plugins can register as a **Provider** to add their data to the export file. Data is organized in a hierarchical tree-like structure.
+
+### Implementing a Provider
+
+#### 1. Create the Provider Class
+
+Create a new PHP class that extends `ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider` inside your component's `classes/Export/` directory.
+
+No further configuration is required. During the ILIAS setup process, an artifact with all the available providers is automatically generated
+into `.../PersonalDataExport/artifacts/pdat_exp_providers.php`.
+
+```php
+namespace Your\Namespace\Export;
+
+use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
+
+class YourComponentExportProvider extends PreparedExportProvider
+{
+    /** Unique ID of the provider (e.g. "learning_progress" or "plugin_ext_cert"). */
+    public static function getProviderId(): string
+    {
+        return 'your_component_unique_name';
+    }
+
+    /** Translated name of this provider to be displayed in the export form. */
+    public static function getProviderName(\ilLanguage $lng): string
+    {
+        return $lng->txt('your_component_name_lang_var');
+    }
+
+    /** Returns the tree-like structured export data. */
+    public function export(): ExportGroup
+    {
+        // Create a root node for your component, add data structures and return it
+    }
+}
+```
+
+#### 2. Available Tools and Data Objects
+
+When extending `PreparedExportProvider`, you have access to:
+
+*   `$this->lng`: The `ilLanguage` selected for the export.
+*   `$this->db`: An instance of `ilDBInterface`.
+*   `$this->export_request`: An `ExportRequest` DTO containing:
+    *   `getTargetUser()`: The user whose data is being exported.
+    *   `getInitiatorUser()`: The user who initiated the export.
+    *   `getDateStart()` / `getDateEnd()`: `DateTimeImmutable` objects to filter the export data by date.
+    *   `getLanguage()`: The `ilLanguage` selected for the export (same as `$this->lng`).
+*   `$this->daf`: An `ExportGroupDateAttributeFactory` to create standardized date attributes that respect the user's timezone and format preferences.
+
+##### ExportGroup
+
+The `ExportGroup` class is used to build the data tree and the main group gets returned at the end of `export()`. 
+
+```php
+$group = new ExportGroup("Group Title");
+```
+
+The group title is used as the link title and header in the exported data.
+
+##### Attributes
+
+You can add attributes and other groups to the group to build a structured export:
+```php
+$group->addStringAttribute(
+  $this->lng->txt('title'),
+  $some_obj->getTitle()
+);
+
+$group->addDateAttribute(
+  $this->lng->txt('create_date'),
+  ExportDateTime::fromUnixTimestamp($some_obj->getCreateDateTimestamp())
+);
+```
+The `ExportDateTime` class is a simple wrapper around `DateTimeImmutable` that respects the user's timezone and format preferences.
+It has helper methods like `fromUnixTimestamp`, `fromSystemTimezone`, and `fromLocalTimezone` 
+to handle all the date formatting that can occur in ILIAS data.
+
+##### Attribute Dividers
+
+Dividers can be added in between attributes to visually separate them. A title is optional:
+```php
+$group->addStringAttribute(...);
+$group->addDivider($this->lng->txt('personal_data'));
+$group->addStringAttribute(...);
+```
+
+##### Attachments
+
+To add an attachment to the export, use one of the static methods from  `ExportAttachmentFactory`:
+```php
+$attachment = ExportAttachmentFactory::fromFilePath($path, $label);
+ImageAttachment::fromFilePath(string $path, string $label)
+PdfAttachment::fromBase64String(string $content, string $filename)
+
+$group->addImageAttachment($attachment)
+$group->addPdfAttachment($attachment)
+$group->addFileAttachment($attachment)
+```
+
+##### Sub-Groups
+
+Adding sub-groups is done by creating a new `ExportGroup` and adding it to the parent group:
+```php
+$sub_group = new ExportGroup("Sub-Group Title");
+$group->addSubGroup($sub_group);
+```
+
+---
 
 ## ToDo
 
@@ -146,66 +183,49 @@ Providers get automatically collected during the ILIAS setup run process.
   - [x] Dateien und Artefakte
 - **Formular/Model**
   - [ ] User-Input Autocomplete
-  - [ ] `$filterConfig` aufteilen in atomare Properties
+  - [x] `$filterConfig` aufteilen in atomare Properties
   - [x] Komponenten in der jeweiligen Sprache sortieren
 - **BackgroundTask** 
   - [x] Asynchronität -> am simpelsten: mit Cronjob machen
   - [x] "memory_limit" und "max_execution_time" beachten ->ping()
 - **CleanUp-Cron**
   - [x] Löschen nach 7 Tagen, 1x täglich
-  - [ ] Löschfrist in der Benachrichtigung
+  - [x] Löschfrist in der Benachrichtigung
   - [x] Löschen in DB und Dateisystem
 - **Benachrichtigungen**
-  - [ ] Mail an Initiator
+  - [x] Mail an Initiator
   - [ ] Toast an Initiator
   - [ ] ggf. Notification-System nutzen
 - **Verlinkung vom Export ins Mail-System**
-  - [ ] Vorausgefüllte Mail mit Dateiversand an den Subject-User
+  - [x] Vorausgefüllte Mail mit Dateiversand an den Subject-User
 - **Tabelle**
-  - [ ] Sammelaktionen
-  - [ ] Filter
+  - [x] Sammelaktionen
+  - [x] Filter
   - [x] Spalte für Dateigröße
   - [x] Default Sortierung nach Erzeugungsdatum
   - [x] Pagination
-- **Weitere Anforderungen**
+- **Anforderungen**
   - [ ] Globals, Singletons oder statische Methoden vermeiden
   - [ ] Value-Objects, Entities und Immutable-Objects verwenden
   - [ ] Ausführliche Fehlerbehandlung
   - [ ] exzessives Logging in asynchronen Prozessen
   - [ ] "Lazy-Loading" und "Generators"
-  - [ ] Datum in UTC
+  - [x] Datum in UTC
 - **Exporte**
-  - [ ] Relative Pfade
-  - [ ] Images ggf. als base64
+  - [x] Relative Pfade
+  - [ ] ~~Images ggf. als base64~~
   - [ ] Escaping! (htmlspecialchars und `Refinery/src/Encode`)
 - **Komponenten**
-  - [ ] Profildaten
-  - [ ] Lernfortschritte
-  - [ ] Benutzerzertifikate
-  - [ ] Badged
-  - [ ] Forum: Themen & Forenbeiträge
+  - [x] Profildaten
+  - [x] Lernfortschritte
+  - [x] Benutzerzertifikate
+  - [x] Badged
+  - [x] Forum: Themen & Forenbeiträge
   - [ ] _Benutzerkonten mit höheren Privilegien finden andere Benutzerkonten?_
-- **Bugs**
+- **Bugs und Anmerkungen**
+  - [ ] Forumsdaten werden nicht ideal verarbeitet, dadurch landen Threads in Threads
   - [ ] Wenn der ExportFormatter fehlschlägt, ist der Export eternally auf "running"
 
-## Ideen
+## Weitere Ideen
 
 - [ ] BackgroundTasks könnten pro Komponente einen Prozess haben, bzw. nach Abschluss eines Prozesses zwischenspeichern
-
-## Aufgabe
-
-Ein ILIAS-Plugin, um Betroffenenrechte nach DSGVO (GDPR) umzusetzen. In der ersten Ausbaustufe soll ein globaler Administrator über die Plugin-Verwaltung persönliche Daten eines bestimmten Benutzerkontos exportieren können. Dazu gehört eine Benutzeroberfläche mit Suchfeld (Autocomplete/Type-Ahead) zum Finden von Benutzerkonten, Auswahl des Zeitraums und Formats (HTML oder JSON) sowie auswählbaren Komponenten (z.B. Profildaten, Lernfortschritt, Zertifikate, Badges, Forenbeiträge).
-
-Der Exportprozess läuft im Hintergrund (über BackgroundTasks/Cron-Jobs) und informiert den Initiator per E-Mail oder Notification über Abschluss und Löschfrist (7 Tage). Die Exporte können anschließend heruntergeladen, gelöscht oder im ILIAS-Mail-System an den betroffenen Nutzer gesendet werden. Eine tabellarische Übersicht mit Filter-, Sortier- und Paginierungsfunktionen zeigt alle Exporte samt Metadaten (Benutzername, Erstellungsdatum, Format, Zeitraum, Größe).
-
-Technisch gelten hohe Anforderungen: Zugriffsschutz aller Aktionen und Dateien, Nutzung aktueller ILIAS-APIs, PHP 8.1 und ILIAS≥9, konsequente Dependency-Injection ohne globale Variablen oder Singletons, Verwendung von Value-Objects/Entities, sauberes Error-Handling und Logging, performanceorientierte Implementierung (Lazy Loading, Generatoren). Es ist eine zentrale Export-Komponente zu schaffen, die Schnittstellen für Datenlieferanten (Provider) definiert. HTML- und JSON-Exporte sollen strukturiert (analog Facebook) als ZIP bereitgestellt werden, mit indexbasiertem HTML-Verzeichnis, komponentenbasierten Unterordnern sowie ggf. base64-kodierten Bildern.
-
-## TODO: Implementierung der Komponenten
-
-### Foren (Provider: ForumProvider)
-
-- **API:** `ilObjForum` / `ilForumPost` ?
-
----
-
----
