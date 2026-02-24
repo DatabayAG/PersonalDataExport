@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDateAttributeFactory;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 
@@ -39,9 +40,8 @@ abstract class PreparedExportProvider implements ExportProvider
         );
     }
 
-    protected function formatDate(string $timestamp): string
+    protected function createGroup(string $title): ExportGroup
     {
-        $date_obj = new \ilDateTime($timestamp, IL_CAL_DATETIME, $this->export_request->getTimezone());
-        return $date_obj->get(IL_CAL_FKT_DATE, $this->export_request->getDateFormat(), $this->export_request->getTimezone());
+        return new ExportGroup($title, $this->daf);
     }
 }

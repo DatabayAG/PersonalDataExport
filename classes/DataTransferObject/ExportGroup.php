@@ -18,15 +18,20 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroup {
+class ExportGroup
+{
+    /** @var ExportGroupAttribute[]|ExportGroupDivider[] */
+    private array $attributes = [];
+
+    /** @var self[] */
+    private array $subGroups = [];
+
+    /** @var Attachment[] */
+    private array $attachments = [];
+
     public function __construct(
         private readonly string $title,
-        /** @var ExportGroupAttribute[]|ExportGroupDivider[] */
-        private array $attributes = [],
-        /** @var self[] */
-        private array $subGroups = [],
-        /** @var Attachment[] */
-        private array $attachments = []
+        private readonly ExportGroupDateAttributeFactory $date_attribute_factory,
     ) {}
 
     public function addAttribute(ExportGroupAttribute|ExportGroupDivider $attribute): self
@@ -61,9 +66,9 @@ class ExportGroup {
         return $this;
     }
 
-    public function addDateAttribute(ExportGroupDateAttribute $attribute): self
+    public function addDateAttribute(string $key, ExportDateTime $value): self
     {
-        $this->attributes[] = $attribute;
+        $this->attributes[] = $this->date_attribute_factory->create($key, $value);
         return $this;
     }
 

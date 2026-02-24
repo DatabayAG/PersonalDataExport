@@ -98,7 +98,10 @@ class YourComponentExportProvider extends PreparedExportProvider
     /** Returns the tree-like structured export data. */
     public function export(): ExportGroup
     {
-        // Create a root node for your component, add data structures and return it
+        $group = $this->createGroup(self::getProviderName($this->lng));
+
+        // add data structures and return it
+        return $group;
     }
 }
 ```
@@ -114,31 +117,28 @@ When extending `PreparedExportProvider`, you have access to:
     *   `getInitiatorUser()`: The user who initiated the export.
     *   `getDateStart()` / `getDateEnd()`: `DateTimeImmutable` objects to filter the export data by date.
     *   `getLanguage()`: The `ilLanguage` selected for the export (same as `$this->lng`).
-*   `$this->daf`: An `ExportGroupDateAttributeFactory` to create standardized date attributes that respect the user's timezone and format preferences.
+*   `$this->createGroup(string $title)`: Creates a new `ExportGroup` pre-configured with the date factory.
 
 ##### ExportGroup
 
-The `ExportGroup` class is used to build the data tree and the main group gets returned at the end of `export()`. 
-
+A group is a node in the export tree that can contain attributes, attachments, and sub-groups.
 ```php
-$group = new ExportGroup("Group Title");
+$group = $this->createGroup("Group Title");
 ```
-
-The group title is used as the link title and header in the exported data.
 
 ##### Attributes
 
-You can add attributes and other groups to the group to build a structured export:
+String attributes represent a single piece of exported data like the users' phone number or a message sent into a chat.
 ```php
-$group->addStringAttribute(
-  $this->lng->txt('title'),
-  $some_obj->getTitle()
-);
+$group->addStringAttribute($this->lng->txt('title'), $some_obj->getTitle());
+```
 
-$group->addDateAttribute(
-  $this->lng->txt('create_date'),
-  ExportDateTime::fromUnixTimestamp($some_obj->getCreateDateTimestamp())
-);
+##### Date Attributes
+
+Dates should be added as specific date attributes using an instance of `ExportDateTime`:
+```php
+$date = ExportDateTime::fromUnixTimestamp($some_obj->getCreateDate());
+$group->addDateAttribute($this->lng->txt('create_date'), $date);
 ```
 The `ExportDateTime` class is a simple wrapper around `DateTimeImmutable` that respects the user's timezone and format preferences.
 It has helper methods like `fromUnixTimestamp`, `fromSystemTimezone`, and `fromLocalTimezone` 
@@ -151,28 +151,34 @@ Dividers can be added in between attributes to visually separate them. A title i
 $group->addStringAttribute(...);
 $group->addDivider($this->lng->txt('personal_data'));
 $group->addStringAttribute(...);
+$group->addDateAttribute(...);
 ```
 
 ##### Attachments
 
-To add an attachment to the export, use one of the static methods from  `ExportAttachmentFactory`:
+To add an attachment to the export, create an instance of `ImageAttachment` and add it to the group:
 ```php
-$attachment = ExportAttachmentFactory::fromFilePath($path, $label);
-ImageAttachment::fromFilePath(string $path, string $label)
-PdfAttachment::fromBase64String(string $content, string $filename)
+$image_att = ImageAttachment::fromBase64String($base64, $label);
+$group->addImageAttachment($attachment);
 
-$group->addImageAttachment($attachment)
-$group->addPdfAttachment($attachment)
-$group->addFileAttachment($attachment)
+$image_att = ImageAttachment::fromFilePath($path, $label);
+$group->addImageAttachment($attachment);
+
+$pdf_att = PdfAttachment::fromBase64String($base64, $label);
+$group->addPdfAttachment($pdf_att);
+
+$file_att = FileAttachment::fromFilePath($path, $label);
+$group->addFileAttachment($attachment);
 ```
 
 ##### Sub-Groups
 
-Adding sub-groups is done by creating a new `ExportGroup` and adding it to the parent group:
+Adding sub-groups is done by creating a new Group and adding it to the parent group:
 ```php
-$sub_group = new ExportGroup("Sub-Group Title");
+$sub_group = $this->createGroup("Sub-Group Title");
 $group->addSubGroup($sub_group);
 ```
+Sub-groups added via `addSubGroup()` automatically inherit the date factory from the parent group.
 
 ---
 
