@@ -67,6 +67,10 @@ class ExportJobService
                 }
             }
 
+            usort($export_groups, static function ($a, $b) {
+                return strcmp($a->getTitle(), $b->getTitle());
+            });
+
             if ($job->getFormat() === ExportFormat::JSON->value) {
                 $export_formatter = new JsonExportFormatter($this->fs, $this->plugin, $job, $export_request);
             } else {
