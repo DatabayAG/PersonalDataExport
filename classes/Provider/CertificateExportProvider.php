@@ -1,0 +1,100 @@
+<?php
+
+/******************************************************************************
+ *
+ * This file is part of ILIAS, a powerful learning management system.
+ *
+ * ILIAS is licensed with the GPL-3.0, you should have received a copy
+ * of said license along with the source code.
+ *
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ *      https://www.ilias.de
+ *      https://github.com/ILIAS-eLearning
+ *
+ *****************************************************************************/
+
+declare(strict_types=1);
+
+namespace ILIAS\Certificate\Export;
+
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
+use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
+
+class CertificateExportProvider extends PreparedExportProvider
+{
+    public static function getProviderId(): string
+    {
+        return 'certificate';
+    }
+
+    public static function getProviderName(\ilLanguage $lng): string
+    {
+        return $lng->txt('certificates');
+    }
+
+    public function export(): ExportGroup
+    {
+        $group = $this->createGroup(self::getProviderName($this->lng));
+
+        $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
+        $pdat_exp_plugin->loadLngModule($this->lng);
+
+        $repository = new \ilUserCertificateRepository();
+        $certificates = $repository->fetchActiveCertificates($this->export_request->getTargetUserId());
+        $generator = (new \ilPdfGenerator($repository)); // ->withLogger($this->logger), Ab ILIAS 10
+        foreach ($certificates as $certificate) {
+            $issued_on = $certificate->getUserCertificate()->getAcquiredTimestamp();
+            if (
+                $issued_on < $this->export_request->getDateStart()->getTimestamp()
+                || $issued_on > $this->export_request->getDateEnd()->getTimestamp()
+            ) {
+                continue;
+            }
+
+            $file_name = $generator->generateFileName($this->export_request->getTargetUserId(), $certificate->getObjId());
+            $action = (new \ilCertificatePdfAction(
+                $generator,
+                new \ilCertificateUtilHelper(),
+                $this->lng->txt('error_creating_certificate_pdf')
+            )); // ->withLogger($this->logger); ab ILIAS 10
+
+            $cert_group = $this->createGroup($certificate->getObjectTitle());
+
+//            $source_path = CLIENT_WEB_DIR . $certificate->getUserCertificate()->getBackgroundImagePath();
+//            $cert_group->addImageAttachment(ImageAttachment::fromFilePath($source_path, $this->lng->txt('certificate')));
+
+            $cert_group->addAttribute(new ExportGroupStringAttribute(
+                $this->lng->txt('title'),
+                $certificate->getObjectTitle()
+            ));
+
+            $cert_group->addStringAttribute(
+                $pdat_exp_plugin->translate('pdat_exp_certificate_id', $this->lng),
+                (string) $certificate->getUserCertificate()->getId()
+            );
+            $cert_group->addDateAttribute(
+                $this->lng->txt('issued_on'),
+                ExportDateTime::fromUnixTimestamp($certificate->getUserCertificate()->getAcquiredTimestamp()),
+            );
+
+            try {
+                $pdf_content = $action->createPdf($this->export_request->getTargetUserId(), $certificate->getObjId());
+
+                $cert_group->addPdfAttachment(PdfAttachment::fromBase64String($pdf_content, $file_name));
+//                $cert_group->addStringAttribute($this->lng->txt('certificate'), $file_name);
+            } catch (\Exception $e) {
+                // log this
+            }
+
+            $group->addSubGroup($cert_group);
+            $group->addSubGroup($cert_group);
+        }
+
+        return $group;
+    }
+}

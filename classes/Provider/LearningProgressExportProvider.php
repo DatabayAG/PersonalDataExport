@@ -1,0 +1,83 @@
+<?php
+
+/******************************************************************************
+ *
+ * This file is part of ILIAS, a powerful learning management system.
+ *
+ * ILIAS is licensed with the GPL-3.0, you should have received a copy
+ * of said license along with the source code.
+ *
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ *      https://www.ilias.de
+ *      https://github.com/ILIAS-eLearning
+ *
+ *****************************************************************************/
+
+declare(strict_types=1);
+
+namespace ILIAS\LearningProgress\Export;
+
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
+
+class LearningProgressExportProvider extends PreparedExportProvider
+{
+    public static function getProviderId(): string
+    {
+        return 'learning_progress';
+    }
+
+    public static function getProviderName(\ilLanguage $lng): string
+    {
+        return $lng->txt('learning_progress');
+    }
+
+    public function export(): ExportGroup
+    {
+        $this->lng->loadLanguageModule('exercise');
+        $this->lng->loadLanguageModule('assessment');
+        $this->lng->loadLanguageModule('trac');
+
+        $group = $this->createGroup(self::getProviderName($this->lng));
+
+        $res = $this->db->queryF("
+            SELECT lp.obj_id, obj.title, lp.status, lp.mark, lp.percentage, lp.status_changed
+            FROM ut_lp_marks as lp
+            LEFT JOIN object_data as obj
+            ON lp.obj_id = obj.obj_id
+            WHERE usr_id = %s AND lp.status_changed BETWEEN %s AND %s
+            ",
+            [\ilDBConstants::T_INTEGER, \ilDBConstants::T_TEXT, \ilDBConstants::T_TEXT],
+            [
+                $this->export_request->getTargetUserId(),
+                $this->export_request->getDateStart()->format('Y-m-d H:i:s'),
+                $this->export_request->getDateEnd()->format('Y-m-d H:i:s')
+            ]
+        );
+
+        $status = $this->lng->txt('exc_status');
+        $mark = $this->lng->txt('exc_mark');
+        $percentage = $this->lng->txt('percentage');
+        $changed = $this->lng->txt('last_change');
+
+        while ($row = $res->fetchAssoc()) {
+            $obj_group = $this->createGroup($row['title']);
+            $obj_group->addAttribute(new ExportGroupStringAttribute($status, \ilLearningProgressBaseGUI::_getStatusText($row['status'], $this->lng)));
+            if ($row['mark']) {
+                $obj_group->addAttribute(new ExportGroupStringAttribute($mark, $row['mark']));
+            }
+            $obj_group->addAttribute(new ExportGroupStringAttribute($percentage, "{$row['percentage']} %"));
+            $obj_group->addDateAttribute(
+                $changed,
+                ExportDateTime::fromSystemTimezone($row['status_changed'])
+            );
+
+            $group->addSubGroup($obj_group);
+        }
+
+        return $group;
+    }
+}
