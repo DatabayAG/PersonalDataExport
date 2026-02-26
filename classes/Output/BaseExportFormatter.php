@@ -28,6 +28,7 @@ abstract class BaseExportFormatter implements ExportFormatter
 
     public function __construct(
         protected readonly Filesystem $fs,
+        protected readonly \ilLogger $logger,
         protected readonly ilPersonalDataExportPlugin $plugin,
         protected readonly ExportJob $exp_job,
         protected readonly ExportRequest $exp_req,
@@ -79,19 +80,25 @@ abstract class BaseExportFormatter implements ExportFormatter
 
     protected function createZip(string $zip_file, string $source_dir): void
     {
+        $this->logger->info(sprintf("Creating zip file %s from directory %s", $zip_file, $source_dir));
         $zip = new \ZipArchive();
 
         if ($zip->open($zip_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
             $this->addRecursiveToZip($source_dir, $zip, "");
 
             $zip->close();
+            $this->logger->info(sprintf("Zip file %s created successfully", $zip_file));
+        } else {
+            $this->logger->error(sprintf("Could not create zip file %s", $zip_file));
         }
     }
 
     protected function addRecursiveToZip(string $dir, \ZipArchive $zip, string $zip_path): void
     {
+        $this->logger->info(sprintf("Recursively adding directory %s to zip at path '%s'", $dir, $zip_path));
         $handle = opendir($dir);
         if (!$handle) {
+            $this->logger->error(sprintf("Could not open directory %s", $dir));
             return;
         }
 

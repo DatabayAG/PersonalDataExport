@@ -29,6 +29,7 @@ abstract class PreparedExportProvider implements ExportProvider
 
     public function __construct(
         protected \ilDBInterface $db,
+        protected \ilLogger $logger,
         protected ExportRequest $export_request
     )
     {

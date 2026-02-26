@@ -37,12 +37,14 @@ class LearningProgressExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
+        $this->logger->info("Starting learning progress export for user " . $this->export_request->getTargetUserId());
         $this->lng->loadLanguageModule('exercise');
         $this->lng->loadLanguageModule('assessment');
         $this->lng->loadLanguageModule('trac');
 
         $group = $this->createGroup(self::getProviderName($this->lng));
 
+        $this->logger->info("Fetching learning progress data from database");
         $res = $this->db->queryF("
             SELECT lp.obj_id, obj.title, lp.status, lp.mark, lp.percentage, lp.status_changed
             FROM ut_lp_marks as lp
@@ -64,6 +66,7 @@ class LearningProgressExportProvider extends PreparedExportProvider
         $changed = $this->lng->txt('last_change');
 
         while ($row = $res->fetchAssoc()) {
+            $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row['obj_id'], $row['title']));
             $obj_group = $this->createGroup($row['title']);
             $obj_group->addAttribute(new ExportGroupStringAttribute($status, \ilLearningProgressBaseGUI::_getStatusText($row['status'], $this->lng)));
             if ($row['mark']) {
@@ -77,6 +80,8 @@ class LearningProgressExportProvider extends PreparedExportProvider
 
             $group->addSubGroup($obj_group);
         }
+
+        $this->logger->info("Finished learning progress export");
 
         return $group;
     }

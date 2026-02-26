@@ -39,6 +39,7 @@ class CertificateExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
+        $this->logger->info("Starting certificate export for user " . $this->export_request->getTargetUserId());
         $group = $this->createGroup(self::getProviderName($this->lng));
 
         $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
@@ -46,13 +47,16 @@ class CertificateExportProvider extends PreparedExportProvider
 
         $repository = new \ilUserCertificateRepository();
         $certificates = $repository->fetchActiveCertificates($this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Found %d active certificates", count($certificates)));
         $generator = (new \ilPdfGenerator($repository)); // ->withLogger($this->logger), Ab ILIAS 10
         foreach ($certificates as $certificate) {
+            $this->logger->info(sprintf("Checking certificate %d (%s)", $certificate->getUserCertificate()->getId(), $certificate->getObjectTitle()));
             $issued_on = $certificate->getUserCertificate()->getAcquiredTimestamp();
             if (
                 $issued_on < $this->export_request->getDateStart()->getTimestamp()
                 || $issued_on > $this->export_request->getDateEnd()->getTimestamp()
             ) {
+                $this->logger->info(sprintf("Certificate %d is outside date range, skipping", $certificate->getUserCertificate()->getId()));
                 continue;
             }
 
@@ -83,17 +87,25 @@ class CertificateExportProvider extends PreparedExportProvider
             );
 
             try {
+                $this->logger->info(sprintf("Generating PDF for certificate %d", $certificate->getUserCertificate()->getId()));
                 $pdf_content = $action->createPdf($this->export_request->getTargetUserId(), $certificate->getObjId());
 
+                $this->logger->info(sprintf("Adding PDF attachment for certificate %d: %s", $certificate->getUserCertificate()->getId(), $file_name));
                 $cert_group->addPdfAttachment(PdfAttachment::fromBase64String($pdf_content, $file_name));
 //                $cert_group->addStringAttribute($this->lng->txt('certificate'), $file_name);
             } catch (\Exception $e) {
-                // log this
+                $this->logger->error(sprintf(
+                    "Error creating certificate PDF for user %d and object %d: %s",
+                    $this->export_request->getTargetUserId(),
+                    $certificate->getObjId(),
+                    $e->getMessage()
+                ));
             }
 
             $group->addSubGroup($cert_group);
-            $group->addSubGroup($cert_group);
         }
+
+        $this->logger->info("Finished certificate export");
 
         return $group;
     }

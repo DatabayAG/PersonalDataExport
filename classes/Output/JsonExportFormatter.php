@@ -29,13 +29,16 @@ class JsonExportFormatter extends BaseExportFormatter
      */
     public function formatAndZip(array $groups): string
     {
+        $this->logger->info(sprintf("JsonExportFormatter starting for job %d", $this->exp_job->getId()));
         $storage_dir = "personal_data_export/job_" . $this->exp_job->getId();
         if (!$this->fs->hasDir($storage_dir)) {
+            $this->logger->info(sprintf("Creating storage directory %s", $storage_dir));
             $this->fs->createDir($storage_dir);
         }
 
         $temp_dir = $storage_dir . "/json_temp";
         if (!$this->fs->hasDir($temp_dir)) {
+            $this->logger->info(sprintf("Creating temporary directory %s", $temp_dir));
             $this->fs->createDir($temp_dir);
         }
 
@@ -45,6 +48,7 @@ class JsonExportFormatter extends BaseExportFormatter
             $group_dir_name = $this->getUniqueDirName($group->getTitle(), $used_names);
             $group_dir = $temp_dir . "/" . $group_dir_name;
             if (!$this->fs->hasDir($group_dir)) {
+                $this->logger->info(sprintf("Creating group directory %s for group '%s'", $group_dir, $group->getTitle()));
                 $this->fs->createDir($group_dir);
             }
             $this->formatGroupMerged($group, $group_dir);
@@ -52,6 +56,7 @@ class JsonExportFormatter extends BaseExportFormatter
         }
 
         $index_file = $temp_dir . "/index.json";
+        $this->logger->info(sprintf("Writing index file %s", $index_file));
         $this->fs->write($index_file, json_encode($index_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
         $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
@@ -60,6 +65,7 @@ class JsonExportFormatter extends BaseExportFormatter
 
         $this->createZip($zip_file, $absolute_temp_dir);
 
+        $this->logger->info(sprintf("Cleaning up temporary directory %s", $temp_dir));
         $this->fs->deleteDir($temp_dir);
 
         return $zip_file;
@@ -67,6 +73,7 @@ class JsonExportFormatter extends BaseExportFormatter
 
     private function formatGroupMerged(ExportGroup $group, string $group_dir): void
     {
+        $this->logger->info(sprintf("Formatting group '%s' in %s", $group->getTitle(), $group_dir));
         $data = $this->mergeSubGroup($group, $group_dir, "");
 
         $this->fs->write($group_dir . "/index.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
@@ -74,6 +81,7 @@ class JsonExportFormatter extends BaseExportFormatter
 
     private function mergeSubGroup(ExportGroup $group, string $base_dir, string $relative_path): array
     {
+        $this->logger->info(sprintf("Merging subgroup '%s' (relative path: '%s')", $group->getTitle(), $relative_path));
         $data = [
             'title' => $group->getTitle(),
             'attributes' => [],
@@ -95,6 +103,7 @@ class JsonExportFormatter extends BaseExportFormatter
 
         foreach ($group->getAttachments() as $attachment) {
             $filename = $attachment->getName();
+            $this->logger->info(sprintf("Adding attachment '%s' to group '%s'", $filename, $group->getTitle()));
             $this->fs->write(
                 $current_dir . "/" . $filename,
                 (string) file_get_contents($attachment->getSource())

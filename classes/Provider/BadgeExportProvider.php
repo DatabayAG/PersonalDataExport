@@ -39,6 +39,7 @@ class BadgeExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
+        $this->logger->info("Starting badge export for user " . $this->export_request->getTargetUserId());
         $this->lng->loadLanguageModule('badge');
         $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
@@ -50,10 +51,12 @@ class BadgeExportProvider extends PreparedExportProvider
             $this->export_request->getDateStart()->getTimestamp(),
             $this->export_request->getDateEnd()->getTimestamp()
         );
+        $this->logger->info(sprintf("Found %d received badges", count($badges)));
 
         $received_group = $this->createGroup($pdat_exp_plugin->translate('pdat_exp_badge_received', $this->lng));
 
         foreach ($badges as $badge) {
+            $this->logger->info(sprintf("Processing received badge %d (%s)", $badge['id'], $badge['title']));
             $badge_obj = new \ilBadge($badge['id']);
             $received_group->addDivider($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
 
@@ -65,6 +68,7 @@ class BadgeExportProvider extends PreparedExportProvider
                 $pdat_exp_plugin->translate('pdat_exp_badge_received_on', $this->lng),
                 ExportDateTime::fromUnixTimestamp($badge['tstamp'])
             );
+            $this->logger->info(sprintf("Adding image attachment for badge %d from path %s", $badge['id'], $badge_obj->getImagePath()));
             $received_group->addImageAttachment(
                 ImageAttachment::fromFilePath($badge_obj->getImagePath(), $this->lng->txt('image'))
             );
@@ -77,10 +81,12 @@ class BadgeExportProvider extends PreparedExportProvider
             $this->export_request->getDateStart()->getTimestamp(),
             $this->export_request->getDateEnd()->getTimestamp()
         );
+        $this->logger->info(sprintf("Found %d awarded badges", count($awarded_badges)));
 
         $awarded_group = $this->createGroup($pdat_exp_plugin->translate('pdat_exp_badge_issued', $this->lng));
 
         foreach ($awarded_badges as $badge) {
+            $this->logger->info(sprintf("Processing awarded badge %d (%s)", $badge['id'], $badge['title']));
             $awarded_group->addDivider($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
 
             $awarded_group->addStringAttribute(
@@ -93,6 +99,8 @@ class BadgeExportProvider extends PreparedExportProvider
             );
         }
         $group->addSubGroup($awarded_group);
+
+        $this->logger->info("Finished badge export");
 
         return $group;
     }

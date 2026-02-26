@@ -51,55 +51,75 @@ class ExportJobService
      */
     public function runExportJob(ExportJob $job): void
     {
+        $this->logger->info(sprintf("Starting export job %d for user %d", $job->getId(), $job->getSubjectId()));
         $job->running();
         $this->repository->updateJobStatus($job);
 
         try {
             $providers_ids = $job->getProviders();
+            $this->logger->info(sprintf("Executing providers: %s", implode(', ', $providers_ids)));
 
             $export_request = new ExportRequest($job);
 
             $export_groups = [];
             foreach ($providers_ids as $id) {
-                $provider = $this->collector->getProvider($id, $this->db, $export_request);
+                $this->logger->info(sprintf("Processing provider '%s'", $id));
+                $provider = $this->collector->getProvider($id, $this->db, $this->logger, $export_request);
                 if ($provider) {
                     $export_groups[] = $provider->export();
+                } else {
+                    $this->logger->error(sprintf("Provider '%s' could not be found or initialized", $id));
                 }
             }
 
+            $this->logger->info("Sorting export groups by title");
             usort($export_groups, static function ($a, $b) {
                 return strcmp($a->getTitle(), $b->getTitle());
             });
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
-                $export_formatter = new JsonExportFormatter($this->fs, $this->plugin, $job, $export_request);
+                $this->logger->info("Using JsonExportFormatter");
+                $export_formatter = new JsonExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
             } else {
-                $export_formatter = new HtmlExportFormatter($this->fs, $this->plugin, $job, $export_request);
+                $this->logger->info("Using HtmlExportFormatter");
+                $export_formatter = new HtmlExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
             }
 
+            $this->logger->info("Formatting data and creating zip file");
             $zip_file_path = $export_formatter->formatAndZip($export_groups);
 
+            $this->logger->info(sprintf("Export job %d finished successfully. Zip file: %s", $job->getId(), $zip_file_path));
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
         } catch (\Exception $e) {
+            $this->logger->error(sprintf("Export job %d failed: %s", $job->getId(), $e->getMessage()));
             $job->failed();
             $this->repository->updateJobStatus($job);
             throw $e;
         }
 
-        $this->sendNotification($export_request);
+        $this->logger->info("Sending completion notification");
+        try {
+            $this->sendNotification($export_request);
+        } catch (\Exception $e) {
+            $this->logger->error(sprintf("Failed to send completion notification for job %d: %s", $job->getId(), $e->getMessage()));
+        }
     }
 
     public function deleteJob(ExportJob $job): bool
     {
+        $this->logger->info(sprintf("Deleting export job %d", $job->getId()));
         $file_was_deleted = $this->deleteFiles($job);
-        return $this->repository->delete($job->getId());
+        $res = $this->repository->delete($job->getId());
+        $this->logger->info(sprintf("Job deletion from repository: %s", $res ? 'success' : 'failed'));
+        return $res;
     }
 
     private function deleteFiles(ExportJob $job): bool
     {
         $file_path = $job->getFilePath();
         if (empty($file_path)) {
+            $this->logger->info(sprintf("No file path for job %d, skipping file deletion", $job->getId()));
             return false;
         }
 
@@ -108,8 +128,12 @@ class ExportJobService
         $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
         $dir = dirname($relative_path);
 
+        $this->logger->info(sprintf("Attempting to delete files for job %d in directory %s", $job->getId(), $dir));
         if ($this->fs->has($relative_path) && $this->fs->hasDir($dir)) {
             $this->fs->deleteDir($dir);
+            $this->logger->info(sprintf("Directory %s deleted successfully", $dir));
+        } else {
+            $this->logger->info(sprintf("Directory %s or file %s does not exist", $dir, $relative_path));
         }
 
         return true;

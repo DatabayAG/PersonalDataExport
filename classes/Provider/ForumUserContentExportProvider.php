@@ -37,6 +37,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
+        $this->logger->info("Starting forum content export for user " . $this->export_request->getTargetUserId());
         $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
 
@@ -49,6 +50,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         $int = \ilDBConstants::T_INTEGER;
         $txt = \ilDBConstants::T_TEXT;
 
+        $this->logger->info("Fetching forum data from database");
         $res = $this->db->queryF(
             $this->getQuery(),
             [
@@ -80,7 +82,11 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
         $draft_text = $pdat_exp_plugin->translate('pdat_exp_draft', $this->lng);
 
+        $row_count = 0;
         while ($row = $res->fetchAssoc()) {
+            $row_count++;
+            $type = $row['type'];
+            $this->logger->info(sprintf("Processing row %d: Type %s, ID %d", $row_count, $type, $row['id']));
             $forum_id = (int) $row['forum_id'];
             $forum_title = $row['forum'] ?? $this->lng->txt('deleted');
 
@@ -90,6 +96,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
             $type = $row['type'];
 
             if ($forum_id !== $current_forum_id) {
+                $this->logger->info(sprintf("Switching to forum ID %d (%s)", $forum_id, $forum_title));
                 if ($thread_group !== null && $forum_group !== null) {
                     $forum_group->addSubGroup($thread_group);
                 }
@@ -104,6 +111,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
             }
 
             if ($type === 'Thread' || $type === 'ThreadDraft') {
+                $this->logger->info(sprintf("Processing thread/thread draft %d (%s)", $row['id'], $thread_title));
                 if ($thread_group !== null) {
                     $forum_group->addSubGroup($thread_group);
                 }
@@ -148,6 +156,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
                 case 'Post':
                 case 'PostDraft':
+                    $this->logger->info(sprintf("Processing post/post draft %d (%s)", $row['id'], $subject));
                     if (!$row['message']) {
                         continue 2;
                     }
@@ -178,6 +187,8 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         if ($forum_group !== null) {
             $group->addSubGroup($forum_group);
         }
+
+        $this->logger->info("Finished forum content export");
 
         return $group;
     }

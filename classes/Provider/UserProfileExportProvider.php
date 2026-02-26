@@ -38,12 +38,14 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
+        $this->logger->info("Starting user profile export for user " . $this->export_request->getTargetUserId());
         $this->lng->loadLanguageModule('buddysystem');
         $this->lng->loadLanguageModule('chatroom');
         $this->lng->loadLanguageModule('awrn');
         $this->lng->loadLanguageModule('style');
 
         $user = new \ilObjUser($this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Loaded user %s (%d)", $user->getLogin(), $user->getId()));
         $group = $this->createGroup(self::getProviderName($this->lng));
 
         $system_group = $this->createGroup($this->lng->txt('system_information'));
@@ -71,6 +73,7 @@ class UserProfileExportProvider extends PreparedExportProvider
 
         $personal_data = $this->createGroup($this->lng->txt('personal_data'));
         $img_path = \ilObjUser::_getPersonalPicturePath($user->getId(), 'small', true, true);
+        $this->logger->info(sprintf("Processing personal picture from path %s", $img_path));
         if (str_starts_with($img_path, 'data:image')) {
             $attachment = ImageAttachment::fromBase64String(
                 explode(',', $img_path, 2)[1],
@@ -145,6 +148,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         $group->addSubGroup($contact_group);
 
         $user_preferences = \ilObjUser::_getPreferences($user->getId());
+        $this->logger->info(sprintf("Processing %d user preferences", count($user_preferences)));
         $user_fields = (new ilUserProfileDefaultFields())->getDefaultProfileFields();
         $preferences_group = $this->createGroup($this->lng->txt('preferences'));
         foreach ($user_preferences as $key => $value) {
@@ -174,7 +178,9 @@ class UserProfileExportProvider extends PreparedExportProvider
         $group->addSubGroup($preferences_group);
 
         $additional_info_group = $this->createGroup($this->lng->txt('further_informations'));
-        foreach ($user->getUserDefinedData() as $key => $value) {
+        $udf_data = $user->getUserDefinedData();
+        $this->logger->info(sprintf("Processing %d user defined fields", count($udf_data)));
+        foreach ($udf_data as $key => $value) {
             $field_id = (int) str_replace('f_', '', $key);
             $field = \ilUserDefinedFields::_getInstance()->getDefinition($field_id);
             $additional_info_group->addStringAttribute(
@@ -183,6 +189,8 @@ class UserProfileExportProvider extends PreparedExportProvider
             );
         }
         $group->addSubGroup($additional_info_group);
+
+        $this->logger->info("Finished user profile export");
 
         return $group;
     }
