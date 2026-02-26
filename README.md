@@ -31,6 +31,22 @@ Developers can easily implement their own data providers to include additional d
 
 ---
 
+## Overview
+
+This plugin addresses the data subject's right of access (GDPR Art. 15). It allows global administrators to generate a comprehensive export of a user's personal data stored within ILIAS.
+
+Features for developers:
+- **Provider-Interface**: Developers can easily implement their own data providers to include additional data from their Component or Plugin in the export.
+- **Tree-like Data Structure**: Provides a structured way to organize and present data in the export.
+- **Helper-Methods**: Provides helper methods to format dates, add attachments and formatting the export data to their liking.
+  
+Features for users:
+- **Formats:** Exports data as **HTML** (human-readable website in a ZIP) or **JSON** (machine-readable).
+- **Filtering:** Select specific data categories (Providers) and date ranges.
+- **Asynchronous Processing:** Uses Cron-jobs to handle large datasets without timeouts.
+
+---
+
 ## Installation
 
 - Clone this repository to `Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/`
