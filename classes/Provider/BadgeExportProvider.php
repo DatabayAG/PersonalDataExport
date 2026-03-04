@@ -58,7 +58,7 @@ class BadgeExportProvider extends PreparedExportProvider
         foreach ($badges as $badge) {
             $this->logger->info(sprintf("Processing received badge %d (%s)", $badge['id'], $badge['title']));
             $badge_obj = new \ilBadge($badge['id']);
-            $received_group->addDivider($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
+            $received_group->addHeading($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
 
             $received_group->addStringAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_id', $this->lng),
@@ -87,7 +87,7 @@ class BadgeExportProvider extends PreparedExportProvider
 
         foreach ($awarded_badges as $badge) {
             $this->logger->info(sprintf("Processing awarded badge %d (%s)", $badge['id'], $badge['title']));
-            $awarded_group->addDivider($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
+            $awarded_group->addHeading($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
 
             $awarded_group->addStringAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_id', $this->lng),

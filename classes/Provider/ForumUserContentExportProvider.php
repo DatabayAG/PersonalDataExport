@@ -124,7 +124,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
             switch ($type) {
                 case 'Forum':
-                    $forum_group->addDivider($this->lng->txt('forum'));
+                    $forum_group->addHeading($this->lng->txt('forum'));
                     $forum_group->addStringAttribute(
                         $pdat_exp_plugin->translate('pdat_exp_forum_id', $this->lng),
                         (string) $row['id']
@@ -139,7 +139,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                 case 'ThreadDraft':
                 case 'Thread':
                     $prefix = ($type === 'ThreadDraft') ? '[' . $draft_text . '] ' : '';
-                    $thread_group->addDivider($prefix . $this->lng->txt('thread'));
+                    $thread_group->addHeading($prefix . $this->lng->txt('thread'));
                     $thread_group->addStringAttribute(
                         $pdat_exp_plugin->translate('pdat_exp_forum_thread_id', $this->lng),
                         (string) $row['id']
@@ -165,7 +165,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                     }
 
                     $prefix = ($type === 'PostDraft') ? '[' . $draft_text . '] ' : '';
-                    $thread_group->addDivider($prefix . $pdat_exp_plugin->translate('pdat_exp_post', $this->lng));
+                    $thread_group->addHeading($prefix . $pdat_exp_plugin->translate('pdat_exp_post', $this->lng));
                     $thread_group->addStringAttribute(
                         $pdat_exp_plugin->translate('pdat_exp_forum_post_id', $this->lng),
                         (string) $row['id']

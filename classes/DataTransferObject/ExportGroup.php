@@ -40,7 +40,7 @@ class ExportGroup
         return $this;
     }
 
-    public function addDivider(?string $title = ''): self
+    public function addHeading(?string $title = ''): self
     {
         $this->attributes[] = new ExportGroupDivider($title);
         return $this;
