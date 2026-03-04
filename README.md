@@ -139,36 +139,49 @@ When extending `PreparedExportProvider`, you have access to:
 
 A group is a node in the export tree that can contain attributes, attachments, and sub-groups.
 ```php
-$group = $this->createGroup("Group Title");
+$group = $this->createGroup($this->lng->txt('example_group'));
 ```
 
 ##### Attributes
 
 String attributes represent a single piece of exported data like the users' phone number or a message sent into a chat.
 ```php
-$group->addStringAttribute($this->lng->txt('title'), $some_obj->getTitle());
+$group->addStringAttribute($this->lng->txt('login'), $user->getLogin());
+$group->addStringAttribute($this->lng->txt('language'), $user->getLanguage());
+
 ```
+
+![attributes.png](assets/attributes.png)
 
 ##### Date Attributes
 
 Dates should be added as specific date attributes using an instance of `ExportDateTime`:
 ```php
-$date = ExportDateTime::fromUnixTimestamp($some_obj->getCreateDate());
+$date = ExportDateTime::fromUnixTimestamp($user->getCreateDate());
 $group->addDateAttribute($this->lng->txt('create_date'), $date);
+
+$date2 = ExportDateTime::fromSystemTimezone($user->getLastLogin());
+$group->addDateAttribute($this->lng->txt('last_login'), $date2);
 ```
 The `ExportDateTime` class is a simple wrapper around `DateTimeImmutable` that respects the user's timezone and format preferences.
 It has helper methods like `fromUnixTimestamp`, `fromSystemTimezone`, and `fromLocalTimezone` 
 to handle all the date formatting that can occur in ILIAS data.
 
-##### Attribute Dividers
+![dates.png](assets/dates.png)
 
-Dividers can be added in between attributes to visually separate them. A title is optional:
+##### Attribute Headings
+
+Headings can be added in between attributes to visually separate them. A title is optional:
 ```php
+$group->addHeading($this->lng->txt('info'));
 $group->addStringAttribute(...);
-$group->addDivider($this->lng->txt('personal_data'));
 $group->addStringAttribute(...);
+$group->addHeading($this->lng->txt('status'));
+$group->addDateAttribute(...);
 $group->addDateAttribute(...);
 ```
+
+![divider.png](assets/divider.png)
 
 ##### Attachments
 
@@ -187,6 +200,9 @@ $file_att = FileAttachment::fromFilePath($path, $label);
 $group->addFileAttachment($attachment);
 ```
 
+![pdf.png](assets/pdf.png)
+![image.png](assets/image.png)
+
 ##### Sub-Groups
 
 Adding sub-groups is done by creating a new Group and adding it to the parent group:
@@ -198,56 +214,9 @@ Sub-groups added via `addSubGroup()` automatically inherit the date factory from
 
 ---
 
-## ToDo
+## Mögliche Erweiterungen
 
-- **Zugriffsrechte für Routen und Exporte**
-  - [x] Action/Command-Methoden (globaler Administrator mit Berechtigung, die Plugin-Administration aufzurufen)
-  - [x] Dateien und Artefakte
-- **Formular/Model**
-  - [ ] User-Input Autocomplete
-  - [x] `$filterConfig` aufteilen in atomare Properties
-  - [x] Komponenten in der jeweiligen Sprache sortieren
-- **BackgroundTask** 
-  - [x] Asynchronität -> am simpelsten: mit Cronjob machen
-  - [x] "memory_limit" und "max_execution_time" beachten ->ping()
-- **CleanUp-Cron**
-  - [x] Löschen nach 7 Tagen, 1x täglich
-  - [x] Löschfrist in der Benachrichtigung
-  - [x] Löschen in DB und Dateisystem
-- **Benachrichtigungen**
-  - [x] Mail an Initiator
-  - [ ] Toast an Initiator
-  - [ ] ggf. Notification-System nutzen
-- **Verlinkung vom Export ins Mail-System**
-  - [x] Vorausgefüllte Mail mit Dateiversand an den Subject-User
-- **Tabelle**
-  - [x] Sammelaktionen
-  - [x] Filter
-  - [x] Spalte für Dateigröße
-  - [x] Default Sortierung nach Erzeugungsdatum
-  - [x] Pagination
-- **Anforderungen**
-  - [ ] Globals, Singletons oder statische Methoden vermeiden
-  - [ ] Value-Objects, Entities und Immutable-Objects verwenden
-  - [ ] Ausführliche Fehlerbehandlung
-  - [ ] exzessives Logging in asynchronen Prozessen
-  - [ ] "Lazy-Loading" und "Generators"
-  - [x] Datum in UTC
-- **Exporte**
-  - [x] Relative Pfade
-  - [ ] ~~Images ggf. als base64~~
-  - [ ] Escaping! (htmlspecialchars und `Refinery/src/Encode`)
-- **Komponenten**
-  - [x] Profildaten
-  - [x] Lernfortschritte
-  - [x] Benutzerzertifikate
-  - [x] Badged
-  - [x] Forum: Themen & Forenbeiträge
-  - [ ] _Benutzerkonten mit höheren Privilegien finden andere Benutzerkonten?_
-- **Bugs und Anmerkungen**
-  - [ ] Forumsdaten werden nicht ideal verarbeitet, dadurch landen Threads in Threads
-  - [ ] Wenn der ExportFormatter fehlschlägt, ist der Export eternally auf "running"
+- [ ] Exporte für Benutzer: Ein Nutzerprofil soll den eigenen Datenexport initiieren können (Keine dritte Stelle - der Administrator).
+- [ ] Partitionierung: Exporte werden in mehrere Prozesse aufgeteilt um die Auslastung zu verringern
+- [ ] User-Autocomplete: Ab ILIAS 10 gibt es ein Kitchen-Sink-Element für das Autocomplete von Benutzern.
 
-## Weitere Ideen
-
-- [ ] BackgroundTasks könnten pro Komponente einen Prozess haben, bzw. nach Abschluss eines Prozesses zwischenspeichern
