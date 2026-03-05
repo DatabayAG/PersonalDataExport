@@ -25,7 +25,7 @@ class PersonalDataExportBuildProviderMapObjective extends Setup\Artifact\BuildAr
 {
     public function getLabel(): string
     {
-        return "Personal Data Export";
+        return "Building provider artifact for PersonalDataExport plugin";
     }
 
     public function getArtifactPath(): string
@@ -38,7 +38,6 @@ class PersonalDataExportBuildProviderMapObjective extends Setup\Artifact\BuildAr
 
     public function build(): Setup\Artifact
     {
-        echo "test";
         $finder = new Setup\ImplementationOfInterfaceFinder();
         $class_names = iterator_to_array(
             $finder->getMatchingClassNames(ExportProvider::class)
