@@ -56,22 +56,25 @@ class BadgeExportProvider extends PreparedExportProvider
         $received_group = $this->createGroup($pdat_exp_plugin->translate('pdat_exp_badge_received', $this->lng));
 
         foreach ($badges as $badge) {
+            $badge_group = $this->createGroup($badge['title']);
+
             $this->logger->info(sprintf("Processing received badge %d (%s)", $badge['id'], $badge['title']));
             $badge_obj = new \ilBadge($badge['id']);
-            $received_group->addHeading($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
 
-            $received_group->addStringAttribute(
+            $badge_group->addStringAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_id', $this->lng),
                 (string) $badge['id']
             );
-            $received_group->addDateAttribute(
+            $badge_group->addDateAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_received_on', $this->lng),
                 ExportDateTime::fromUnixTimestamp($badge['tstamp'])
             );
             $this->logger->info(sprintf("Adding image attachment for badge %d from path %s", $badge['id'], $badge_obj->getImagePath()));
-            $received_group->addImageAttachment(
+            $badge_group->addImageAttachment(
                 ImageAttachment::fromFilePath($badge_obj->getImagePath(), $this->lng->txt('image'))
             );
+
+            $received_group->addSubGroup($badge_group);
         }
 
         $group->addSubGroup($received_group);
@@ -86,17 +89,20 @@ class BadgeExportProvider extends PreparedExportProvider
         $awarded_group = $this->createGroup($pdat_exp_plugin->translate('pdat_exp_badge_issued', $this->lng));
 
         foreach ($awarded_badges as $badge) {
-            $this->logger->info(sprintf("Processing awarded badge %d (%s)", $badge['id'], $badge['title']));
-            $awarded_group->addHeading($this->lng->txt('badge_badge') . ' "' . $badge['title'] . '"');
+            $badge_group = $this->createGroup($badge['title']);
 
-            $awarded_group->addStringAttribute(
+            $this->logger->info(sprintf("Processing awarded badge %d (%s)", $badge['id'], $badge['title']));
+
+            $badge_group->addStringAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_id', $this->lng),
                 (string) $badge['id']
             );
-            $awarded_group->addDateAttribute(
+            $badge_group->addDateAttribute(
                 $pdat_exp_plugin->translate('pdat_exp_badge_issued_on', $this->lng),
                 ExportDateTime::fromUnixTimestamp($badge['tstamp'])
             );
+
+            $awarded_group->addSubGroup($badge_group);
         }
         $group->addSubGroup($awarded_group);
 
