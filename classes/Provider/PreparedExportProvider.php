@@ -19,13 +19,15 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDateAttributeFactory;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateAttributeFactory;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguageAttributeFactory;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
 
 abstract class PreparedExportProvider implements ExportProvider
 {
     protected \ilLanguage $lng;
-    protected ExportGroupDateAttributeFactory $daf;
+    protected ExportDateAttributeFactory $daf;
+    protected ExportLanguageAttributeFactory $laf;
 
     public function __construct(
         protected \ilDBInterface $db,
@@ -34,15 +36,22 @@ abstract class PreparedExportProvider implements ExportProvider
     )
     {
         $this->lng = $this->export_request->getLanguage();
-        $this->daf = new ExportGroupDateAttributeFactory(
+        $this->lng->loadLanguageModule('meta');
+
+        $this->daf = new ExportDateAttributeFactory(
             $export_request->getDateFormat(),
             $export_request->getTimezone(),
             $export_request->getDateRepresentation()
+        );
+
+        $this->laf = new ExportLanguageAttributeFactory(
+            $this->export_request->getExportFormat(),
+            $this->lng
         );
     }
 
     protected function createGroup(string $title): ExportGroup
     {
-        return new ExportGroup($title, $this->daf);
+        return new ExportGroup($title, $this->daf, $this->laf);
     }
 }

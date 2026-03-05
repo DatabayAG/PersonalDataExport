@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroupDateAttribute implements ExportGroupAttribute
+class ExportDateAttribute implements ExportAttribute
 {
     public function __construct(
         public string $key,

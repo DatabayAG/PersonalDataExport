@@ -2,7 +2,7 @@
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroupDateAttributeFactory
+class ExportDateAttributeFactory
 {
     private string $format;
     private string $timezone;
@@ -15,9 +15,9 @@ class ExportGroupDateAttributeFactory
         $this->dateRepresentation = $dateRepresentation;
     }
 
-    public function create(string $key, ExportDateTime $value): ExportGroupDateAttribute
+    public function create(string $key, ExportDateTime $value): ExportDateAttribute
     {
-        return new ExportGroupDateAttribute(
+        return new ExportDateAttribute(
             $key,
             $value,
             $this->format,

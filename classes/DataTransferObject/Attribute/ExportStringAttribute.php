@@ -18,9 +18,20 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-interface ExportGroupAttribute
+class ExportStringAttribute implements ExportAttribute
 {
-    public function getKey(): string;
+    public function __construct(
+        public string $key,
+        public string $value,
+    ) {}
 
-    public function getValue(): string;
+    public function getValue(): string
+    {
+        return $this->value;
+    }
+
+    public function getKey(): string
+    {
+        return $this->key;
+    }
 }

@@ -23,7 +23,7 @@ use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportStringAttribute;
 
 class CertificateExportProvider extends PreparedExportProvider
 {
@@ -48,7 +48,8 @@ class CertificateExportProvider extends PreparedExportProvider
         $repository = new \ilUserCertificateRepository();
         $certificates = $repository->fetchActiveCertificates($this->export_request->getTargetUserId());
         $this->logger->info(sprintf("Found %d active certificates", count($certificates)));
-        $generator = (new \ilPdfGenerator($repository)); // ->withLogger($this->logger), Ab ILIAS 10
+        $generator = (new \ilPdfGenerator($repository)); // ->withLogger($this->logger) in ILIAS 10
+
         foreach ($certificates as $certificate) {
             $this->logger->info(sprintf("Checking certificate %d (%s)", $certificate->getUserCertificate()->getId(), $certificate->getObjectTitle()));
             $issued_on = $certificate->getUserCertificate()->getAcquiredTimestamp();
@@ -65,14 +66,11 @@ class CertificateExportProvider extends PreparedExportProvider
                 $generator,
                 new \ilCertificateUtilHelper(),
                 $this->lng->txt('error_creating_certificate_pdf')
-            )); // ->withLogger($this->logger); ab ILIAS 10
+            )); // ->withLogger($this->logger) in ILIAS 10
 
             $cert_group = $this->createGroup($certificate->getObjectTitle());
 
-//            $source_path = CLIENT_WEB_DIR . $certificate->getUserCertificate()->getBackgroundImagePath();
-//            $cert_group->addImageAttachment(ImageAttachment::fromFilePath($source_path, $this->lng->txt('certificate')));
-
-            $cert_group->addAttribute(new ExportGroupStringAttribute(
+            $cert_group->addAttribute(new ExportStringAttribute(
                 $this->lng->txt('title'),
                 $certificate->getObjectTitle()
             ));

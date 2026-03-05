@@ -18,14 +18,28 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroupDivider
+use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
+
+class ExportLanguageAttribute implements ExportAttribute
 {
     public function __construct(
-        public string $title = ''
+        private readonly string $key,
+        private readonly \ilLanguage $value,
+        private readonly ExportFormat $format,
+        private readonly \ilLanguage $lng_to_translate_to
     ) {}
 
-    public function getTitle(): string
+    public function getValue(): string
     {
-        return $this->title;
+        if ($this->format === ExportFormat::HTML) {
+            return $this->lng_to_translate_to->txt('meta_l_' . $this->value->getLangKey());
+        }
+
+        return $this->value->getLangKey();
+    }
+
+    public function getKey(): string
+    {
+        return $this->key;
     }
 }

@@ -20,7 +20,7 @@ namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
 class ExportGroup
 {
-    /** @var ExportGroupAttribute[]|ExportGroupDivider[] */
+    /** @var ExportAttribute[]|ExportDivider[] */
     private array $attributes = [];
 
     /** @var self[] */
@@ -30,11 +30,12 @@ class ExportGroup
     private array $attachments = [];
 
     public function __construct(
-        private readonly string $title,
-        private readonly ExportGroupDateAttributeFactory $date_attribute_factory,
+        private readonly string                         $title,
+        private readonly ExportDateAttributeFactory     $date_attribute_factory,
+        private readonly ExportLanguageAttributeFactory $language_attribute_factory,
     ) {}
 
-    public function addAttribute(ExportGroupAttribute|ExportGroupDivider $attribute): self
+    public function addAttribute(ExportAttribute|ExportDivider $attribute): self
     {
         $this->attributes[] = $attribute;
         return $this;
@@ -42,7 +43,7 @@ class ExportGroup
 
     public function addHeading(?string $title = ''): self
     {
-        $this->attributes[] = new ExportGroupDivider($title);
+        $this->attributes[] = new ExportDivider($title);
         return $this;
     }
 
@@ -61,7 +62,7 @@ class ExportGroup
     public function addStringAttribute(string $key, string $value): self
     {
         if ($value !== '') {
-            $this->attributes[] = new ExportGroupStringAttribute($key, $value);
+            $this->attributes[] = new ExportStringAttribute($key, $value);
         }
         return $this;
     }
@@ -69,6 +70,12 @@ class ExportGroup
     public function addDateAttribute(string $key, ExportDateTime $value): self
     {
         $this->attributes[] = $this->date_attribute_factory->create($key, $value);
+        return $this;
+    }
+
+    public function addLanguageAttribute(string $key, \ilLanguage $value): self
+    {
+        $this->attributes[] = $this->language_attribute_factory->create($key, $value);
         return $this;
     }
 
@@ -95,7 +102,7 @@ class ExportGroup
         return $this->title;
     }
 
-    /** @return ExportGroupAttribute[]|ExportGroupDivider[] */
+    /** @return ExportAttribute[]|ExportDivider[] */
     public function getAttributes(): array
     {
         return $this->attributes;

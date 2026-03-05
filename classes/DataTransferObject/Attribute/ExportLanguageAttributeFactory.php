@@ -18,20 +18,22 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroupStringAttribute implements ExportGroupAttribute
+use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
+
+class ExportLanguageAttributeFactory
 {
     public function __construct(
-        public string $key,
-        public string $value,
+        private readonly ExportFormat $format,
+        private readonly \ilLanguage  $lng_to_translate_to
     ) {}
 
-    public function getValue(): string
+    public function create(string $key, \ilLanguage $value): ExportLanguageAttribute
     {
-        return $this->value;
-    }
-
-    public function getKey(): string
-    {
-        return $this->key;
+        return new ExportLanguageAttribute(
+            $key,
+            $value,
+            $this->format,
+            $this->lng_to_translate_to
+        );
     }
 }

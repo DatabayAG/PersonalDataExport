@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDivider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
@@ -114,7 +114,7 @@ class HtmlExportFormatter extends BaseExportFormatter
             $tpl->setCurrentBlock('attributes_table');
 
             foreach ($group->getAttributes() as $attribute) {
-                if ($attribute instanceof ExportGroupDivider) {
+                if ($attribute instanceof ExportDivider) {
                     $tpl->setCurrentBlock('divider_row');
                     if ($attribute->getTitle()) {
                         $tpl->setVariable('DIVIDER_TITLE', htmlspecialchars($attribute->getTitle()));

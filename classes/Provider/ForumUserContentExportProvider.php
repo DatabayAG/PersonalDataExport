@@ -21,7 +21,7 @@ namespace ILIAS\Forum\Export;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportStringAttribute;
 
 class ForumUserContentExportProvider extends PreparedExportProvider
 {
@@ -129,7 +129,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                         $pdat_exp_plugin->translate('pdat_exp_forum_id', $this->lng),
                         (string) $row['id']
                     );
-                    $forum_group->addAttribute(new ExportGroupStringAttribute($this->lng->txt('title'), $subject));
+                    $forum_group->addAttribute(new ExportStringAttribute($this->lng->txt('title'), $subject));
                     $forum_group->addDateAttribute(
                         $this->lng->txt('create_date'),
                         $export_date,
@@ -144,9 +144,9 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                         $pdat_exp_plugin->translate('pdat_exp_forum_thread_id', $this->lng),
                         (string) $row['id']
                     );
-                    $thread_group->addAttribute(new ExportGroupStringAttribute($this->lng->txt('title'), $subject));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('title'), $subject));
                     if ($row['message'] !== null) {
-                        $thread_group->addAttribute(new ExportGroupStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
+                        $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
                     }
                     $thread_group->addDateAttribute(
                         $this->lng->txt('create_date'),
@@ -170,8 +170,8 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                         $pdat_exp_plugin->translate('pdat_exp_forum_post_id', $this->lng),
                         (string) $row['id']
                     );
-                    $thread_group->addAttribute(new ExportGroupStringAttribute($this->lng->txt('subject'), $subject));
-                    $thread_group->addAttribute(new ExportGroupStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('subject'), $subject));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
                     $thread_group->addDateAttribute(
                         $this->lng->txt('create_date'),
                         $export_date,

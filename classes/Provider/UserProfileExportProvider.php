@@ -53,9 +53,9 @@ class UserProfileExportProvider extends PreparedExportProvider
             $this->lng->txt('login'),
             $user->getLogin()
         );
-        $system_group->addStringAttribute(
+        $system_group->addLanguageAttribute(
             $this->lng->txt('language'),
-            $user->getLanguage()
+            \ilLanguageFactory::_getLanguage($user->getLanguage())
         );
         $system_group->addDateAttribute(
             $this->lng->txt('create_date'),

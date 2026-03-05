@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupDivider;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDivider;
 
 class JsonExportFormatter extends BaseExportFormatter
 {
@@ -90,7 +90,7 @@ class JsonExportFormatter extends BaseExportFormatter
         ];
 
         foreach ($group->getAttributes() as $attribute) {
-            if ($attribute instanceof ExportGroupDivider) {
+            if ($attribute instanceof ExportDivider) {
                 continue;
             }
             $data['attributes'][] = [

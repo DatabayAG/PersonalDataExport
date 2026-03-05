@@ -21,7 +21,7 @@ namespace ILIAS\LearningProgress\Export;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroupStringAttribute;
+use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportStringAttribute;
 
 class LearningProgressExportProvider extends PreparedExportProvider
 {
@@ -68,11 +68,11 @@ class LearningProgressExportProvider extends PreparedExportProvider
         while ($row = $res->fetchAssoc()) {
             $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row['obj_id'], $row['title']));
             $obj_group = $this->createGroup($row['title']);
-            $obj_group->addAttribute(new ExportGroupStringAttribute($status, \ilLearningProgressBaseGUI::_getStatusText($row['status'], $this->lng)));
+            $obj_group->addAttribute(new ExportStringAttribute($status, \ilLearningProgressBaseGUI::_getStatusText($row['status'], $this->lng)));
             if ($row['mark']) {
-                $obj_group->addAttribute(new ExportGroupStringAttribute($mark, $row['mark']));
+                $obj_group->addAttribute(new ExportStringAttribute($mark, $row['mark']));
             }
-            $obj_group->addAttribute(new ExportGroupStringAttribute($percentage, "{$row['percentage']} %"));
+            $obj_group->addAttribute(new ExportStringAttribute($percentage, "{$row['percentage']} %"));
             $obj_group->addDateAttribute(
                 $changed,
                 ExportDateTime::fromSystemTimezone($row['status_changed'])
