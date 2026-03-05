@@ -254,7 +254,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                 d.forum_id AS forum_id,
                 obj.title AS forum,
                 CASE WHEN d.thread_id = 0 THEN 'ThreadDraft' ELSE 'PostDraft' END AS type,
-                CASE WHEN d.thread_id = 0 THEN d.draft_id ELSE d.thread_id END AS thread_id,
+                d.thread_id AS thread_id,
                 d.draft_id AS id,
                 CASE WHEN d.thread_id = 0 THEN d.post_subject ELSE T.thr_subject END AS thread_title,
                 d.post_subject AS subject,
