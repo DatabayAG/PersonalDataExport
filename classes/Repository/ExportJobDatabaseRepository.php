@@ -72,8 +72,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 $row['file_path'],
-                isset($row['start_date']) ? (int)$row['start_date'] : null,
-                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['start_date']) ? (int) $row['start_date'] : null,
+                isset($row['end_date']) ? (int) $row['end_date'] : null,
                 isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null
@@ -105,8 +105,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             (int) $row['created_at'],
             (int) $row['finished_at'],
             (string) $row['file_path'],
-            isset($row['start_date']) ? (int)$row['start_date'] : null,
-            isset($row['end_date']) ? (int)$row['end_date'] : null,
+            isset($row['start_date']) ? (int) $row['start_date'] : null,
+            isset($row['end_date']) ? (int) $row['end_date'] : null,
             isset($row['providers']) ? json_decode($row['providers'], true) : [],
             $row['language'] ?? null,
             $row['date_representation'] ?? null
@@ -179,8 +179,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                isset($row['start_date']) ? (int)$row['start_date'] : null,
-                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['start_date']) ? (int) $row['start_date'] : null,
+                isset($row['end_date']) ? (int) $row['end_date'] : null,
                 isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null
@@ -212,8 +212,8 @@ class ExportJobDatabaseRepository implements ExportJobRepository
                 (int) $row['created_at'],
                 (int) $row['finished_at'],
                 (string) $row['file_path'],
-                isset($row['start_date']) ? (int)$row['start_date'] : null,
-                isset($row['end_date']) ? (int)$row['end_date'] : null,
+                isset($row['start_date']) ? (int) $row['start_date'] : null,
+                isset($row['end_date']) ? (int) $row['end_date'] : null,
                 isset($row['providers']) ? json_decode($row['providers'], true) : [],
                 $row['language'] ?? null,
                 $row['date_representation'] ?? null

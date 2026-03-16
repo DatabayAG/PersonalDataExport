@@ -23,14 +23,12 @@ class ExportDateTime extends \DateTimeImmutable
         string $datetime,
         \DateTimeZone $local_timezone,
         string $format = 'Y-m-d H:i:s'
-    ): static|false
-    {
+    ): static|false {
         return static::createFromFormat($format, $datetime, $local_timezone);
     }
 
     public static function fromUnixTimestamp(int $timestamp): static
     {
-        return new static('@'. $timestamp);
+        return new static('@' . $timestamp);
     }
 }
-

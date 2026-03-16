@@ -27,7 +27,8 @@ class ExportLanguageAttribute implements ExportAttribute
         private readonly \ilLanguage $value,
         private readonly ExportFormat $format,
         private readonly \ilLanguage $lng_to_translate_to
-    ) {}
+    ) {
+    }
 
     public function getValue(): string
     {

@@ -23,7 +23,8 @@ class FileAttachment implements Attachment
     public function __construct(
         public string $source_path,
         public string $name
-    ) {}
+    ) {
+    }
 
     public function getSource(): string
     {

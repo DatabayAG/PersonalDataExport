@@ -20,5 +20,4 @@ namespace ILIAS\Plugin\PersonalDataExport\Exception;
 
 abstract class PDEException
 {
-
 }

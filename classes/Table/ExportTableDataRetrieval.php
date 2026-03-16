@@ -68,7 +68,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         return null;
     }
 
-    /** @inheritdoc */
     private function loadRecords(?array $filter_data = null): array
     {
         if ($this->records !== null && $this->filter_data === $filter_data) {
@@ -206,7 +205,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $this->records = $this->loadRecords($filter_data);
         }
 
-        $field = $order->join([], fn($ret, $k, $v) => [$k, $v]);
+        $field = $order->join([], fn ($ret, $k, $v) => [$k, $v]);
         if (!empty($field)) {
             [$sort_field, $dir] = $field;
 

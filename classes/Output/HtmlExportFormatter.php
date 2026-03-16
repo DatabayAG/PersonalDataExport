@@ -28,7 +28,6 @@ class HtmlExportFormatter extends BaseExportFormatter
 {
     /**
      * @param ExportGroup[] $groups
-     * @return string
      */
     public function formatAndZip(array $groups): string
     {

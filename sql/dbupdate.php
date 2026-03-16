@@ -36,12 +36,12 @@ if (!$ilDB->tableExists($table_name)) {
             'notnull' => true
         ],
         'status' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 32,
             'notnull' => true
         ],
         'format' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 32,
             'notnull' => true
         ],
@@ -56,7 +56,7 @@ if (!$ilDB->tableExists($table_name)) {
             'notnull' => true
         ],
         'file_path' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 255,
             'notnull' => true
         ],
@@ -71,17 +71,17 @@ if (!$ilDB->tableExists($table_name)) {
             'notnull' => false
         ],
         'providers' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 255,
             'notnull' => true
         ],
         'language' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 32,
             'notnull' => false
         ],
         'date_representation' => [
-            'type' => ildbConstants::T_TEXT,
+            'type' => ilDBConstants::T_TEXT,
             'length' => 32,
             'notnull' => false
         ],

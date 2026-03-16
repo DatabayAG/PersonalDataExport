@@ -30,7 +30,7 @@ enum JobStatus: string
 
     public static function getStatuses(): array
     {
-        return array_map(static fn(JobStatus $s) => $s->value, self::cases());
+        return array_map(static fn (JobStatus $s) => $s->value, self::cases());
     }
 
     public function getTranslation(): string
@@ -42,7 +42,7 @@ enum JobStatus: string
     {
         return array_combine(
             self::getStatuses(),
-            array_map(static fn(JobStatus $s) => $s->getTranslation(), self::cases())
+            array_map(static fn (JobStatus $s) => $s->getTranslation(), self::cases())
         );
     }
 }

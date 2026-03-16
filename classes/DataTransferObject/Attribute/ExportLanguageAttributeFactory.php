@@ -24,8 +24,9 @@ class ExportLanguageAttributeFactory
 {
     public function __construct(
         private readonly ExportFormat $format,
-        private readonly \ilLanguage  $lng_to_translate_to
-    ) {}
+        private readonly \ilLanguage $lng_to_translate_to
+    ) {
+    }
 
     public function create(string $key, \ilLanguage $value): ExportLanguageAttribute
     {

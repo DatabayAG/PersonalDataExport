@@ -27,15 +27,15 @@ class ExportJob
 
     public function __construct(
         private readonly ?int $id,
-        private readonly int $initiatorId,
-        private readonly int $subjectId,
+        private readonly int $initiator_id,
+        private readonly int $subject_id,
         private JobStatus $status,
         private readonly string $format,
-        private readonly int $createdAt,
-        private int $finishedAt = 0,
-        private string $filePath = '',
-        private ?int $startDate = null,
-        private ?int $endDate = null,
+        private readonly int $created_at,
+        private int $finished_at = 0,
+        private string $file_path = '',
+        private ?int $start_date = null,
+        private ?int $end_date = null,
         private array $providers = [],
         private ?string $language = null,
         private ?string $date_representation = null
@@ -49,13 +49,13 @@ class ExportJob
 
     public function getInitiatorId(): int
     {
-        return $this->initiatorId;
+        return $this->initiator_id;
     }
 
     public function getInitiatorObj(): ilObjUser
     {
         if (!isset($this->initiator_obj)) {
-            $this->initiator_obj = new ilObjUser($this->initiatorId);
+            $this->initiator_obj = new ilObjUser($this->initiator_id);
         }
 
         return $this->initiator_obj;
@@ -63,13 +63,13 @@ class ExportJob
 
     public function getSubjectId(): int
     {
-        return $this->subjectId;
+        return $this->subject_id;
     }
 
     public function getSubjectObj(): ilObjUser
     {
         if (!isset($this->subject_obj)) {
-            $this->subject_obj = new ilObjUser($this->subjectId);
+            $this->subject_obj = new ilObjUser($this->subject_id);
         }
 
         return $this->subject_obj;
@@ -92,47 +92,47 @@ class ExportJob
 
     public function getCreatedAt(): int
     {
-        return $this->createdAt;
+        return $this->created_at;
     }
 
     public function getFinishedAt(): int
     {
-        return $this->finishedAt;
+        return $this->finished_at;
     }
 
-    public function setFinishedAt(int $finishedAt): void
+    public function setFinishedAt(int $finished_at): void
     {
-        $this->finishedAt = $finishedAt;
+        $this->finished_at = $finished_at;
     }
 
     public function getFilePath(): string
     {
-        return $this->filePath;
+        return $this->file_path;
     }
 
-    public function setFilePath(string $filePath): void
+    public function setFilePath(string $file_path): void
     {
-        $this->filePath = $filePath;
+        $this->file_path = $file_path;
     }
 
     public function getStartDate(): ?int
     {
-        return $this->startDate;
+        return $this->start_date;
     }
 
-    public function setStartDate(?int $startDate): void
+    public function setStartDate(?int $start_date): void
     {
-        $this->startDate = $startDate;
+        $this->start_date = $start_date;
     }
 
     public function getEndDate(): ?int
     {
-        return $this->endDate;
+        return $this->end_date;
     }
 
-    public function setEndDate(?int $endDate): void
+    public function setEndDate(?int $end_date): void
     {
-        $this->endDate = $endDate;
+        $this->end_date = $end_date;
     }
 
     public function getProviders(): array
@@ -170,11 +170,11 @@ class ExportJob
         $this->status = JobStatus::RUNNING;
     }
 
-    public function finished(string $filePath): void
+    public function finished(string $file_path): void
     {
         $this->status = JobStatus::FINISHED;
-        $this->finishedAt = time();
-        $this->filePath = $filePath;
+        $this->finished_at = time();
+        $this->file_path = $file_path;
     }
 
     public function failed(): void

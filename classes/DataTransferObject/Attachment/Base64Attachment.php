@@ -23,7 +23,8 @@ class Base64Attachment implements Attachment
     public function __construct(
         public string $content,
         public string $file_name
-    ) {}
+    ) {
+    }
 
     public function getSource(): string
     {

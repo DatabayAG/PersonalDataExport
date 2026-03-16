@@ -6,13 +6,13 @@ class ExportDateAttributeFactory
 {
     private string $format;
     private string $timezone;
-    private ExportDateRepresentation $dateRepresentation;
+    private ExportDateRepresentation $date_representation;
 
-    public function __construct(string $format, string $timezone, ExportDateRepresentation $dateRepresentation)
+    public function __construct(string $format, string $timezone, ExportDateRepresentation $date_representation)
     {
         $this->format = $format;
         $this->timezone = $timezone;
-        $this->dateRepresentation = $dateRepresentation;
+        $this->date_representation = $date_representation;
     }
 
     public function create(string $key, ExportDateTime $value): ExportDateAttribute
@@ -22,7 +22,7 @@ class ExportDateAttributeFactory
             $value,
             $this->format,
             $this->timezone,
-            $this->dateRepresentation
+            $this->date_representation
         );
     }
 }

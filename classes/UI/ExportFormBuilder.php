@@ -34,7 +34,8 @@ class ExportFormBuilder
         private readonly Factory $uf,
         private readonly ilPersonalDataExportPlugin $plugin,
         public readonly ProviderCollector $collector
-    ){}
+    ) {
+    }
 
     public function buildForm(string $form_action): Standard
     {
@@ -101,7 +102,7 @@ class ExportFormBuilder
         }
 
         $subject_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_subject'));
-        $initiator_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_initiator'). ' (' . $this->plugin->txt('pdat_exp_your_lang') . ')');
+        $initiator_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_initiator') . ' (' . $this->plugin->txt('pdat_exp_your_lang') . ')');
         $custom_lang_group = $field_factory->group(
             [
                 'language' => $field_factory->select($this->plugin->txt('pdat_exp_choose_lang'), $language_options)

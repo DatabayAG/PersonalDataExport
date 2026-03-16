@@ -26,7 +26,8 @@ class ExportDateAttribute implements ExportAttribute
         public string $format = 'Y-m-d',
         public string $timezone = 'UTC',
         public ExportDateRepresentation $dateRepresentation = ExportDateRepresentation::UTC
-    ) {}
+    ) {
+    }
 
     public function getValue(): string
     {

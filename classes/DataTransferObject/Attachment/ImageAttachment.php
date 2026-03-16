@@ -40,4 +40,3 @@ class ImageAttachment extends FileAttachment
         return new self($tmp, $name);
     }
 }
-

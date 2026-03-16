@@ -23,7 +23,8 @@ class ExportStringAttribute implements ExportAttribute
     public function __construct(
         public string $key,
         public string $value,
-    ) {}
+    ) {
+    }
 
     public function getValue(): string
     {

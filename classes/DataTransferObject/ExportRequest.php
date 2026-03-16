@@ -22,7 +22,8 @@ use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ilObjUser;
 
-class ExportRequest {
+class ExportRequest
+{
     private \ilLanguage $lng;
     private ilObjUser $initiator_user;
     private ilObjUser $target_user;
@@ -48,8 +49,8 @@ class ExportRequest {
 
         $this->lng = match ($job->getLanguage()) {
             ExportLanguage::INITIATOR->value => \ilLanguageFactory::_getLanguage($this->initiator_user->getLanguage()),
-            ExportLanguage::SUBJECT->value   => \ilLanguageFactory::_getLanguage($this->target_user->getLanguage()),
-            default                          => \ilLanguageFactory::_getLanguage($job->getLanguage()),
+            ExportLanguage::SUBJECT->value => \ilLanguageFactory::_getLanguage($this->target_user->getLanguage()),
+            default => \ilLanguageFactory::_getLanguage($job->getLanguage()),
         };
 
         $this->export_format = ExportFormat::from($job->getFormat());

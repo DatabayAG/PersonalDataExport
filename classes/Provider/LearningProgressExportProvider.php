@@ -45,7 +45,8 @@ class LearningProgressExportProvider extends PreparedExportProvider
         $group = $this->createGroup(self::getProviderName($this->lng));
 
         $this->logger->info("Fetching learning progress data from database");
-        $res = $this->db->queryF("
+        $res = $this->db->queryF(
+            "
             SELECT lp.obj_id, obj.title, lp.status, lp.mark, lp.percentage, lp.status_changed
             FROM ut_lp_marks as lp
             LEFT JOIN object_data as obj

@@ -33,8 +33,7 @@ abstract class PreparedExportProvider implements ExportProvider
         protected \ilDBInterface $db,
         protected \ilLogger $logger,
         protected ExportRequest $export_request
-    )
-    {
+    ) {
         $this->lng = $this->export_request->getLanguage();
         $this->lng->loadLanguageModule('meta');
 

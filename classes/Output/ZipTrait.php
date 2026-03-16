@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
-use ZipArchive;
-
 trait ZipTrait
 {
 }

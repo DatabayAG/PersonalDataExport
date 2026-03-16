@@ -1,4 +1,5 @@
 <?php
+
 /******************************************************************************
  *
  * This file is part of ILIAS, a powerful learning management system.
@@ -54,9 +55,6 @@ abstract class BaseExportFormatter implements ExportFormatter
     }
 
 
-    /**
-     * @return string
-     */
     protected function getDateRangeString(): string
     {
         $lng = $this->exp_req->getLanguage();

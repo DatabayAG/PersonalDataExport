@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace ILIAS\Certificate\Export;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
@@ -90,7 +89,6 @@ class CertificateExportProvider extends PreparedExportProvider
 
                 $this->logger->info(sprintf("Adding PDF attachment for certificate %d: %s", $certificate->getUserCertificate()->getId(), $file_name));
                 $cert_group->addPdfAttachment(PdfAttachment::fromBase64String($pdf_content, $file_name));
-//                $cert_group->addStringAttribute($this->lng->txt('certificate'), $file_name);
             } catch (\Exception $e) {
                 $this->logger->error(sprintf(
                     "Error creating certificate PDF for user %d and object %d: %s",

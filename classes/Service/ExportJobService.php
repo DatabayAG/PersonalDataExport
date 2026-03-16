@@ -44,7 +44,8 @@ class ExportJobService
         protected ilPersonalDataExportPlugin $plugin,
         protected ProviderCollector $collector,
         protected ExportJobDatabaseRepository $repository,
-    ) {}
+    ) {
+    }
 
     /**
      * @throws \Exception

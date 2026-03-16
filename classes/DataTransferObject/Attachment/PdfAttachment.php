@@ -29,8 +29,8 @@ class PdfAttachment extends FileAttachment
     public static function fromBase64String(string $base64, string $name): self
     {
 
-//        global $DIC;
-//        $tmp = $DIC->filesystem()->temp();
+        // global $DIC;
+        // $tmp = $DIC->filesystem()->temp();
         $tmp = tempnam(sys_get_temp_dir(), 'pdf_');
         file_put_contents($tmp, $base64);
         return new self($tmp, $name);

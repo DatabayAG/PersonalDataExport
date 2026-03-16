@@ -22,7 +22,8 @@ class ExportDivider
 {
     public function __construct(
         public string $title = ''
-    ) {}
+    ) {
+    }
 
     public function getTitle(): string
     {

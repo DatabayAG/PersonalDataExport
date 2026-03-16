@@ -85,8 +85,7 @@ class ProviderCollector
         \ilDBInterface $db,
         \ilLogger $logger,
         ExportRequest $request
-    ): ?PreparedExportProvider
-    {
+    ): ?PreparedExportProvider {
         $provider_class = $this->providers[$id];
 
         return new $provider_class($db, $logger, $request);

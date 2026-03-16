@@ -24,16 +24,17 @@ class ExportGroup
     private array $attributes = [];
 
     /** @var self[] */
-    private array $subGroups = [];
+    private array $sub_groups = [];
 
     /** @var Attachment[] */
     private array $attachments = [];
 
     public function __construct(
-        private readonly string                         $title,
-        private readonly ExportDateAttributeFactory     $date_attribute_factory,
+        private readonly string $title,
+        private readonly ExportDateAttributeFactory $date_attribute_factory,
         private readonly ExportLanguageAttributeFactory $language_attribute_factory,
-    ) {}
+    ) {
+    }
 
     public function addAttribute(ExportAttribute|ExportDivider $attribute): self
     {
@@ -49,7 +50,7 @@ class ExportGroup
 
     public function addSubGroup(self $group): self
     {
-        $this->subGroups[] = $group;
+        $this->sub_groups[] = $group;
         return $this;
     }
 
@@ -111,7 +112,7 @@ class ExportGroup
     /** @return self[] */
     public function getSubGroups(): array
     {
-        return $this->subGroups;
+        return $this->sub_groups;
     }
 
     /** @return Attachment[] */
