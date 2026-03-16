@@ -54,8 +54,10 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         self::$initialized = true;
 
         $this->dic['plugin.pdat_exp.repository'] = static fn (Container $c) => new ExportJobDatabaseRepository($c->database());
-        $this->dic['plugin.pdat_exp.provider_collector'] = static fn (Container $c) => new ProviderCollector();
         $this->dic['plugin.pdat_exp.logger'] = static fn (Container $c) => $c->logger()->otpl();
+        $this->dic['plugin.pdat_exp.provider_collector'] = static fn (Container $c) => new ProviderCollector(
+            $c['plugin.pdat_exp.logger']
+        );
         $this->dic['plugin.pdat_exp.service'] = static fn (Container $c) => new ExportJobService(
             $c->ctrl(),
             $c->database(),

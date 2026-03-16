@@ -25,7 +25,9 @@ class ProviderCollector
     /** @var ExportProvider[] */
     private array $providers = [];
 
-    public function __construct()
+    public function __construct(
+        private readonly \ilLogger $logger
+    )
     {
         $this->loadProviders();
     }
@@ -37,32 +39,34 @@ class ProviderCollector
 
         $artifact_path = ILIAS_ABSOLUTE_PATH . $plugin_path . $file_name;
         if (!file_exists($artifact_path)) {
+            $this->logger->error("Provider artifact file not found: $artifact_path");
             return;
         }
 
         $class_names = include $artifact_path;
         if (!is_array($class_names)) {
+            $this->logger->error("Provider artifact file does not contain an array of class names");
             return;
         }
 
         foreach ($class_names as $class_name) {
             try {
                 if (!class_exists($class_name)) {
-                    // error logging
+                    $this->logger->error("Provider class $class_name does not exist");
                     continue;
                 }
 
                 $provider_id = $class_name::getProviderId();
                 if (!$provider_id) {
-                    // error logging
+                    $this->logger->error("Provider class $class_name does not provide a provider id");
                     continue;
                 }
 
                 $this->addProvider($provider_id, $class_name);
 
             } catch (\Throwable $e) {
-                // error logging
-                dd($e);
+                $this->logger->error("Error loading provider: " . $e->getMessage());
+                continue;
             }
         }
     }
