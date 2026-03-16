@@ -25,8 +25,6 @@ use ilPersonalDataExportPlugin;
 
 abstract class BaseExportFormatter implements ExportFormatter
 {
-    use ZipTrait;
-
     public function __construct(
         protected readonly Filesystem $fs,
         protected readonly \ilLogger $logger,
