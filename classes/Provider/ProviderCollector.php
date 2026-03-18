@@ -25,8 +25,11 @@ class ProviderCollector
     /** @var ExportProvider[] */
     private array $providers = [];
 
+    public const PROVIDER_ARTIFACT_FILE = "pdat_exp_providers.php";
+
     public function __construct(
-        private readonly \ilLogger $logger
+        private readonly \ilLogger $logger,
+        private readonly \ilPersonalDataExportPlugin $plugin
     )
     {
         $this->loadProviders();
@@ -34,10 +37,7 @@ class ProviderCollector
 
     private function loadProviders(): void
     {
-        $plugin_path = "/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/PersonalDataExport/artifacts/";
-        $file_name = "pdat_exp_providers.php";
-
-        $artifact_path = ILIAS_ABSOLUTE_PATH . $plugin_path . $file_name;
+        $artifact_path = $this->plugin->getDirectory() . "/artifacts/" . self::PROVIDER_ARTIFACT_FILE;
         if (!file_exists($artifact_path)) {
             $this->logger->error("Provider artifact file not found: $artifact_path");
             return;
