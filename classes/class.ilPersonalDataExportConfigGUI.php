@@ -249,7 +249,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $data['date_representation']
         );
 
-        $repository = new ExportJobDatabaseRepository($this->dic->database());
+        /** @var ExportJobDatabaseRepository $repository */
+        $repository = $this->dic['plugin.pdat_exp.repository'];
         $id = $repository->create($exportJob);
 
         $this->triggerBackgroundTask($id);
@@ -266,6 +267,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
+        /** @var ExportJobDatabaseRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
         $job = $repository->findById($job_id);
 
