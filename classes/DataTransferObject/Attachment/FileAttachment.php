@@ -36,6 +36,11 @@ class FileAttachment implements Attachment
         return $this->name;
     }
 
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitFileAttachment($this);
+    }
+
     public static function fromFilePath(string $path, string $name): self
     {
         return new self($path, $name);

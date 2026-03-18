@@ -35,4 +35,9 @@ class Base64Attachment implements Attachment
     {
         return $this->file_name;
     }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitBase64Attachment($this);
+    }
 }

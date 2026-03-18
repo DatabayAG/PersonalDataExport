@@ -19,10 +19,6 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDivider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
 
 class HtmlExportFormatter extends BaseExportFormatter
 {
@@ -109,26 +105,13 @@ class HtmlExportFormatter extends BaseExportFormatter
         $tpl->setVariable('TXT_BACK', $this->lng->txt('back'));
         $tpl->setVariable('BACK_HREF', '../index.html');
 
+        $visitor = new HtmlExportVisitor($tpl);
+
         if ($group->getAttributes()) {
             $tpl->setCurrentBlock('attributes_table');
 
             foreach ($group->getAttributes() as $attribute) {
-                if ($attribute instanceof ExportDivider) {
-                    $tpl->setCurrentBlock('divider_row');
-                    if ($attribute->getTitle()) {
-                        $tpl->setVariable('DIVIDER_TITLE', htmlspecialchars($attribute->getTitle()));
-                    }
-                } else {
-                    $value = $attribute->getValue();
-                    if (is_array($value)) {
-                        $value = json_encode($value);
-                    }
-                    $tpl->setCurrentBlock('attribute_row');
-                    $tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
-                    $tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
-                }
-
-                $tpl->parseCurrentBlock();
+                $attribute->accept($visitor);
                 $tpl->setCurrentBlock('row');
                 $tpl->parseCurrentBlock();
             }
@@ -146,33 +129,12 @@ class HtmlExportFormatter extends BaseExportFormatter
                 $this->logger->info(sprintf("Adding attachment '%s' to group '%s'", $filename, $group->getTitle()));
                 $this->fs->write(
                     $current_dir . "/" . $filename,
-                    file_get_contents($attachment->getSource())
+                    (string) file_get_contents($attachment->getSource())
                 );
 
-                if ($attachment instanceof ImageAttachment) {
-                    $tpl->setCurrentBlock('attachment_image');
-                    $tpl->setVariable('IMAGE_SRC', $filename);
-                    $tpl->parseCurrentBlock();
-                    $tpl->setCurrentBlock('attachment_text');
-                    $tpl->setVariable('ATTACHMENT_NAME_TEXT', $attachment->getName());
-                    $tpl->parseCurrentBlock();
-                } elseif ($attachment instanceof PdfAttachment) {
-                    $tpl->setCurrentBlock('attachment_pdf');
-                    $tpl->setVariable('PDF_HREF', $filename);
-                    $tpl->setVariable('PDF_NAME', $filename);
-                    $tpl->parseCurrentBlock();
-                } elseif ($attachment instanceof FileAttachment) {
-                    $tpl->setCurrentBlock('attachment_file');
-                    $tpl->setVariable('FILE_HREF', $filename);
-                    $tpl->setVariable('FILE_NAME', $filename);
-                    $tpl->parseCurrentBlock();
-                }
-
-                $tpl->setCurrentBlock('attachment_item');
-                $tpl->parseCurrentBlock();
+                $attachment->accept($visitor);
             }
 
-            $tpl->setCurrentBlock('attachments_section');
             $tpl->parseCurrentBlock();
         }
 

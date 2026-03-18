@@ -18,9 +18,9 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-interface ExportAttribute
+interface ExportAttribute extends ExportElement
 {
     public function getKey(): string;
 
-    public function getValue(): string;
+    public function getValue(): string|array;
 }

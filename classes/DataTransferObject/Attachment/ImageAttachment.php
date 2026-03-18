@@ -39,4 +39,9 @@ class ImageAttachment extends FileAttachment
         file_put_contents($tmp, rawurldecode($uri));
         return new self($tmp, $name);
     }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitImageAttachment($this);
+    }
 }

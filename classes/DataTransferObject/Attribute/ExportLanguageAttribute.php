@@ -43,4 +43,9 @@ class ExportLanguageAttribute implements ExportAttribute
     {
         return $this->key;
     }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitAttribute($this);
+    }
 }

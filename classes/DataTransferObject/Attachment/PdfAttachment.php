@@ -35,4 +35,9 @@ class PdfAttachment extends FileAttachment
         file_put_contents($tmp, $base64);
         return new self($tmp, $name);
     }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitPdfAttachment($this);
+    }
 }

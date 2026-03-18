@@ -217,24 +217,24 @@
         <section class="attachments-section" aria-labelledby="attach-header">
             <h2 id="attach-header">{TXT_ATTACHMENTS}</h2>
             <ul class='attachment-list'>
-                <!-- BEGIN attachment_item -->
-                <li class='attachment-item'>
-                    <!-- BEGIN attachment_text -->
-                    <span>{ATTACHMENT_NAME_TEXT}</span>
-                    <!-- END attachment_text -->
-                    <!-- BEGIN attachment_pdf -->
-                    <a href='{PDF_HREF}' target='_blank' class="attachment-link" aria-label="Open PDF: {PDF_NAME}">{PDF_NAME}</a>
-                    <!-- END attachment_pdf -->
-
-                    <!-- BEGIN attachment_file -->
-                    <a href='{FILE_HREF}' download class="attachment-link" aria-label="Download file: {FILE_NAME}">{FILE_NAME}</a>
-                    <!-- END attachment_file -->
-
-                    <!-- BEGIN attachment_image -->
-                    <img src='{IMAGE_SRC}' alt="Attachment Image">
-                    <!-- END attachment_image -->
+                <!-- BEGIN attachment_image -->
+                <li class="attachment-item">
+                    <span>{IMAGE_FILENAME}</span>
+                    <img src="{IMAGE_SRC}" alt="Attachment Image">
                 </li>
-                <!-- END attachment_item -->
+                <!-- END attachment_image -->
+
+                <!-- BEGIN attachment_pdf -->
+                <li class="attachment-item">
+                    <a href="{PDF_HREF}" target="_blank" class="attachment-link" aria-label="Open PDF: {PDF_FILENAME}">{PDF_FILENAME}</a>
+                </li>
+                <!-- END attachment_pdf -->
+
+                <!-- BEGIN attachment_file -->
+                <li class="attachment-item">
+                    <a href="{FILE_HREF}" download class="attachment-link" aria-label="Download file: {FILE_FILENAME}">{FILE_FILENAME}</a>
+                </li>
+                <!-- END attachment_file -->
             </ul>
         </section>
         <!-- END attachments_section -->

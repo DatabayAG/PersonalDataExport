@@ -88,14 +88,13 @@ class JsonExportFormatter extends BaseExportFormatter
             'sub_groups' => [],
         ];
 
+        $visitor = new JsonExportVisitor();
+
         foreach ($group->getAttributes() as $attribute) {
-            if ($attribute instanceof ExportDivider) {
-                continue;
+            $attr_data = $attribute->accept($visitor);
+            if ($attr_data !== null) {
+                $data['attributes'][] = $attr_data;
             }
-            $data['attributes'][] = [
-                'key' => $attribute->getKey(),
-                'value' => $attribute->getValue()
-            ];
         }
 
         $current_dir = $relative_path === "" ? $base_dir : $base_dir . "/" . $relative_path;
@@ -108,7 +107,7 @@ class JsonExportFormatter extends BaseExportFormatter
                 (string) file_get_contents($attachment->getSource())
             );
 
-            $data['attachments'][] = $relative_path === "" ? $filename : $relative_path . "/" . $filename;
+            $data['attachments'][] = $relative_path === "" ? $attachment->accept($visitor) : $relative_path . "/" . $attachment->accept($visitor);
         }
 
         if (empty($data['attributes'])) {

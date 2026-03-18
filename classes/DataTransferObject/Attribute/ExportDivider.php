@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportDivider
+class ExportDivider implements ExportElement
 {
     public function __construct(
         public string $title = ''
@@ -28,5 +28,10 @@ class ExportDivider
     public function getTitle(): string
     {
         return $this->title;
+    }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitDivider($this);
     }
 }

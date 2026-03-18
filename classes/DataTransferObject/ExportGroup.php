@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-class ExportGroup
+class ExportGroup implements ExportElement
 {
     /** @var ExportAttribute[]|ExportDivider[] */
     private array $attributes = [];
@@ -119,5 +119,10 @@ class ExportGroup
     public function getAttachments(): array
     {
         return $this->attachments;
+    }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitGroup($this);
     }
 }

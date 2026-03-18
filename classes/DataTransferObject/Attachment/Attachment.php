@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
 
-interface Attachment
+interface Attachment extends ExportElement
 {
     public function getSource(): string;
 
