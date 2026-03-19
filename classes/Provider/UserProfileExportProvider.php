@@ -45,9 +45,23 @@ class UserProfileExportProvider extends PreparedExportProvider
         $this->lng->loadLanguageModule('style');
 
         $user = new \ilObjUser($this->export_request->getTargetUserId());
-        $this->logger->info(sprintf("Loaded user %s (%d)", $user->getLogin(), $user->getId()));
-        $group = $this->createGroup(self::getProviderName($this->lng));
 
+        $this->logger->info(sprintf("Loaded user %s (%d)", $user->getLogin(), $user->getId()));
+
+        $group = $this->createGroup(self::getProviderName($this->lng));
+        $group->addSubGroup($this->createSystemGroup($user));
+        $group->addSubGroup($this->createPersonalDataGroup($user));
+        $group->addSubGroup($this->createContactGroup($user));
+        $group->addSubGroup($this->createUserPrefsGroup($user));
+        $group->addSubGroup($this->createAddInfoGroup($user));
+
+        $this->logger->info("Finished user profile export");
+
+        return $group;
+    }
+
+    private function createSystemGroup(\ilObjUser $user): ExportGroup
+    {
         $system_group = $this->createGroup($this->lng->txt('system_information'));
         $system_group->addStringAttribute(
             $this->lng->txt('login'),
@@ -69,11 +83,22 @@ class UserProfileExportProvider extends PreparedExportProvider
             $this->lng->txt('active'),
             $user->getActive() ? $this->lng->txt('active') : $this->lng->txt('inactive')
         );
-        $group->addSubGroup($system_group);
 
+        return $system_group;
+    }
+
+    private function createPersonalDataGroup(\ilObjUser $user): ExportGroup
+    {
         $personal_data = $this->createGroup($this->lng->txt('personal_data'));
-        $img_path = \ilObjUser::_getPersonalPicturePath($user->getId(), 'small', true, true);
+        $img_path = \ilObjUser::_getPersonalPicturePath(
+            $user->getId(),
+            'small',
+            true,
+            true
+        );
+
         $this->logger->info(sprintf("Processing personal picture from path %s", $img_path));
+
         if (str_starts_with($img_path, 'data:image')) {
             $attachment = ImageAttachment::fromBase64String(
                 explode(',', $img_path, 2)[1],
@@ -85,6 +110,7 @@ class UserProfileExportProvider extends PreparedExportProvider
                 $this->lng->txt('personal_picture')
             );
         }
+
         $personal_data->addImageAttachment($attachment);
         $personal_data->addStringAttribute(
             $this->lng->txt('firstname'),
@@ -102,8 +128,12 @@ class UserProfileExportProvider extends PreparedExportProvider
             $this->lng->txt('birthday'),
             (string) $user->getBirthday()
         );
-        $group->addSubGroup($personal_data);
 
+        return $personal_data;
+    }
+
+    private function createContactGroup(\ilObjUser $user): ExportGroup
+    {
         $contact_group = $this->createGroup($this->lng->txt('contact_data'));
         $contact_group->addStringAttribute(
             $this->lng->txt('email'),
@@ -145,10 +175,16 @@ class UserProfileExportProvider extends PreparedExportProvider
             $this->lng->txt('phone_office'),
             $user->getPhoneOffice()
         );
-        $group->addSubGroup($contact_group);
 
+        return $contact_group;
+    }
+
+    private function createUserPrefsGroup(\ilObjUser $user): ExportGroup
+    {
         $user_preferences = \ilObjUser::_getPreferences($user->getId());
+
         $this->logger->info(sprintf("Processing %d user preferences", count($user_preferences)));
+
         $user_fields = (new ilUserProfileDefaultFields())->getDefaultProfileFields();
         $preferences_group = $this->createGroup($this->lng->txt('preferences'));
         foreach ($user_preferences as $key => $value) {
@@ -163,23 +199,31 @@ class UserProfileExportProvider extends PreparedExportProvider
             );
             unset($user_preferences[$key]);
         }
+
         if (isset($user_preferences['skin'])) {
             $preferences_group->addStringAttribute(
                 $this->lng->txt('skin'),
                 $user_preferences['skin']
             );
         }
+
         if (isset($user_preferences['style'])) {
             $preferences_group->addStringAttribute(
                 $this->lng->txt('style'),
                 $user_preferences['style']
             );
         }
-        $group->addSubGroup($preferences_group);
 
+        return $preferences_group;
+    }
+
+    private function createAddInfoGroup(\ilObjUser $user): ExportGroup
+    {
         $additional_info_group = $this->createGroup($this->lng->txt('further_informations'));
         $udf_data = $user->getUserDefinedData();
+
         $this->logger->info(sprintf("Processing %d user defined fields", count($udf_data)));
+
         foreach ($udf_data as $key => $value) {
             $field_id = (int) str_replace('f_', '', $key);
             $field = \ilUserDefinedFields::_getInstance()->getDefinition($field_id);
@@ -188,10 +232,7 @@ class UserProfileExportProvider extends PreparedExportProvider
                 $value
             );
         }
-        $group->addSubGroup($additional_info_group);
 
-        $this->logger->info("Finished user profile export");
-
-        return $group;
+        return $additional_info_group;
     }
 }
