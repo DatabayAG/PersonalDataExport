@@ -95,8 +95,8 @@ pdat_exp_badge_issued_on#:#Vergeben am
 pdat_exp_badge_id#:#Badge-ID
 pdat_exp_certificate_id#:#Zertifikat-ID
 pdat_exp_forum_id#:#Forum-ID
-pdat_exp_forum_thread_id#:#Thread-ID
-pdat_exp_forum_post_id#:#Post-ID
+pdat_exp_forum_thread_id#:#Thema-ID
+pdat_exp_forum_post_id#:#Beitrag-ID
 
 pdat_exp_draft#:#Entwurf
 pdat_exp_post#:#Antwort

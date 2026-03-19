@@ -94,6 +94,9 @@ pdat_exp_badge_issued#:#Badges Issued
 pdat_exp_badge_issued_on#:#Awarded on
 pdat_exp_badge_id#:#Badge-ID
 pdat_exp_certificate_id#:#Certificate-ID
+pdat_exp_forum_id#:#Forum-ID
+pdat_exp_forum_thread_id#:#Thread-ID
+pdat_exp_forum_post_id#:#Post-ID
 
 pdat_exp_draft#:#Draft
 pdat_exp_post#:#Reply
