@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
+namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
+use ILIAS\Plugin\PersonalDataExport\Element\Visitor\JsonExportVisitor;
 
 class JsonExportFormatter extends BaseExportFormatter
 {

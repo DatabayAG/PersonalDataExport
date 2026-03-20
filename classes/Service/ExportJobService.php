@@ -24,8 +24,8 @@ use ILIAS\Filesystem\Filesystem;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
-use ILIAS\Plugin\PersonalDataExport\Element\Visitor\HtmlExportFormatter;
-use ILIAS\Plugin\PersonalDataExport\Element\Visitor\JsonExportFormatter;
+use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
+use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
 use ilObjUser;
@@ -80,10 +80,10 @@ class ExportJobService
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
                 $this->logger->info("Using JsonExportFormatter");
-                $export_formatter = new JsonExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
+                $export_formatter = new JsonExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request, $this->archives);
             } else {
                 $this->logger->info("Using HtmlExportFormatter");
-                $export_formatter = new HtmlExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
+                $export_formatter = new HtmlExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request, $this->archives);
             }
 
             $this->logger->info("Formatting data and creating zip file");
