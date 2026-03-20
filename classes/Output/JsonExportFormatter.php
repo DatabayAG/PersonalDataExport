@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Output;
+namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;

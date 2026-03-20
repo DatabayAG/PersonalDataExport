@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Output;
+namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
-use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
 use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;

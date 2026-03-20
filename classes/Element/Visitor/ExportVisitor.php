@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Contract;
+namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
 use ILIAS\Plugin\PersonalDataExport\Element\Base64Attachment;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;

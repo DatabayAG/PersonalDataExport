@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
 
 class ExportDateAttribute implements ExportAttribute
