@@ -18,14 +18,14 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportVisitor;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportAttribute;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDivider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\PdfAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\FileAttachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\Base64Attachment;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
+use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\PdfAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\FileAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\Base64Attachment;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ilTemplate;
 
 class HtmlExportVisitor implements ExportVisitor

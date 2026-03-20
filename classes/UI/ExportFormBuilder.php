@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\UI;
 
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportLanguage;
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\Timespan;
 use ILIAS\UI\Factory;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateRepresentation;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguage;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
-use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
-use ILIAS\Plugin\PersonalDataExport\Model\Timespan;
 use ilPersonalDataExportPlugin;
 
 class ExportFormBuilder

@@ -16,25 +16,30 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
 
-class ExportLanguageAttributeFactory
+class Base64Attachment implements Attachment
 {
     public function __construct(
-        private readonly ExportFormat $format,
-        private readonly \ilLanguage $lng_to_translate_to
+        public string $content,
+        public string $file_name
     ) {
     }
 
-    public function create(string $key, \ilLanguage $value): ExportLanguageAttribute
+    public function getSource(): string
     {
-        return new ExportLanguageAttribute(
-            $key,
-            $value,
-            $this->format,
-            $this->lng_to_translate_to
-        );
+        return $this->content;
+    }
+
+    public function getName(): string
+    {
+        return $this->file_name;
+    }
+
+    public function accept(ExportVisitor $visitor): mixed
+    {
+        return $visitor->visitBase64Attachment($this);
     }
 }

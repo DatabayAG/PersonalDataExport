@@ -16,29 +16,21 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-class ExportDateAttribute implements ExportAttribute
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+
+class ExportStringAttribute implements ExportAttribute
 {
     public function __construct(
         public string $key,
-        public ExportDateTime $value,
-        public string $format = 'Y-m-d',
-        public string $timezone = 'UTC',
-        public ExportDateRepresentation $dateRepresentation = ExportDateRepresentation::UTC
+        public string $value,
     ) {
     }
 
     public function getValue(): string
     {
-        if ($this->dateRepresentation === ExportDateRepresentation::UTC) {
-            return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format(\DateTimeInterface::ATOM);
-        }
-
-        $user_time = $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
-        $utc_time = $this->value->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
-
-        return $user_time . ' (' . $utc_time . ')';
+        return $this->value;
     }
 
     public function getKey(): string

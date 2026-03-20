@@ -16,36 +16,26 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Factory;
 
-use ILIAS\Plugin\PersonalDataExport\Model\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportLanguageAttribute;
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
 
-class ExportLanguageAttribute implements ExportAttribute
+class ExportLanguageAttributeFactory
 {
     public function __construct(
-        private readonly string $key,
-        private readonly \ilLanguage $value,
         private readonly ExportFormat $format,
         private readonly \ilLanguage $lng_to_translate_to
     ) {
     }
 
-    public function getValue(): string
+    public function create(string $key, \ilLanguage $value): ExportLanguageAttribute
     {
-        if ($this->format === ExportFormat::HTML) {
-            return $this->lng_to_translate_to->txt('meta_l_' . $this->value->getLangKey());
-        }
-
-        return $this->value->getLangKey();
-    }
-
-    public function getKey(): string
-    {
-        return $this->key;
-    }
-
-    public function accept(ExportVisitor $visitor): mixed
-    {
-        return $visitor->visitAttribute($this);
+        return new ExportLanguageAttribute(
+            $key,
+            $value,
+            $this->format,
+            $this->lng_to_translate_to
+        );
     }
 }

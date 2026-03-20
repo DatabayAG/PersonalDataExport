@@ -1,6 +1,10 @@
 <?php
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Factory;
+
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDateAttribute;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
 
 class ExportDateAttributeFactory
 {

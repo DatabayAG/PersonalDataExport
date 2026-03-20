@@ -16,11 +16,11 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-interface Attachment extends ExportElement
+interface ExportAttribute extends ExportElement
 {
-    public function getSource(): string;
+    public function getKey(): string;
 
-    public function getName(): string;
+    public function getValue(): string|array;
 }

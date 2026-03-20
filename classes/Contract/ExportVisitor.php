@@ -16,7 +16,15 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Contract;
+
+use ILIAS\Plugin\PersonalDataExport\Element\Base64Attachment;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\FileAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\PdfAttachment;
 
 interface ExportVisitor
 {

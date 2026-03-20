@@ -19,10 +19,10 @@ declare(strict_types=1);
 namespace ILIAS\Badge\Export;
 
 use ilDBConstants;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ImageAttachment;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 
 class BadgeExportProvider extends PreparedExportProvider
 {

@@ -16,11 +16,11 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-enum AttributeValue
+interface Attachment extends ExportElement
 {
-    case STRING;
-    case NUMBER;
-    case DATE;
+    public function getSource(): string;
+
+    public function getName(): string;
 }

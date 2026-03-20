@@ -1,6 +1,6 @@
 <?php
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
 class ExportDateTime extends \DateTimeImmutable
 {

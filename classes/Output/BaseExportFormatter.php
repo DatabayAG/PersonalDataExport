@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
 use ILIAS\Filesystem\Filesystem;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ilPersonalDataExportPlugin;
 

@@ -16,9 +16,11 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-class PdfAttachment extends FileAttachment
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+
+class ImageAttachment extends FileAttachment
 {
     public static function fromFilePath(string $path, ?string $name = null): self
     {
@@ -28,16 +30,20 @@ class PdfAttachment extends FileAttachment
 
     public static function fromBase64String(string $base64, string $name): self
     {
+        $tmp = tempnam(sys_get_temp_dir(), 'img_');
+        file_put_contents($tmp, base64_decode($base64));
+        return new self($tmp, $name);
+    }
 
-        // global $DIC;
-        // $tmp = $DIC->filesystem()->temp();
-        $tmp = tempnam(sys_get_temp_dir(), 'pdf_');
-        file_put_contents($tmp, $base64);
+    public static function fromUriEncodedString(string $uri, string $name): self
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'img_');
+        file_put_contents($tmp, rawurldecode($uri));
         return new self($tmp, $name);
     }
 
     public function accept(ExportVisitor $visitor): mixed
     {
-        return $visitor->visitPdfAttachment($this);
+        return $visitor->visitImageAttachment($this);
     }
 }

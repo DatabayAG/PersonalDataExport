@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace ILIAS\LearningProgress\Export;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportStringAttribute;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportStringAttribute;
 
 class LearningProgressExportProvider extends PreparedExportProvider
 {
@@ -61,23 +61,26 @@ class LearningProgressExportProvider extends PreparedExportProvider
             ]
         );
 
-        $status = $this->lng->txt('exc_status');
-        $mark = $this->lng->txt('exc_mark');
-        $percentage = $this->lng->txt('percentage');
-        $changed = $this->lng->txt('last_change');
+        $status_label = $this->lng->txt('exc_status');
+        $mark_label = $this->lng->txt('exc_mark');
+        $percentage_label = $this->lng->txt('percentage');
+        $changed_label = $this->lng->txt('last_change');
 
         while ($row = $res->fetchAssoc()) {
             $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row['obj_id'], $row['title']));
             $obj_group = $this->createGroup($row['title']);
-            $obj_group->addAttribute(new ExportStringAttribute($status, \ilLearningProgressBaseGUI::_getStatusText($row['status'], $this->lng)));
+            $obj_group->addAttribute(new ExportStringAttribute($status_label, \ilLearningProgressBaseGUI::_getStatusText((int) $row['status'], $this->lng)));
             if ($row['mark']) {
-                $obj_group->addAttribute(new ExportStringAttribute($mark, $row['mark']));
+                $obj_group->addAttribute(new ExportStringAttribute($mark_label, $row['mark']));
             }
-            $obj_group->addAttribute(new ExportStringAttribute($percentage, "{$row['percentage']} %"));
-            $obj_group->addDateAttribute(
-                $changed,
-                ExportDateTime::fromSystemTimezone($row['status_changed'])
-            );
+            $obj_group->addAttribute(new ExportStringAttribute($percentage_label, "{$row['percentage']} %"));
+
+            if ($row['status_changed']) {
+                $status_changed_date = ExportDateTime::fromSystemTimezone($row['status_changed']);
+                if ($status_changed_date) {
+                    $obj_group->addDateAttribute($changed_label, $status_changed_date);
+                }
+            }
 
             $group->addSubGroup($obj_group);
         }

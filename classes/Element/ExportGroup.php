@@ -16,7 +16,11 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
+
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+use ILIAS\Plugin\PersonalDataExport\Factory\ExportDateAttributeFactory;
+use ILIAS\Plugin\PersonalDataExport\Factory\ExportLanguageAttributeFactory;
 
 class ExportGroup implements ExportElement
 {

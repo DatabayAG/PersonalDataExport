@@ -16,28 +16,24 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-class ExportStringAttribute implements ExportAttribute
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
+
+class ExportDivider implements ExportElement
 {
     public function __construct(
-        public string $key,
-        public string $value,
+        public string $title = ''
     ) {
     }
 
-    public function getValue(): string
+    public function getTitle(): string
     {
-        return $this->value;
-    }
-
-    public function getKey(): string
-    {
-        return $this->key;
+        return $this->title;
     }
 
     public function accept(ExportVisitor $visitor): mixed
     {
-        return $visitor->visitAttribute($this);
+        return $visitor->visitDivider($this);
     }
 }

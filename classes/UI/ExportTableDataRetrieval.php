@@ -16,8 +16,9 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Table;
+namespace ILIAS\Plugin\PersonalDataExport\UI;
 
+use ILIAS\Plugin\PersonalDataExport\Model\Enum\JobStatus;
 use ILIAS\UI\Component\Table as I;
 use ILIAS\Data\Range;
 use ILIAS\Data\Order;
@@ -26,7 +27,6 @@ use ILIAS\UI\Component\Table\DataRowBuilder;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\UI\Factory;
 use ILIAS\UI\Renderer;
-use ILIAS\Plugin\PersonalDataExport\Model\JobStatus;
 
 final class ExportTableDataRetrieval implements I\DataRetrieval
 {

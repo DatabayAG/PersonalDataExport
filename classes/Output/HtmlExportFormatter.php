@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 
 class HtmlExportFormatter extends BaseExportFormatter
 {

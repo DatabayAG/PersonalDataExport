@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace ILIAS\Forum\Export;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateTime;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportStringAttribute;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportStringAttribute;
 
 class ForumUserContentExportProvider extends PreparedExportProvider
 {

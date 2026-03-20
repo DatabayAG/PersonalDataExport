@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportGroup;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportDateAttributeFactory;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportLanguageAttributeFactory;
-use ILIAS\Plugin\PersonalDataExport\DataTransferObject\ExportRequest;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
+use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
+use ILIAS\Plugin\PersonalDataExport\Factory\ExportDateAttributeFactory;
+use ILIAS\Plugin\PersonalDataExport\Factory\ExportLanguageAttributeFactory;
 
 abstract class PreparedExportProvider implements ExportProvider
 {

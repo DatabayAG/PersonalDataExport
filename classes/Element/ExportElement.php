@@ -16,7 +16,9 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\DataTransferObject;
+namespace ILIAS\Plugin\PersonalDataExport\Element;
+
+use ILIAS\Plugin\PersonalDataExport\Contract\ExportVisitor;
 
 interface ExportElement
 {
