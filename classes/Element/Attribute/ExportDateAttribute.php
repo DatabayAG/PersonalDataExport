@@ -28,13 +28,13 @@ class ExportDateAttribute implements ExportAttribute
         public ExportDateTime $value,
         public string $format = 'Y-m-d',
         public string $timezone = 'UTC',
-        public ExportDateRepresentation $dateRepresentation = ExportDateRepresentation::UTC
+        public ExportDateRepresentation $date_representation = ExportDateRepresentation::UTC
     ) {
     }
 
     public function getValue(): string
     {
-        if ($this->dateRepresentation === ExportDateRepresentation::UTC) {
+        if ($this->date_representation === ExportDateRepresentation::UTC) {
             return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format(\DateTimeInterface::ATOM);
         }
 

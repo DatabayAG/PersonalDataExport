@@ -233,7 +233,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $providers = array_keys(array_filter($providers_values));
         }
 
-        $exportJob = new ExportJob(
+        $export_job = new ExportJob(
             null,
             $this->dic->user()->getId(),
             $subject_id,
@@ -251,7 +251,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         /** @var ExportJobDatabaseRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
-        $id = $repository->create($exportJob);
+        $id = $repository->create($export_job);
 
         $this->triggerBackgroundTask($id);
 
