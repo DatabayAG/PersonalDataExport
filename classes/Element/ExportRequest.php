@@ -38,7 +38,7 @@ class ExportRequest
 
     public function __construct(ExportJob $job)
     {
-        $this->date_representation = ExportDateRepresentation::from($job->getDateRepresentation());
+        $this->date_representation = ExportDateRepresentation::tryFrom((string) $job->getDateRepresentation()) ?? ExportDateRepresentation::UTC;
         $this->initiator_user = new \ilObjUser($job->getInitiatorId());
         $this->target_user = new \ilObjUser($job->getSubjectId());
 
