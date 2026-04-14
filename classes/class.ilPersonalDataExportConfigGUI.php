@@ -282,7 +282,10 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         $file_path = $job->getFilePath();
-        if (empty($file_path) || !file_exists($file_path)) {
+        $data_dir = \ilFileUtils::getDataDir();
+        $expected_prefix = $data_dir . '/personal_data_export/job_' . $job->getId() . '/';
+
+        if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_file_not_found'), true);
             $this->dic->ctrl()->redirect($this, 'list');
         }
