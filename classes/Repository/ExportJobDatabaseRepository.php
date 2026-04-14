@@ -31,24 +31,23 @@ class ExportJobDatabaseRepository implements ExportJobRepository
         $this->db = $db;
     }
 
-    public function create(ExportJob $exportJob): int
+    public function create(ExportJob $export_job): int
     {
         $id = $this->db->nextId('pdat_exp_jobs');
-
         $this->db->insert('pdat_exp_jobs', [
             'id' => [ilDBConstants::T_INTEGER, $id],
-            'initiator_usr_id' => [ilDBConstants::T_INTEGER, $exportJob->getInitiatorId()],
-            'subject_usr_id' => [ilDBConstants::T_INTEGER, $exportJob->getSubjectId()],
-            'status' => [ilDBConstants::T_TEXT, $exportJob->getStatus()->value],
-            'format' => [ilDBConstants::T_TEXT, $exportJob->getFormat()],
-            'created_at' => [ilDBConstants::T_INTEGER, $exportJob->getCreatedAt()],
-            'finished_at' => [ilDBConstants::T_INTEGER, $exportJob->getFinishedAt()],
-            'file_path' => [ilDBConstants::T_TEXT, $exportJob->getFilePath()],
-            'start_date' => [ilDBConstants::T_INTEGER, $exportJob->getStartDate()],
-            'end_date' => [ilDBConstants::T_INTEGER, $exportJob->getEndDate()],
-            'providers' => [ilDBConstants::T_TEXT, json_encode($exportJob->getProviders())],
-            'language' => [ilDBConstants::T_TEXT, $exportJob->getLanguage()],
-            'date_representation' => [ilDBConstants::T_TEXT, $exportJob->getDateRepresentation()],
+            'initiator_usr_id' => [ilDBConstants::T_INTEGER, $export_job->getInitiatorId()],
+            'subject_usr_id' => [ilDBConstants::T_INTEGER, $export_job->getSubjectId()],
+            'status' => [ilDBConstants::T_TEXT, $export_job->getStatus()->value],
+            'format' => [ilDBConstants::T_TEXT, $export_job->getFormat()],
+            'created_at' => [ilDBConstants::T_INTEGER, $export_job->getCreatedAt()],
+            'finished_at' => [ilDBConstants::T_INTEGER, $export_job->getFinishedAt()],
+            'file_path' => [ilDBConstants::T_TEXT, $export_job->getFilePath()],
+            'start_date' => [ilDBConstants::T_INTEGER, $export_job->getStartDate()],
+            'end_date' => [ilDBConstants::T_INTEGER, $export_job->getEndDate()],
+            'providers' => [ilDBConstants::T_TEXT, json_encode($export_job->getProviders())],
+            'language' => [ilDBConstants::T_TEXT, $export_job->getLanguage()],
+            'date_representation' => [ilDBConstants::T_TEXT, $export_job->getDateRepresentation()],
         ]);
 
         return $id;
