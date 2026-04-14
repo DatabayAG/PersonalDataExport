@@ -57,45 +57,80 @@ class ExportJobDatabaseRepository implements ExportJobRepository
     /**
      * @return ExportJob[]
      */
-    public function findAll(): array
+    public function findAll(
+        ?int $limit = null,
+        ?int $offset = null,
+        ?array $filter = null,
+        ?string $order_column = null,
+        ?string $order_direction = null
+    ): array
     {
-        $res = $this->db->query("SELECT * FROM pdat_exp_jobs ORDER BY created_at DESC");
+        $where = $this->buildWhere($filter);
+
+        $order = "created_at DESC";
+        if ($order_column !== null && $order_direction !== null) {
+            $order_direction = strtoupper($order_direction) === 'DESC' ? 'DESC' : 'ASC';
+            $order = $order_column . " " . $order_direction;
+        }
+
+        $sql = "SELECT * FROM pdat_exp_jobs" . $where . " ORDER BY " . $order;
+
+        if ($limit !== null) {
+            $this->db->setLimit($limit, $offset ?? 0);
+        }
+
+        $res = $this->db->query($sql);
 
         $rows = [];
         while ($row = $this->db->fetchAssoc($res)) {
-            $rows[] = new ExportJob(
-                (int) $row['id'],
-                (int) $row['initiator_usr_id'],
-                (int) $row['subject_usr_id'],
-                JobStatus::from($row['status']),
-                $row['format'],
-                (int) $row['created_at'],
-                (int) $row['finished_at'],
-                $row['file_path'],
-                isset($row['start_date']) ? (int) $row['start_date'] : null,
-                isset($row['end_date']) ? (int) $row['end_date'] : null,
-                isset($row['providers']) ? json_decode($row['providers'], true) : [],
-                $row['language'] ?? null,
-                $row['date_representation'] ?? null
-            );
+            $rows[] = $this->rowToJob($row);
         }
 
         return $rows;
     }
 
-    public function findById(int $id): ?ExportJob
+    public function countAll(?array $filter = null): int
     {
-        $res = $this->db->queryF(
-            "SELECT * FROM pdat_exp_jobs WHERE id = %s",
-            [ilDBConstants::T_INTEGER],
-            [$id]
-        );
+        $where = $this->buildWhere($filter);
+        $sql = "SELECT COUNT(*) as cnt FROM pdat_exp_jobs" . $where;
 
+        $res = $this->db->query($sql);
         $row = $this->db->fetchAssoc($res);
-        if (!$row) {
-            return null;
+
+        return (int) $row['cnt'];
+    }
+
+    private function buildWhere(?array $filter): string
+    {
+        if (empty($filter)) {
+            return "";
         }
 
+        $clauses = [];
+        if (isset($filter['subject_usr_id'])) {
+            $clauses[] = "subject_usr_id = " . $this->db->quote($filter['subject_usr_id'], ilDBConstants::T_INTEGER);
+        }
+        if (isset($filter['initiator_usr_id'])) {
+            $clauses[] = "initiator_usr_id = " . $this->db->quote($filter['initiator_usr_id'], ilDBConstants::T_INTEGER);
+        }
+        if (isset($filter['status'])) {
+            $clauses[] = "status = " . $this->db->quote($filter['status'], ilDBConstants::T_TEXT);
+        }
+        if (isset($filter['format'])) {
+            $clauses[] = "format = " . $this->db->quote($filter['format'], ilDBConstants::T_TEXT);
+        }
+        if (isset($filter['created_at_from']) && $filter['created_at_from'] !== null) {
+            $clauses[] = "created_at >= " . $this->db->quote($filter['created_at_from'], ilDBConstants::T_INTEGER);
+        }
+        if (isset($filter['created_at_to']) && $filter['created_at_to'] !== null) {
+            $clauses[] = "created_at <= " . $this->db->quote($filter['created_at_to'], ilDBConstants::T_INTEGER);
+        }
+
+        return count($clauses) > 0 ? " WHERE " . implode(" AND ", $clauses) : "";
+    }
+
+    private function rowToJob(array $row): ExportJob
+    {
         return new ExportJob(
             (int) $row['id'],
             (int) $row['initiator_usr_id'],
@@ -111,6 +146,22 @@ class ExportJobDatabaseRepository implements ExportJobRepository
             $row['language'] ?? null,
             $row['date_representation'] ?? null
         );
+    }
+
+    public function findById(int $id): ?ExportJob
+    {
+        $res = $this->db->queryF(
+            "SELECT * FROM pdat_exp_jobs WHERE id = %s",
+            [ilDBConstants::T_INTEGER],
+            [$id]
+        );
+
+        $row = $this->db->fetchAssoc($res);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->rowToJob($row);
     }
 
     public function delete(int $id): bool
@@ -170,21 +221,7 @@ class ExportJobDatabaseRepository implements ExportJobRepository
 
         $rows = [];
         while ($row = $this->db->fetchAssoc($res)) {
-            $rows[] = new ExportJob(
-                (int) $row['id'],
-                (int) $row['initiator_usr_id'],
-                (int) $row['subject_usr_id'],
-                JobStatus::from($row['status']),
-                (string) $row['format'],
-                (int) $row['created_at'],
-                (int) $row['finished_at'],
-                (string) $row['file_path'],
-                isset($row['start_date']) ? (int) $row['start_date'] : null,
-                isset($row['end_date']) ? (int) $row['end_date'] : null,
-                isset($row['providers']) ? json_decode($row['providers'], true) : [],
-                $row['language'] ?? null,
-                $row['date_representation'] ?? null
-            );
+            $rows[] = $this->rowToJob($row);
         }
 
         return $rows;
@@ -203,21 +240,7 @@ class ExportJobDatabaseRepository implements ExportJobRepository
 
         $jobs = [];
         while ($row = $this->db->fetchAssoc($result)) {
-            $jobs[] = new ExportJob(
-                (int) $row['id'],
-                (int) $row['initiator_usr_id'],
-                (int) $row['subject_usr_id'],
-                JobStatus::from($row['status']),
-                (string) $row['format'],
-                (int) $row['created_at'],
-                (int) $row['finished_at'],
-                (string) $row['file_path'],
-                isset($row['start_date']) ? (int) $row['start_date'] : null,
-                isset($row['end_date']) ? (int) $row['end_date'] : null,
-                isset($row['providers']) ? json_decode($row['providers'], true) : [],
-                $row['language'] ?? null,
-                $row['date_representation'] ?? null
-            );
+            $jobs[] = $this->rowToJob($row);
         }
 
         return $jobs;

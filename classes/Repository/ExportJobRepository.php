@@ -25,7 +25,9 @@ interface ExportJobRepository
     /**
      * @return ExportJob[]
      */
-    public function findAll(): array;
+    public function findAll(?int $limit = null, ?int $offset = null, ?array $filter = null, ?string $order_column = null, ?string $order_direction = null): array;
+
+    public function countAll(?array $filter = null): int;
 
     public function findById(int $id): ?ExportJob;
 

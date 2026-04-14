@@ -68,12 +68,8 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         return null;
     }
 
-    private function loadRecords(?array $filter_data = null): array
+    private function loadRecords(?array $filter_data = null, ?Range $range = null, ?Order $order = null): array
     {
-        if ($this->records !== null && $this->filter_data === $filter_data) {
-            return $this->records;
-        }
-
         $date_format = $this->current_user->getDateFormat()->toString();
         if ($this->current_user->getTimeFormat() === (string) \ilCalendarSettings::TIME_FORMAT_24) {
             $time_format = 'H:i';
@@ -84,7 +80,50 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
         $this->filter_data = $filter_data;
 
-        $export_jobs = $this->repository->findAll();
+        $db_filter = [];
+        if ($filter_data !== null) {
+            if (isset($filter_data['status']) && trim($filter_data['status']) !== '') {
+                $db_filter['status'] = $filter_data['status'];
+            }
+            if (isset($filter_data['format']) && trim($filter_data['format']) !== '') {
+                $db_filter['format'] = $filter_data['format'];
+            }
+            if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '') {
+                $db_filter['initiator_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['initiator']);
+            }
+            if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '') {
+                $db_filter['subject_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['subject']);
+            }
+            if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '') {
+                $db_filter['created_at_from'] = $this->parseDateString($filter_data['created_at_from']);
+            }
+            if (isset($filter_data['created_at_to']) && trim($filter_data['created_at_to']) !== '') {
+                $db_filter['created_at_to'] = $this->parseDateString($filter_data['created_at_to']);
+            }
+        }
+
+        $limit = $range?->getLength();
+        $offset = $range?->getStart();
+
+        $order_column = null;
+        $order_direction = null;
+
+        if ($order !== null) {
+            foreach ($order->get() as $column => $direction) {
+                $order_direction = $direction;
+                $order_column = match ($column) {
+                    'status' => 'status',
+                    'format' => 'format',
+                    'finished_at' => 'finished_at',
+                    'initiator' => 'initiator_usr_id',
+                    'subject' => 'subject_usr_id',
+                    default => 'created_at'
+                };
+                break;
+            }
+        }
+
+        $export_jobs = $this->repository->findAll($limit, $offset, $db_filter, $order_column, $order_direction);
 
         $rows = [];
         $this->modals = [];
@@ -112,30 +151,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
             $initiator_login = $initiator->getLogin();
             $subject_login = $subject->getLogin();
-
-            if ($filter_data !== null) {
-                if (isset($filter_data['status']) && trim($filter_data['status']) !== '' && $export_job->getStatus()->value !== $filter_data['status']) {
-                    continue;
-                }
-                if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '' && stripos($initiator_login, $filter_data['initiator']) === false) {
-                    continue;
-                }
-                if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '' && stripos($subject_login, $filter_data['subject']) === false) {
-                    continue;
-                }
-                if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '' && $filter_data['created_at_from'] !== '') {
-                    $from_ts = $this->parseDateString($filter_data['created_at_from']);
-                    if ($from_ts !== null && $created_at_ts < $from_ts) {
-                        continue;
-                    }
-                }
-                if (isset($filter_data['created_at_to']) && trim($filter_data['created_at_to']) !== '' && $filter_data['created_at_to'] !== '') {
-                    $to_ts = $this->parseDateString($filter_data['created_at_to']);
-                    if ($to_ts !== null && $created_at_ts > $to_ts) {
-                        continue;
-                    }
-                }
-            }
 
             $this->ctrl->setParameterByClass(\ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
             $download_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'download');
@@ -181,7 +196,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             ];
         }
 
-        $this->records = $rows;
         return $rows;
     }
 
@@ -201,43 +215,37 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         ?array $filter_data,
         ?array $additional_parameters
     ): Generator {
-        if ($this->records === null || $this->filter_data !== $filter_data) {
-            $this->records = $this->loadRecords($filter_data);
-        }
+        $records = $this->loadRecords($filter_data, $range, $order);
 
-        $field = $order->join([], fn ($ret, $k, $v) => [$k, $v]);
-        if (!empty($field)) {
-            [$sort_field, $dir] = $field;
-
-            $mapping = [
-                'created_at' => 'created_at_ts',
-                'finished_at' => 'finished_at_ts'
-            ];
-            $sort_key = $mapping[$sort_field] ?? $sort_field;
-
-            usort($this->records, static function ($a, $b) use ($sort_key) {
-                $va = $a[$sort_key] ?? null;
-                $vb = $b[$sort_key] ?? null;
-                return $va <=> $vb;
-            });
-            if ($dir === Order::DESC) {
-                $this->records = array_reverse($this->records);
-            }
-        }
-
-        $this->records = array_slice($this->records, $range->getStart(), $range->getLength());
-
-        foreach ($this->records as $rec) {
+        foreach ($records as $rec) {
             yield $row_builder->buildDataRow((string) $rec['id'], $rec);
         }
     }
 
     public function getTotalRowCount(?array $filter_data, ?array $additional_parameters): ?int
     {
-        if ($this->records === null || $this->filter_data !== $filter_data) {
-            return count($this->loadRecords($filter_data));
+        $db_filter = [];
+        if ($filter_data !== null) {
+            if (isset($filter_data['status']) && trim($filter_data['status']) !== '') {
+                $db_filter['status'] = $filter_data['status'];
+            }
+            if (isset($filter_data['format']) && trim($filter_data['format']) !== '') {
+                $db_filter['format'] = $filter_data['format'];
+            }
+            if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '') {
+                $db_filter['initiator_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['initiator']);
+            }
+            if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '') {
+                $db_filter['subject_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['subject']);
+            }
+            if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '') {
+                $db_filter['created_at_from'] = $this->parseDateString($filter_data['created_at_from']);
+            }
+            if (isset($filter_data['created_at_to']) && trim($filter_data['created_at_to']) !== '') {
+                $db_filter['created_at_to'] = $this->parseDateString($filter_data['created_at_to']);
+            }
         }
 
-        return count($this->records);
+        return $this->repository->countAll($db_filter);
     }
 }
