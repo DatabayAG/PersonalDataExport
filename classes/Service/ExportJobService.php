@@ -128,6 +128,12 @@ class ExportJobService
 
         $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
         $dir = dirname($relative_path);
+        $expected_dir = 'personal_data_export/job_' . $job->getId();
+
+        if ($dir !== $expected_dir) {
+            $this->logger->error(sprintf("Security: Prevented deletion of unexpected directory %s for job %d", $dir, $job->getId()));
+            return false;
+        }
 
         $this->logger->info(sprintf("Attempting to delete files for job %d in directory %s", $job->getId(), $dir));
         if ($this->fs->has($relative_path) && $this->fs->hasDir($dir)) {
