@@ -49,12 +49,9 @@ Features for users:
 
 ## Installation
 
-- Clone this repository to `Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/`
-- Install the Composer dependencies:
-  ```bash
-  cd Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/PersonalDataExport
-  composer install --no-dev
-  ```
+- Clone this repository to `Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/`.
+- Install the Composer dependencies in this newly created Plugin directory (`composer install --no-dev`).
+- Run an ILIAS setup once to generate an `artifacts` file.
 - Login to ILIAS with an administrator account.
 - Select the menu **Administration** → **Extending ILIAS** → **Plugins**.
 - Search for the **PersonalDataExport** plugin and choose **Install** from the **Actions** drop-down.
