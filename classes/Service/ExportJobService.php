@@ -80,10 +80,10 @@ class ExportJobService
 
             if ($job->getFormat() === ExportFormat::JSON->value) {
                 $this->logger->info("Using JsonExportFormatter");
-                $export_formatter = new JsonExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request, $this->archives);
+                $export_formatter = new JsonExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
             } else {
                 $this->logger->info("Using HtmlExportFormatter");
-                $export_formatter = new HtmlExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request, $this->archives);
+                $export_formatter = new HtmlExportFormatter($this->fs, $this->logger, $this->plugin, $job, $export_request);
             }
 
             $this->logger->info("Formatting data and creating zip file");
