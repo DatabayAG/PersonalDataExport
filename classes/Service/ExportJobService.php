@@ -21,6 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Service;
 use ILIAS\Data\DateFormat\Factory as DateFormatFactory;
 use ILIAS\Data\Factory as DataFactory;
 use ILIAS\Filesystem\Filesystem;
+use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
@@ -28,6 +29,7 @@ use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Refinery\Factory as RefineryFactory;
 use ilObjUser;
 use ilPersonalDataExportPlugin;
 
@@ -35,6 +37,8 @@ class ExportJobService
 {
     public function __construct(
         protected \ilCtrlInterface $ctrl,
+        protected WrapperFactory $wrapper,
+        protected RefineryFactory $refinery,
         protected \ilDBInterface $db,
         protected \ilLanguage $lng,
         protected Filesystem $fs,
@@ -162,7 +166,15 @@ class ExportJobService
             $target_user->getLogin()
         );
 
-        $list_link = \ilLink::_getStaticLink(31, "userdataexport");
+        $ref_id = $this->wrapper->query()->retrieve(
+            'ref_id',
+            $this->refinery->byTrying([
+                $this->refinery->kindlyTo()->int(),
+                $this->refinery->always(null)
+            ])
+        );
+
+        $list_link = \ilLink::_getStaticLink($ref_id, "userdataexport");
 
         $mail_body = sprintf(
             $this->lng->txtlng(

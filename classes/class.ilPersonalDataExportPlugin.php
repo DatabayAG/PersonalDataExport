@@ -61,6 +61,8 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         );
         $this->dic['plugin.pdat_exp.service'] = static fn (Container $c) => new ExportJobService(
             $c->ctrl(),
+            $c->http()->wrapper(),
+            $c->refinery(),
             $c->database(),
             $c->language(),
             $c->filesystem()->storage(),
