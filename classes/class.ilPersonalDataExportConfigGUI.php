@@ -39,11 +39,12 @@ use ILIAS\UI\URLBuilder;
  */
 final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 {
-    private Container $dic;
-    private ilCtrl $ctrl;
-    protected WrapperFactory $wrapper;
-    protected RefineryFactory $refinery;
-    private ilPersonalDataExportPlugin $plugin;
+    private readonly Container $dic;
+    private readonly ilCtrl $ctrl;
+    protected readonly WrapperFactory $wrapper;
+    protected readonly RefineryFactory $refinery;
+    protected readonly ilObjUser $user;
+    private readonly ilPersonalDataExportPlugin $plugin;
     private ExportFormBuilder $form_builder;
 
     public function __construct()
@@ -54,6 +55,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->ctrl = $DIC->ctrl();
         $this->wrapper = $DIC->http()->wrapper();
         $this->refinery = $DIC->refinery();
+        $this->user = $DIC->user();
         $this->plugin = \ilPersonalDataExportPlugin::getInstance();
         $this->form_builder = new ExportFormBuilder(
             $this->dic->language(),
@@ -80,8 +82,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private function list(): void
     {
         $f = $this->dic->ui()->factory();
-
         $toolbar = $this->dic->toolbar();
+        $df = new DataFactory();
 
         $toolbar->addComponent(
             $f->button()->standard(
@@ -90,15 +92,29 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             )
         );
 
+        if ((int) $this->user->getTimeFormat() === ilCalendarSettings::TIME_FORMAT_12) {
+            $date_format = $df->dateFormat()->withTime12($this->user->getDateFormat());
+        } else {
+            $date_format = $df->dateFormat()->withTime24($this->user->getDateFormat());
+        }
+
         $columns = [
-            'initiator' => $f->table()->column()->text($this->plugin->txt('pdat_exp_initiator')),
-            'subject' => $f->table()->column()->text($this->plugin->txt('pdat_exp_subject')),
-            'status' => $f->table()->column()->text($this->plugin->txt('pdat_exp_status')),
-            'format' => $f->table()->column()->text($this->plugin->txt('pdat_exp_format')),
-            'created_at' => $f->table()->column()->text($this->plugin->txt('pdat_exp_created_at')),
-            'finished_at' => $f->table()->column()->text($this->plugin->txt('pdat_exp_finished_at')),
-            'file_size' => $f->table()->column()->text($this->plugin->txt('pdat_exp_file_size')),
-            'actions' => $f->table()->column()->text($this->plugin->txt('pdat_exp_actions')),
+            'created_at' => $f->table()->column()->date($this->plugin->txt('pdat_exp_created_at'), $date_format)
+                ->withIsSortable(true),
+            'finished_at' => $f->table()->column()->date($this->plugin->txt('pdat_exp_finished_at'), $date_format)
+                ->withIsSortable(true),
+            'status' => $f->table()->column()->text($this->plugin->txt('pdat_exp_status'))
+                ->withIsSortable(false),
+            'initiator' => $f->table()->column()->text($this->plugin->txt('pdat_exp_initiator'))
+                ->withIsSortable(true),
+            'subject' => $f->table()->column()->text($this->plugin->txt('pdat_exp_subject'))
+                ->withIsSortable(true),
+            'format' => $f->table()->column()->text($this->plugin->txt('pdat_exp_format'))
+                ->withIsSortable(false),
+            'file_size' => $f->table()->column()->text($this->plugin->txt('pdat_exp_file_size'))
+                ->withIsSortable(true),
+            'actions' => $f->table()->column()->text($this->plugin->txt('pdat_exp_actions'))
+                ->withIsSortable(false),
         ];
 
         $retrieval = new ExportTableDataRetrieval(
@@ -110,7 +126,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic['plugin.pdat_exp.repository'],
         );
 
-        $here_uri = (new DataFactory())->uri(ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTarget($this, 'multiDelete'));
+        $here_uri = $df->uri(ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTarget($this, 'multiDelete'));
         $url_builder = new URLBuilder($here_uri);
 
         [$url_builder, $action_parameter_token, $row_id_token] = $url_builder->acquireParameters(
@@ -150,13 +166,12 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $filter_data = $this->dic->uiService()->filter()->getData($filter);
 
         $table = $f->table()->data($this->plugin->txt('pdat_exp_exports'), $columns, $retrieval)
-            ->withRange(new Range(0, 10))
+            ->withId('pdat_exp_table')
+            ->withRange(new Range(0, 11))
             ->withOrder(new Order('created_at', Order::DESC))
             ->withRequest($this->dic->http()->request())
             ->withFilter($filter_data)
             ->withActions($actions);
-
-        $retrieval->getTotalRowCount($filter_data, []);
 
         $this->dic->ui()->mainTemplate()->setContent(
             $this->dic->ui()->renderer()->render(array_merge(

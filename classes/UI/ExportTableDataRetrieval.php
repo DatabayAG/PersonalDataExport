@@ -70,14 +70,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
     private function loadRecords(?array $filter_data = null, ?Range $range = null, ?Order $order = null): array
     {
-        $date_format = $this->current_user->getDateFormat()->toString();
-        if ($this->current_user->getTimeFormat() === (string) \ilCalendarSettings::TIME_FORMAT_24) {
-            $time_format = 'H:i';
-        } else {
-            $time_format = 'H:i:s';
-        }
-        $timezone = $this->current_user->getTimeZone();
-
         $this->filter_data = $filter_data;
 
         $db_filter = [];
@@ -131,21 +123,6 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $status = $export_job->getStatus()->getTranslation();
             $format = $export_job->getFormat();
 
-            $created_at_ts = $export_job->getCreatedAt();
-            $created_at_date = new \DateTimeImmutable('@' . $created_at_ts);
-            $created_at_date = $created_at_date->setTimezone(new \DateTimeZone($timezone));
-            $created_at = $created_at_date->format($date_format . ' ' . $time_format);
-
-            if ($export_job->getFinishedAt() === 0) {
-                $finished_at_ts = null;
-                $finished_at = '-';
-            } else {
-                $finished_at_ts = $export_job->getFinishedAt();
-                $finished_at_date = new \DateTimeImmutable('@' . $finished_at_ts);
-                $finished_at_date = $finished_at_date->setTimezone(new \DateTimeZone($timezone));
-                $finished_at = $finished_at_date->format($date_format . ' ' . $time_format);
-            }
-
             $initiator = new \ilObjUser($export_job->getInitiatorId());
             $subject = new \ilObjUser($export_job->getSubjectId());
 
@@ -183,14 +160,12 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
 
             $rows[] = [
                 'id' => $export_job->getId(),
-                'created_at' => $created_at,
-                'created_at_ts' => $created_at_ts,
+                'created_at' => $export_job->getCreatedAt(),
+                'finished_at' => $export_job->getFinishedAt(),
                 'status' => $status,
-                'format' => $format,
-                'finished_at' => $finished_at,
-                'finished_at_ts' => $finished_at_ts,
                 'initiator' => $initiator_login,
                 'subject' => $subject_login,
+                'format' => $format,
                 'file_size' => $file_size,
                 'actions' => $this->renderer->render($actions),
             ];
@@ -214,10 +189,25 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         Order $order,
         ?array $filter_data,
         ?array $additional_parameters
-    ): Generator {
+    ): Generator
+    {
         $records = $this->loadRecords($filter_data, $range, $order);
 
         foreach ($records as $rec) {
+            $tz = new \DateTimeZone($this->current_user->getTimeZone());
+
+            $rec["created_at"] = (new \DateTimeImmutable())
+                ->setTimestamp((int) $rec["created_at"])
+                ->setTimezone($tz);
+
+            if ($rec["finished_at"] === 0) {
+                unset($rec["finished_at"]);
+            } else {
+                $rec["finished_at"] = (new \DateTimeImmutable())
+                    ->setTimestamp((int) $rec["finished_at"])
+                    ->setTimezone($tz);
+            }
+
             yield $row_builder->buildDataRow((string) $rec['id'], $rec);
         }
     }
