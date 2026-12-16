@@ -56,7 +56,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->wrapper = $DIC->http()->wrapper();
         $this->refinery = $DIC->refinery();
         $this->user = $DIC->user();
-        $this->plugin = \ilPersonalDataExportPlugin::getInstance();
+        $this->plugin = ilPersonalDataExportPlugin::getInstance();
         $this->form_builder = new ExportFormBuilder(
             $this->dic->language(),
             $this->dic->ui()->factory(),
@@ -210,7 +210,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         $user_login = $data['user'];
-        $subject_id = \ilObjUser::getUserIdByLogin($user_login);
+        $subject_id = ilObjUser::getUserIdByLogin($user_login);
         if ($subject_id === 0) {
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', "User not found: " . $user_login);
             $this->create($form);
@@ -227,10 +227,10 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $custom_end = $timespan_values['end'] ?? null;
 
         if (is_string($custom_start)) {
-            $custom_start = new \DateTimeImmutable($custom_start);
+            $custom_start = new DateTimeImmutable($custom_start);
         }
         if (is_string($custom_end)) {
-            $custom_end = new \DateTimeImmutable($custom_end);
+            $custom_end = new DateTimeImmutable($custom_end);
         }
 
         [$start_date_obj, $end_date_obj] = $timespan_enum->getDateRange($custom_start, $custom_end);
@@ -297,7 +297,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         $file_path = $job->getFilePath();
-        $data_dir = \ilFileUtils::getDataDir();
+        $data_dir = ilFileUtils::getDataDir();
         $expected_prefix = $data_dir . '/personal_data_export/job_' . $job->getId() . '/';
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
@@ -305,7 +305,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
-        \ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
+        ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
     }
 
     private function mail(): void
@@ -330,7 +330,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
-        $subject_user = new \ilObjUser($export_job->getSubjectId());
+        $subject_user = new ilObjUser($export_job->getSubjectId());
         $subject_login = $subject_user->getLogin();
 
         $mail = new ilMail($export_job->getInitiatorId());

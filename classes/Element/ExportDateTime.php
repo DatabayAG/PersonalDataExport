@@ -2,16 +2,19 @@
 
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
-class ExportDateTime extends \DateTimeImmutable
+use DateTimeImmutable;
+use DateTimeZone;
+
+class ExportDateTime extends DateTimeImmutable
 {
-    private function __construct(string $datetime = "now", ?\DateTimeZone $timezone = null)
+    private function __construct(string $datetime = "now", ?DateTimeZone $timezone = null)
     {
         parent::__construct($datetime, $timezone);
     }
 
     public static function fromSystemTimezone(string $datetime, string $format = 'Y-m-d H:i:s'): static|false
     {
-        $dt = parent::createFromFormat($format, $datetime, new \DateTimeZone(date_default_timezone_get()));
+        $dt = parent::createFromFormat($format, $datetime, new DateTimeZone(date_default_timezone_get()));
         if (!$dt) {
             return false;
         }
@@ -20,7 +23,7 @@ class ExportDateTime extends \DateTimeImmutable
 
     public static function fromUtc(string $datetime, string $format = 'Y-m-d H:i:s'): static|false
     {
-        $dt = parent::createFromFormat($format, $datetime, new \DateTimeZone("UTC"));
+        $dt = parent::createFromFormat($format, $datetime, new DateTimeZone("UTC"));
         if (!$dt) {
             return false;
         }
@@ -29,7 +32,7 @@ class ExportDateTime extends \DateTimeImmutable
 
     public static function fromLocalTimezone(
         string $datetime,
-        \DateTimeZone $local_timezone,
+        DateTimeZone $local_timezone,
         string $format = 'Y-m-d H:i:s'
     ): static|false {
         $dt = parent::createFromFormat($format, $datetime, $local_timezone);

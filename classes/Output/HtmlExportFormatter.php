@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
+use ilFileUtils;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\HtmlExportVisitor;
 
@@ -86,8 +87,8 @@ class HtmlExportFormatter extends BaseExportFormatter
         $this->logger->info(sprintf("Writing index file %s/index.html", $temp_dir));
         $this->fs->write($temp_dir . "/index.html", $tpl->get());
 
-        $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
-        $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
+        $absolute_storage_dir = ilFileUtils::getDataDir() . "/" . $storage_dir;
+        $absolute_temp_dir = ilFileUtils::getDataDir() . "/" . $temp_dir;
         $zip_file = $absolute_storage_dir . "/export_" . $this->exp_job->getId() . ".zip";
 
         $this->createZip($zip_file, $absolute_temp_dir);

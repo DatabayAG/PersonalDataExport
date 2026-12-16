@@ -18,10 +18,13 @@ declare(strict_types=1);
 
 namespace ILIAS\Forum\Export;
 
+use ilDBConstants;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportStringAttribute;
+use ilLanguage;
+use ilPersonalDataExportPlugin;
 
 class ForumUserContentExportProvider extends PreparedExportProvider
 {
@@ -30,7 +33,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         return 'forum';
     }
 
-    public static function getProviderName(\ilLanguage $lng): string
+    public static function getProviderName(ilLanguage $lng): string
     {
         return $lng->txt('forum');
     }
@@ -38,7 +41,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
     public function export(): ExportGroup
     {
         $this->logger->info("Starting forum content export for user " . $this->export_request->getTargetUserId());
-        $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
+        $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
 
         $start_date = $this->export_request->getDateStart()->format('Y-m-d H:i:s');
@@ -47,8 +50,8 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         $group = $this->createGroup(self::getProviderName($this->lng));
         $target_id = $this->export_request->getTargetUserId();
 
-        $int = \ilDBConstants::T_INTEGER;
-        $txt = \ilDBConstants::T_TEXT;
+        $int = ilDBConstants::T_INTEGER;
+        $txt = ilDBConstants::T_TEXT;
 
         $this->logger->info("Fetching forum data from database");
         $res = $this->db->queryF(

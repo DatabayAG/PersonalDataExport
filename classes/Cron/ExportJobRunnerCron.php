@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Cron;
 
+use Exception;
+use ilCronJob;
 use ilCronJobResult;
 use ILIAS\Cron\Schedule\CronJobScheduleType;
 use ILIAS\DI\Container;
@@ -26,7 +28,7 @@ use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 use ilPersonalDataExportPlugin;
 use ilLogger;
 
-class ExportJobRunnerCron extends \ilCronJob
+class ExportJobRunnerCron extends ilCronJob
 {
     public const ID = 'pdat_exp_export_job_runner';
 
@@ -87,7 +89,7 @@ class ExportJobRunnerCron extends \ilCronJob
         foreach ($pending_export_jobs as $job) {
             try {
                 $this->service->runExportJob($job);
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->logger->error("Cron job failed for export job ID " . $job->getId() . ": " . $e->getMessage());
             }
 

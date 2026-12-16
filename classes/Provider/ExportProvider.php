@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
+use ilLanguage;
 
 interface ExportProvider
 {
@@ -30,7 +31,7 @@ interface ExportProvider
     /**
      * Name of the provider to be displayed in the UI
      */
-    public static function getProviderName(\ilLanguage $lng): string;
+    public static function getProviderName(ilLanguage $lng): string;
 
     /**
      *  Returns export data.

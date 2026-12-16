@@ -61,38 +61,38 @@ final class ilPersonalDataExportUIHookGUI extends ilUIHookPluginGUI
             $ref_id = array_values(ilObject::_getAllReferences($obj_id))[0];
 
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'ref_id',
                 $ref_id
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'ctype',
                 'Services'
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'cname',
                 'UIComponent'
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'slot_id',
                 'uihk'
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'plugin_id',
                 ilPersonalDataExportPlugin::ID
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
+                ilPersonalDataExportConfigGUI::class,
                 'pname',
                 'PersonalDataExport'
             );
 
             $this->ctrl->redirectByClass(
-                [\ilAdministrationGUI::class, \ilObjComponentSettingsGUI::class, \ilPersonalDataExportConfigGUI::class],
+                [ilAdministrationGUI::class, ilObjComponentSettingsGUI::class, ilPersonalDataExportConfigGUI::class],
                 'list'
             );
         }

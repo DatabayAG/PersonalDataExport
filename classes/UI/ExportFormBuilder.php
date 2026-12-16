@@ -25,12 +25,13 @@ use ILIAS\Plugin\PersonalDataExport\Model\Enum\Timespan;
 use ILIAS\UI\Factory;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
+use ilLanguage;
 use ilPersonalDataExportPlugin;
 
 class ExportFormBuilder
 {
     public function __construct(
-        private readonly \ilLanguage $lng,
+        private readonly ilLanguage $lng,
         private readonly Factory $uf,
         private readonly ilPersonalDataExportPlugin $plugin,
         public readonly ProviderCollector $collector
@@ -98,7 +99,7 @@ class ExportFormBuilder
 
         $language_options = [];
         foreach ($installed_languages as $lang_key) {
-            $language_options[$lang_key] = \ilLanguage::_lookupEntry($lang_key, 'meta', 'meta_l_' . $lang_key);
+            $language_options[$lang_key] = ilLanguage::_lookupEntry($lang_key, 'meta', 'meta_l_' . $lang_key);
         }
 
         $subject_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_subject'));

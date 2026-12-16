@@ -18,7 +18,11 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\UI;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use ilCtrlInterface;
 use ILIAS\Plugin\PersonalDataExport\Model\Enum\JobStatus;
+use ILIAS\UI\Component\Modal\RoundTrip;
 use ILIAS\UI\Component\Table as I;
 use ILIAS\Data\Range;
 use ILIAS\Data\Order;
@@ -27,23 +31,27 @@ use ILIAS\UI\Component\Table\DataRowBuilder;
 use ILIAS\Plugin\PersonalDataExport\Repository\Repository;
 use ILIAS\UI\Factory;
 use ILIAS\UI\Renderer;
+use ilObjUser;
+use ilPersonalDataExportConfigGUI;
+use ilPersonalDataExportPlugin;
+use ilUtil;
 
 final class ExportTableDataRetrieval implements I\DataRetrieval
 {
     /** @var array<int, array<string, mixed>>|null */
     private ?array $records = null;
 
-    /** @var \ILIAS\UI\Component\Modal\RoundTrip[] */
+    /** @var RoundTrip[] */
     private array $modals = [];
 
     private ?array $filter_data = null;
 
     public function __construct(
-        private readonly \ilCtrlInterface $ctrl,
+        private readonly ilCtrlInterface $ctrl,
         private readonly Factory $ui_factory,
         private readonly Renderer $renderer,
-        private readonly \ilObjUser $current_user,
-        private readonly \ilPersonalDataExportPlugin $plugin,
+        private readonly ilObjUser $current_user,
+        private readonly ilPersonalDataExportPlugin $plugin,
         private readonly Repository $repository,
     ) {
     }
@@ -60,7 +68,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             'Y.m.d',
         ];
         foreach ($formats as $format) {
-            $dt = \DateTimeImmutable::createFromFormat($format, $str);
+            $dt = DateTimeImmutable::createFromFormat($format, $str);
             if ($dt !== false) {
                 return $dt->getTimestamp();
             }
@@ -81,10 +89,10 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
                 $db_filter['format'] = $filter_data['format'];
             }
             if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '') {
-                $db_filter['initiator_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['initiator']);
+                $db_filter['initiator_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['initiator']);
             }
             if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '') {
-                $db_filter['subject_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['subject']);
+                $db_filter['subject_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['subject']);
             }
             if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '') {
                 $db_filter['created_at_from'] = $this->parseDateString($filter_data['created_at_from']);
@@ -123,16 +131,16 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             $status = $export_job->getStatus()->getTranslation();
             $format = $export_job->getFormat();
 
-            $initiator = new \ilObjUser($export_job->getInitiatorId());
-            $subject = new \ilObjUser($export_job->getSubjectId());
+            $initiator = new ilObjUser($export_job->getInitiatorId());
+            $subject = new ilObjUser($export_job->getSubjectId());
 
             $initiator_login = $initiator->getLogin();
             $subject_login = $subject->getLogin();
 
-            $this->ctrl->setParameterByClass(\ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
-            $download_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'download');
-            $mail_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'mail');
-            $delete_url = $this->ctrl->getLinkTargetByClass(\ilPersonalDataExportConfigGUI::class, 'delete');
+            $this->ctrl->setParameterByClass(ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
+            $download_url = $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'download');
+            $mail_url = $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'mail');
+            $delete_url = $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'delete');
 
             $delete_button = $this->ui_factory->button()->primary($this->plugin->txt('pdat_exp_delete'), $delete_url);
             $delete_modal = $this->ui_factory->modal()->roundtrip(
@@ -155,7 +163,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
             if (!$file_path || !file_exists($file_path)) {
                 $file_size = '-';
             } else {
-                $file_size = \ilUtil::formatSize(filesize($file_path));
+                $file_size = ilUtil::formatSize(filesize($file_path));
             }
 
             $rows[] = [
@@ -175,7 +183,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
     }
 
     /**
-     * @return \ILIAS\UI\Component\Modal\RoundTrip[]
+     * @return RoundTrip[]
      */
     public function getModals(): array
     {
@@ -194,16 +202,16 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         $records = $this->loadRecords($filter_data, $range, $order);
 
         foreach ($records as $rec) {
-            $tz = new \DateTimeZone($this->current_user->getTimeZone());
+            $tz = new DateTimeZone($this->current_user->getTimeZone());
 
-            $rec["created_at"] = (new \DateTimeImmutable())
+            $rec["created_at"] = (new DateTimeImmutable())
                 ->setTimestamp((int) $rec["created_at"])
                 ->setTimezone($tz);
 
             if ($rec["finished_at"] === 0) {
                 unset($rec["finished_at"]);
             } else {
-                $rec["finished_at"] = (new \DateTimeImmutable())
+                $rec["finished_at"] = (new DateTimeImmutable())
                     ->setTimestamp((int) $rec["finished_at"])
                     ->setTimezone($tz);
             }
@@ -223,10 +231,10 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
                 $db_filter['format'] = $filter_data['format'];
             }
             if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '') {
-                $db_filter['initiator_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['initiator']);
+                $db_filter['initiator_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['initiator']);
             }
             if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '') {
-                $db_filter['subject_usr_id'] = \ilObjUser::getUserIdByLogin($filter_data['subject']);
+                $db_filter['subject_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['subject']);
             }
             if (isset($filter_data['created_at_from']) && trim($filter_data['created_at_from']) !== '') {
                 $db_filter['created_at_from'] = $this->parseDateString($filter_data['created_at_from']);

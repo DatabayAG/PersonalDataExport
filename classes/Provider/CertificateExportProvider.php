@@ -18,11 +18,18 @@ declare(strict_types=1);
 
 namespace ILIAS\Certificate\Export;
 
+use Exception;
+use ilCertificatePdfAction;
+use ilCertificateUtilHelper;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
 use ILIAS\Plugin\PersonalDataExport\Element\PdfAttachment;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportStringAttribute;
+use ilLanguage;
+use ilPdfGenerator;
+use ilPersonalDataExportPlugin;
+use ilUserCertificateRepository;
 
 class CertificateExportProvider extends PreparedExportProvider
 {
@@ -31,7 +38,7 @@ class CertificateExportProvider extends PreparedExportProvider
         return 'certificate';
     }
 
-    public static function getProviderName(\ilLanguage $lng): string
+    public static function getProviderName(ilLanguage $lng): string
     {
         return $lng->txt('certificates');
     }
@@ -41,13 +48,13 @@ class CertificateExportProvider extends PreparedExportProvider
         $this->logger->info("Starting certificate export for user " . $this->export_request->getTargetUserId());
         $group = $this->createGroup(self::getProviderName($this->lng));
 
-        $pdat_exp_plugin = \ilPersonalDataExportPlugin::getInstance();
+        $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
 
-        $repository = new \ilUserCertificateRepository();
+        $repository = new ilUserCertificateRepository();
         $certificates = $repository->fetchActiveCertificates($this->export_request->getTargetUserId());
         $this->logger->info(sprintf("Found %d active certificates", count($certificates)));
-        $generator = (new \ilPdfGenerator($repository)); // ->withLogger($this->logger) in ILIAS 10
+        $generator = (new ilPdfGenerator($repository)); // ->withLogger($this->logger) in ILIAS 10
 
         foreach ($certificates as $certificate) {
             $this->logger->info(sprintf("Checking certificate %d (%s)", $certificate->getUserCertificate()->getId(), $certificate->getObjectTitle()));
@@ -61,9 +68,9 @@ class CertificateExportProvider extends PreparedExportProvider
             }
 
             $file_name = $generator->generateFileName($this->export_request->getTargetUserId(), $certificate->getObjId());
-            $action = (new \ilCertificatePdfAction(
+            $action = (new ilCertificatePdfAction(
                 $generator,
-                new \ilCertificateUtilHelper(),
+                new ilCertificateUtilHelper(),
                 $this->lng->txt('error_creating_certificate_pdf')
             )); // ->withLogger($this->logger) in ILIAS 10
 
@@ -89,7 +96,7 @@ class CertificateExportProvider extends PreparedExportProvider
 
                 $this->logger->info(sprintf("Adding PDF attachment for certificate %d: %s", $certificate->getUserCertificate()->getId(), $file_name));
                 $cert_group->addPdfAttachment(PdfAttachment::fromBase64String($pdf_content, $file_name));
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->logger->error(sprintf(
                     "Error creating certificate PDF for user %d and object %d: %s",
                     $this->export_request->getTargetUserId(),

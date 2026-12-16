@@ -123,12 +123,12 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         return 'ui_uihk_' . $this->getId();
     }
 
-    public function loadLngModule(\ilLanguage $lng): void
+    public function loadLngModule(ilLanguage $lng): void
     {
         $lng->loadLanguageModule($this->getPrefix());
     }
 
-    public function translate(string $key, \ilLanguage $lng): string
+    public function translate(string $key, ilLanguage $lng): string
     {
         return $lng->txt($this->getPrefix() . '_' . $key);
     }

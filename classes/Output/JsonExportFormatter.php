@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Output;
 
+use ilFileUtils;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\JsonExportVisitor;
 
@@ -58,8 +59,8 @@ class JsonExportFormatter extends BaseExportFormatter
         $this->logger->info(sprintf("Writing index file %s", $index_file));
         $this->fs->write($index_file, json_encode($index_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        $absolute_storage_dir = \ilFileUtils::getDataDir() . "/" . $storage_dir;
-        $absolute_temp_dir = \ilFileUtils::getDataDir() . "/" . $temp_dir;
+        $absolute_storage_dir = ilFileUtils::getDataDir() . "/" . $storage_dir;
+        $absolute_temp_dir = ilFileUtils::getDataDir() . "/" . $temp_dir;
         $zip_file = $absolute_storage_dir . "/export_" . $this->exp_job->getId() . ".zip";
 
         $this->createZip($zip_file, $absolute_temp_dir);

@@ -23,6 +23,10 @@ use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
 use ILIAS\Plugin\PersonalDataExport\Provider\PreparedExportProvider;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\User\Profile\ilUserProfileDefaultFields;
+use ilLanguage;
+use ilLanguageFactory;
+use ilObjUser;
+use ilUserDefinedFields;
 
 class UserProfileExportProvider extends PreparedExportProvider
 {
@@ -31,7 +35,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         return 'user_profile';
     }
 
-    public static function getProviderName(\ilLanguage $lng): string
+    public static function getProviderName(ilLanguage $lng): string
     {
         return $lng->txt('userdata');
     }
@@ -44,7 +48,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         $this->lng->loadLanguageModule('awrn');
         $this->lng->loadLanguageModule('style');
 
-        $user = new \ilObjUser($this->export_request->getTargetUserId());
+        $user = new ilObjUser($this->export_request->getTargetUserId());
 
         $this->logger->info(sprintf("Loaded user %s (%d)", $user->getLogin(), $user->getId()));
 
@@ -60,7 +64,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         return $group;
     }
 
-    private function createSystemGroup(\ilObjUser $user): ExportGroup
+    private function createSystemGroup(ilObjUser $user): ExportGroup
     {
         $system_group = $this->createGroup($this->lng->txt('system_information'));
         $system_group->addStringAttribute(
@@ -69,7 +73,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         );
         $system_group->addLanguageAttribute(
             $this->lng->txt('language'),
-            \ilLanguageFactory::_getLanguage($user->getLanguage())
+            ilLanguageFactory::_getLanguage($user->getLanguage())
         );
         $system_group->addDateAttribute(
             $this->lng->txt('create_date'),
@@ -87,10 +91,10 @@ class UserProfileExportProvider extends PreparedExportProvider
         return $system_group;
     }
 
-    private function createPersonalDataGroup(\ilObjUser $user): ExportGroup
+    private function createPersonalDataGroup(ilObjUser $user): ExportGroup
     {
         $personal_data = $this->createGroup($this->lng->txt('personal_data'));
-        $img_path = \ilObjUser::_getPersonalPicturePath(
+        $img_path = ilObjUser::_getPersonalPicturePath(
             $user->getId(),
             'small',
             true,
@@ -132,7 +136,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         return $personal_data;
     }
 
-    private function createContactGroup(\ilObjUser $user): ExportGroup
+    private function createContactGroup(ilObjUser $user): ExportGroup
     {
         $contact_group = $this->createGroup($this->lng->txt('contact_data'));
         $contact_group->addStringAttribute(
@@ -179,9 +183,9 @@ class UserProfileExportProvider extends PreparedExportProvider
         return $contact_group;
     }
 
-    private function createUserPrefsGroup(\ilObjUser $user): ExportGroup
+    private function createUserPrefsGroup(ilObjUser $user): ExportGroup
     {
-        $user_preferences = \ilObjUser::_getPreferences($user->getId());
+        $user_preferences = ilObjUser::_getPreferences($user->getId());
 
         $this->logger->info(sprintf("Processing %d user preferences", count($user_preferences)));
 
@@ -217,7 +221,7 @@ class UserProfileExportProvider extends PreparedExportProvider
         return $preferences_group;
     }
 
-    private function createAddInfoGroup(\ilObjUser $user): ExportGroup
+    private function createAddInfoGroup(ilObjUser $user): ExportGroup
     {
         $additional_info_group = $this->createGroup($this->lng->txt('further_informations'));
         $udf_data = $user->getUserDefinedData();
@@ -226,7 +230,7 @@ class UserProfileExportProvider extends PreparedExportProvider
 
         foreach ($udf_data as $key => $value) {
             $field_id = (int) str_replace('f_', '', $key);
-            $field = \ilUserDefinedFields::_getInstance()->getDefinition($field_id);
+            $field = ilUserDefinedFields::_getInstance()->getDefinition($field_id);
             $additional_info_group->addStringAttribute(
                 $field['field_name'],
                 $value
