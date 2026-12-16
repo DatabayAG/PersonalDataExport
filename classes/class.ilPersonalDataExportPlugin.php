@@ -25,6 +25,7 @@ use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobRunnerCron;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
+use ILIAS\Plugin\PersonalDataExport\Setup\Database\UpdateSteps;
 
 final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin implements ilCronJobProvider
 {
@@ -130,5 +131,26 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
     public function translate(string $key, \ilLanguage $lng): string
     {
         return $lng->txt($this->getPrefix() . '_' . $key);
+    }
+
+    public function install(): void
+    {
+        (new UpdateSteps())->install($this->db);
+        parent::install();
+    }
+
+    public function update(): bool
+    {
+        //UpdateSteps should be executed before the parent update so potential exceptions result in no il_plugin db changes
+        (new UpdateSteps())->install($this->db);
+
+        return parent::update();
+    }
+
+    protected function beforeUninstall(): bool
+    {
+        (new UpdateSteps())->uninstall($this->db);
+
+        return true;
     }
 }
