@@ -70,6 +70,7 @@ class LearningProgressExportProvider extends PreparedExportProvider
         $changed_label = $this->lng->txt('last_change');
 
         while ($row = $res->fetchAssoc()) {
+            $row['title'] = $row['title'] ?? $this->lng->txt('deleted');
             $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row['obj_id'], $row['title']));
             $obj_group = $this->createGroup($row['title']);
             $obj_group->addAttribute(new ExportStringAttribute($status_label, ilLearningProgressBaseGUI::_getStatusText((int) $row['status'], $this->lng)));
