@@ -149,6 +149,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     protected function beforeUninstall(): bool
     {
+        $this->settings->deleteAll();
         (new UpdateSteps())->uninstall($this->db);
 
         return true;
