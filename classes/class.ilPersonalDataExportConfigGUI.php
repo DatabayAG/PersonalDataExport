@@ -28,7 +28,7 @@ use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
 use ILIAS\Plugin\PersonalDataExport\UI\ExportTableDataRetrieval;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
 use ILIAS\Data\Range;
 use ILIAS\Data\Order;
@@ -264,7 +264,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $data['date_representation']
         );
 
-        /** @var ExportJobDatabaseRepository $repository */
+        /** @var ExportJobRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
         $id = $repository->create($export_job);
 
@@ -282,7 +282,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $job_id = $this->retrieveJobId();
 
-        /** @var ExportJobDatabaseRepository $repository */
+        /** @var ExportJobRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
         $job = $repository->findById($job_id);
 
@@ -310,7 +310,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     private function mail(): void
     {
-        /** @var ExportJobDatabaseRepository $repository */
+        /** @var ExportJobRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
         $export_job = $repository->findById($this->retrieveJobId());
 
@@ -386,7 +386,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->ctrl()->redirect($this, 'list');
         }
 
-        /** @var ExportJobDatabaseRepository $repository */
+        /** @var ExportJobRepository $repository */
         $repository = $this->dic['plugin.pdat_exp.repository'];
         /** @var ExportJobService $job_service */
         $job_service = $this->dic['plugin.pdat_exp.service'];

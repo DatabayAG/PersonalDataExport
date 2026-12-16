@@ -25,7 +25,7 @@ use ilDBConstants;
 use ilDBInterface;
 use ilDBStepExecutionDB;
 use ilDBStepReader;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 
 class UpdateSteps implements ilDatabaseUpdateSteps
 {
@@ -69,7 +69,7 @@ class UpdateSteps implements ilDatabaseUpdateSteps
         );
 
         $tables_to_drop = [
-            ExportJobDatabaseRepository::TABLE_NAME
+            ExportJobRepository::TABLE_NAME
         ];
 
         foreach ($tables_to_drop as $table_name) {

@@ -24,7 +24,7 @@ use ILIAS\Data\Range;
 use ILIAS\Data\Order;
 use Generator;
 use ILIAS\UI\Component\Table\DataRowBuilder;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\Repository;
 use ILIAS\UI\Factory;
 use ILIAS\UI\Renderer;
 
@@ -44,7 +44,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         private readonly Renderer $renderer,
         private readonly \ilObjUser $current_user,
         private readonly \ilPersonalDataExportPlugin $plugin,
-        private readonly ExportJobRepository $repository,
+        private readonly Repository $repository,
     ) {
     }
 

@@ -20,7 +20,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Cron;
 
 use ilCronJob;
 use ilCronJobResult;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ilPersonalDataExportPlugin;
 use ILIAS\Cron\Schedule\CronJobScheduleType;
 use ILIAS\DI\Container;
@@ -33,7 +33,7 @@ final class ExportJobCleanupCron extends ilCronJob
     protected Container $dic;
     protected ilPersonalDataExportPlugin $plugin;
     protected ilLogger $logger;
-    protected ExportJobDatabaseRepository $repository;
+    protected ExportJobRepository $repository;
 
     public function __construct(Container $dic)
     {

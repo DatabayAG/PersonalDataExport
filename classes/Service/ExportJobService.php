@@ -28,7 +28,7 @@ use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ilObjUser;
 use ilPersonalDataExportPlugin;
@@ -47,7 +47,7 @@ class ExportJobService
         protected DateFormatFactory $dff,
         protected ilPersonalDataExportPlugin $plugin,
         protected ProviderCollector $collector,
-        protected ExportJobDatabaseRepository $repository,
+        protected ExportJobRepository $repository,
     ) {
     }
 
