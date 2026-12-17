@@ -30,13 +30,13 @@ class HtmlExportFormatter extends BaseExportFormatter
     public function formatAndZip(array $groups): string
     {
         $this->logger->info(sprintf("HtmlExportFormatter starting for job %d", $this->exp_job->getId()));
-        $storage_dir = "personal_data_export/job_" . $this->exp_job->getId();
+        $storage_dir = "personal_data_export/job_{$this->exp_job->getId()}";
         if (!$this->fs->hasDir($storage_dir)) {
             $this->logger->info(sprintf("Creating storage directory %s", $storage_dir));
             $this->fs->createDir($storage_dir);
         }
 
-        $temp_dir = $storage_dir . "/html_temp";
+        $temp_dir = "$storage_dir/html_temp";
         if (!$this->fs->hasDir($temp_dir)) {
             $this->logger->info(sprintf("Creating temporary directory %s", $temp_dir));
             $this->fs->createDir($temp_dir);
@@ -70,7 +70,7 @@ class HtmlExportFormatter extends BaseExportFormatter
         $used_names = [];
         foreach ($groups as $group) {
             $group_dir_name = $this->getUniqueDirName($group->getTitle(), $used_names);
-            $group_dir = $temp_dir . "/" . $group_dir_name;
+            $group_dir = "$temp_dir/$group_dir_name";
             if (!$this->fs->hasDir($group_dir)) {
                 $this->logger->info(sprintf("Creating group directory %s for group '%s'", $group_dir, $group->getTitle()));
                 $this->fs->createDir($group_dir);
@@ -79,17 +79,17 @@ class HtmlExportFormatter extends BaseExportFormatter
             $this->formatGroup($group, $group_dir);
 
             $tpl->setCurrentBlock("group_item");
-            $tpl->setVariable("GROUP_HREF", $group_dir_name . "/index.html");
+            $tpl->setVariable("GROUP_HREF", "$group_dir_name/index.html");
             $tpl->setVariable("GROUP_TITLE", $group->getTitle());
             $tpl->parseCurrentBlock();
         }
 
         $this->logger->info(sprintf("Writing index file %s/index.html", $temp_dir));
-        $this->fs->write($temp_dir . "/index.html", $tpl->get());
+        $this->fs->write("$temp_dir/index.html", $tpl->get());
 
-        $absolute_storage_dir = ilFileUtils::getDataDir() . "/" . $storage_dir;
-        $absolute_temp_dir = ilFileUtils::getDataDir() . "/" . $temp_dir;
-        $zip_file = $absolute_storage_dir . "/export_" . $this->exp_job->getId() . ".zip";
+        $absolute_storage_dir = ilFileUtils::getDataDir() . "/$storage_dir";
+        $absolute_temp_dir = ilFileUtils::getDataDir() . "/$temp_dir";
+        $zip_file = "$absolute_storage_dir/export_{$this->exp_job->getId()}.zip";
 
         $this->createZip($zip_file, $absolute_temp_dir);
 
@@ -129,10 +129,7 @@ class HtmlExportFormatter extends BaseExportFormatter
             foreach ($group->getAttachments() as $attachment) {
                 $filename = $attachment->getName();
                 $this->logger->info(sprintf("Adding attachment '%s' to group '%s'", $filename, $group->getTitle()));
-                $this->fs->write(
-                    $current_dir . "/" . $filename,
-                    (string) file_get_contents($attachment->getSource())
-                );
+                $this->fs->write("$current_dir/$filename", (string) file_get_contents($attachment->getSource()));
 
                 $attachment->accept($visitor);
             }
@@ -146,7 +143,7 @@ class HtmlExportFormatter extends BaseExportFormatter
 
             foreach ($group->getSubGroups() as $sub_group) {
                 $sub_dir_name = $this->getUniqueDirName($sub_group->getTitle(), $used_sub_names);
-                $sub_dir = $current_dir . "/" . $sub_dir_name;
+                $sub_dir = "$current_dir/$sub_dir_name";
                 if (!$this->fs->hasDir($sub_dir)) {
                     $this->logger->info(sprintf("Creating subgroup directory %s for subgroup '%s'", $sub_dir, $sub_group->getTitle()));
                     $this->fs->createDir($sub_dir);
@@ -155,7 +152,7 @@ class HtmlExportFormatter extends BaseExportFormatter
                 $this->formatGroup($sub_group, $sub_dir);
 
                 $tpl->setCurrentBlock("subgroup_item");
-                $tpl->setVariable("SUBGROUP_HREF", $sub_dir_name . "/index.html");
+                $tpl->setVariable("SUBGROUP_HREF", "$sub_dir_name/index.html");
                 $tpl->setVariable("SUBGROUP_TITLE", $sub_group->getTitle());
                 $tpl->parseCurrentBlock();
             }
@@ -164,6 +161,6 @@ class HtmlExportFormatter extends BaseExportFormatter
             $tpl->parseCurrentBlock();
         }
 
-        $this->fs->write($current_dir . "/index.html", $tpl->get());
+        $this->fs->write("$current_dir/index.html", $tpl->get());
     }
 }

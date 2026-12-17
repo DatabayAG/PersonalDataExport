@@ -40,7 +40,7 @@ class ProviderCollector
 
     private function loadProviders(): void
     {
-        $artifact_path = $this->plugin->getDirectory() . "/artifacts/" . self::PROVIDER_ARTIFACT_FILE;
+        $artifact_path = "{$this->plugin->getDirectory()}/artifacts/" . self::PROVIDER_ARTIFACT_FILE;
         if (!file_exists($artifact_path)) {
             $this->logger->error("Provider artifact file not found: $artifact_path");
             return;
@@ -68,7 +68,7 @@ class ProviderCollector
                 $this->addProvider($provider_id, $class_name);
 
             } catch (Throwable $e) {
-                $this->logger->error("Error loading provider: " . $e->getMessage());
+                $this->logger->error(sprintf("Error loading provider '%s'. Ex.: %s", $class_name, $e->getMessage()));
                 continue;
             }
         }

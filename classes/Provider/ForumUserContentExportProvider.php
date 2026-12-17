@@ -40,7 +40,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
-        $this->logger->info("Starting forum content export for user " . $this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Starting forum content export for user '%s'", $this->export_request->getTargetUserId()));
         $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
 
@@ -119,7 +119,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                     $forum_group->addSubGroup($thread_group);
                 }
 
-                $prefix = ($type === "ThreadDraft") ? "[" . $draft_text . "] " : "";
+                $prefix = $type === "ThreadDraft" ? "[$draft_text] " : "";
                 $thread_group = $this->createGroup($prefix . $thread_title);
             }
 
@@ -141,7 +141,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 
                 case "ThreadDraft":
                 case "Thread":
-                    $prefix = ($type === "ThreadDraft") ? "[" . $draft_text . "] " : "";
+                    $prefix = $type === "ThreadDraft" ? "[$draft_text] " : "";
                     $thread_group->addHeading($prefix . $this->lng->txt("thread"));
                     $thread_group->addStringAttribute(
                         $pdat_exp_plugin->translate("pdat_exp_forum_thread_id", $this->lng),
@@ -167,7 +167,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                         continue 2;
                     }
 
-                    $prefix = ($type === "PostDraft") ? "[" . $draft_text . "] " : "";
+                    $prefix = $type === "PostDraft" ? "[$draft_text] " : "";
                     $thread_group->addHeading($prefix . $pdat_exp_plugin->translate("pdat_exp_post", $this->lng));
                     $thread_group->addStringAttribute(
                         $pdat_exp_plugin->translate("pdat_exp_forum_post_id", $this->lng),

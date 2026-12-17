@@ -48,7 +48,7 @@ abstract class BaseExportFormatter implements ExportFormatter
         $candidate = $sanitized;
         $count = 1;
         while (in_array($candidate, $used_names, true)) {
-            $candidate = $sanitized . "_" . ++$count;
+            $candidate = "{$sanitized}_" . ++$count;
         }
         $used_names[] = $candidate;
 
@@ -106,8 +106,8 @@ abstract class BaseExportFormatter implements ExportFormatter
                 continue;
             }
 
-            $full_path = $dir . "/" . $file;
-            $current_zip_path = $zip_path ? $zip_path . "/" . $file : $file;
+            $full_path = "$dir/$file";
+            $current_zip_path = $zip_path ? "$zip_path/$file" : $file;
 
             if (is_dir($full_path)) {
                 $zip->addEmptyDir($current_zip_path);

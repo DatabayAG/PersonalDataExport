@@ -44,6 +44,6 @@ class ExportDateTime extends DateTimeImmutable
 
     public static function fromUnixTimestamp(int $timestamp): static
     {
-        return new static("@" . $timestamp);
+        return new static("@$timestamp");
     }
 }

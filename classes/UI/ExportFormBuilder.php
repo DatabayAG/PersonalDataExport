@@ -99,11 +99,15 @@ class ExportFormBuilder
 
         $language_options = [];
         foreach ($installed_languages as $lang_key) {
-            $language_options[$lang_key] = ilLanguage::_lookupEntry($lang_key, "meta", "meta_l_" . $lang_key);
+            $language_options[$lang_key] = ilLanguage::_lookupEntry($lang_key, "meta", "meta_l_$lang_key");
         }
 
         $subject_lang_group = $field_factory->group([], $this->plugin->txt("pdat_exp_lang_subject"));
-        $initiator_lang_group = $field_factory->group([], $this->plugin->txt("pdat_exp_lang_initiator") . " (" . $this->plugin->txt("pdat_exp_your_lang") . ")");
+        $initiator_lang_group = $field_factory->group([], sprintf(
+            "%s (%s)",
+            $this->plugin->txt("pdat_exp_lang_initiator"),
+            $this->plugin->txt("pdat_exp_your_lang")
+        ));
         $custom_lang_group = $field_factory->group(
             [
                 "language" => $field_factory->select($this->plugin->txt("pdat_exp_choose_lang"), $language_options)
@@ -126,7 +130,11 @@ class ExportFormBuilder
             ->withOption(ExportDateRepresentation::SUBJECT->value, $this->plugin->txt("pdat_exp_date_rep_subject"))
             ->withOption(
                 ExportDateRepresentation::INITIATOR->value,
-                $this->plugin->txt("pdat_exp_date_rep_initiator") . " (" . $this->plugin->txt("pdat_exp_your_date_rep") . ")"
+                sprintf(
+                    "%s (%s)",
+                    $this->plugin->txt("pdat_exp_date_rep_initiator"),
+                    $this->plugin->txt("pdat_exp_your_date_rep")
+                )
             )
             ->withOption(ExportDateRepresentation::UTC->value, $this->plugin->txt("pdat_exp_date_rep_utc"))
             ->withValue(ExportDateRepresentation::SUBJECT->value)

@@ -40,7 +40,7 @@ class LearningProgressExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
-        $this->logger->info("Starting learning progress export for user " . $this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Starting learning progress export for user '%s'", $this->export_request->getTargetUserId()));
         $this->lng->loadLanguageModule("exercise");
         $this->lng->loadLanguageModule("assessment");
         $this->lng->loadLanguageModule("trac");

@@ -23,13 +23,13 @@ use ILIAS\Plugin\PersonalDataExport\BackgroundTask\ExportJobTask;
 use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Enum\Timespan;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 use ILIAS\Plugin\PersonalDataExport\Table\ExportRequestOverviewTable;
+use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
 use ILIAS\Plugin\PersonalDataExport\Utils\UiUtil;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
-use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
 
 /**
  * @ilCtrl_IsCalledBy ilPersonalDataExportConfigGUI: ilObjComponentSettingsGUI
@@ -126,7 +126,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $user_login = $data["user"];
         $subject_id = ilObjUser::getUserIdByLogin($user_login);
         if ($subject_id === 0) {
-            $this->ui_util->sendFailure("User not found: " . $user_login);
+            $this->ui_util->sendFailure("User '$user_login' not found");
             $this->create($form);
             return;
         }
@@ -208,7 +208,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $file_path = $job->getFilePath();
         $data_dir = ilFileUtils::getDataDir();
-        $expected_prefix = $data_dir . "/personal_data_export/job_" . $job->getId() . "/";
+        $expected_prefix = "$data_dir/personal_data_export/job_{$job->getId()}/";
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
             $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_file_not_found"));
@@ -247,7 +247,11 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $attachment = new ilFileDataMail($export_job->getInitiatorId());
 
-        $attachment_name = "Export_" . $subject_user->getLogin() . "_" . date("Y-m-d_H-i-s") . ".zip";
+        $attachment_name = sprintf(
+            "Export_%s_%s.zip",
+            $subject_user->getLogin(),
+            date("Y-m-d_H-i-s")
+        );
         $attachment->copyAttachmentFile($export_job->getFilePath(), $attachment_name);
 
         $mail->persistToStage(
@@ -323,7 +327,11 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $bucket = new BasicBucket();
         $bucket->setUserId($this->dic->user()->getId());
         $bucket->setTask($job_task);
-        $bucket->setTitle($this->getPluginObject()->txt("pdat_exp_title") . " (job #$job_id)");
+        $bucket->setTitle(sprintf(
+            "%s (job #%s)",
+            $this->getPluginObject()->txt("pdat_exp_title"),
+            $job_id
+        ));
 
         $manager->run($bucket);
     }

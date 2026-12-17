@@ -45,7 +45,7 @@ class CertificateExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
-        $this->logger->info("Starting certificate export for user " . $this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Starting certificate export for user '%s'", $this->export_request->getTargetUserId()));
         $group = $this->createGroup(self::getProviderName($this->lng));
 
         $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();

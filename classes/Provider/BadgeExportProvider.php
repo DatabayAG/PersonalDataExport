@@ -43,7 +43,7 @@ class BadgeExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
-        $this->logger->info("Starting badge export for user " . $this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Starting badge export for user '%s'", $this->export_request->getTargetUserId()));
         $this->lng->loadLanguageModule("badge");
         $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);

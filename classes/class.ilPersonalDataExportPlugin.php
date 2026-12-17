@@ -121,7 +121,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     public function getPrefix(): string
     {
-        return "ui_uihk_" . $this->getId();
+        return "ui_uihk_{$this->getId()}";
     }
 
     public function loadLngModule(ilLanguage $lng): void
@@ -131,7 +131,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     public function translate(string $key, ilLanguage $lng): string
     {
-        return $lng->txt($this->getPrefix() . "_" . $key);
+        return $lng->txt("{$this->getPrefix()}_$key");
     }
 
     public function install(): void

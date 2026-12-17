@@ -42,7 +42,7 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     public function export(): ExportGroup
     {
-        $this->logger->info("Starting user profile export for user " . $this->export_request->getTargetUserId());
+        $this->logger->info(sprintf("Starting user profile export for user '%s'", $this->export_request->getTargetUserId()));
         $this->lng->loadLanguageModule("buddysystem");
         $this->lng->loadLanguageModule("chatroom");
         $this->lng->loadLanguageModule("awrn");
