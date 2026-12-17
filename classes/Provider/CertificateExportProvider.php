@@ -82,7 +82,7 @@ class CertificateExportProvider extends PreparedExportProvider
             ));
 
             $cert_group->addStringAttribute(
-                $pdat_exp_plugin->translate("pdat_exp_certificate_id", $this->lng),
+                $pdat_exp_plugin->translate("export.certificate.id", $this->lng),
                 (string) $certificate->getUserCertificate()->getId()
             );
             $cert_group->addDateAttribute(

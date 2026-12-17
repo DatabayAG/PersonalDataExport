@@ -62,15 +62,15 @@ abstract class BaseExportFormatter implements ExportFormatter
         $start = $this->exp_job->getStartDate();
         $end = $this->exp_job->getEndDate();
         if (!$start && !$end) {
-            $date_range_str = $this->plugin->translate("pdat_exp_timespan_complete", $lng);
+            $date_range_str = $this->plugin->translate("export.timespan.complete", $lng);
         } else {
-            $start_date = $start ? date($this->exp_req->getDateFormat(), $start) : $this->plugin->translate("pdat_exp_timespan_begin", $lng);
+            $start_date = $start ? date($this->exp_req->getDateFormat(), $start) : $this->plugin->translate("export.timespan.begin.title", $lng);
             $end_date = $end ? date($this->exp_req->getDateFormat(), $end) : date($this->exp_req->getDateFormat());
             $date_range_str = sprintf(
                 "%s %s %s %s",
-                $this->plugin->translate("pdat_exp_timespan_from", $lng),
+                $this->plugin->translate("export.timespan.from", $lng),
                 $start_date,
-                $this->plugin->translate("pdat_exp_timespan_until", $lng),
+                $this->plugin->translate("export.timespan.until", $lng),
                 $end_date
             );
         }

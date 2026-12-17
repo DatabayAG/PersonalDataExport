@@ -45,26 +45,26 @@ class HtmlExportFormatter extends BaseExportFormatter
         $tpl = $this->plugin->getTemplate("tpl.export_index.html");
         $subject_user = $this->exp_req->getTargetUser();
 
-        $tpl->setVariable("TITLE", $this->plugin->translate("pdat_exp_title", $this->lng));
+        $tpl->setVariable("TITLE", $this->plugin->translate("export.title", $this->lng));
 
-        $tpl->setVariable("GENERAL_INFO_TITLE", $this->plugin->translate("pdat_exp_general_title", $this->lng));
-        $tpl->setVariable("GENERAL_INFO", $this->plugin->translate("pdat_exp_general", $this->lng));
+        $tpl->setVariable("GENERAL_INFO_TITLE", $this->plugin->translate("export.general.title", $this->lng));
+        $tpl->setVariable("GENERAL_INFO", $this->plugin->translate("export.general.info", $this->lng));
 
-        $tpl->setVariable("EXPORT_INFO_TITLE", $this->plugin->translate("pdat_exp_export_info_title", $this->lng));
-        $tpl->setVariable("DATE_RANGE_TITLE", $this->plugin->translate("pdat_exp_date_range", $this->lng));
+        $tpl->setVariable("EXPORT_INFO_TITLE", $this->plugin->translate("export.info.title", $this->lng));
+        $tpl->setVariable("DATE_RANGE_TITLE", $this->plugin->translate("export.date.range.title", $this->lng));
         $tpl->setVariable("DATE_RANGE", $this->getDateRangeString());
-        $tpl->setVariable("REQUESTED_AT_TITLE", $this->plugin->translate("pdat_exp_requested_at", $this->lng));
+        $tpl->setVariable("REQUESTED_AT_TITLE", $this->plugin->translate("export.requested_at", $this->lng));
         $tpl->setVariable("REQUESTED_AT", date($this->exp_req->getDateFormat(), $this->exp_job->getCreatedAt()));
-        $tpl->setVariable("EXPORTED_AT_TITLE", $this->plugin->translate("pdat_exp_exported_at", $this->lng));
+        $tpl->setVariable("EXPORTED_AT_TITLE", $this->plugin->translate("export.exported_at", $this->lng));
         $tpl->setVariable("EXPORTED_AT", date($this->exp_req->getDateFormat()));
-        $tpl->setVariable("USER_TITLE", $this->plugin->translate("pdat_exp_about_user", $this->lng));
-        $tpl->setVariable("USER_LOGIN_TITLE", $this->plugin->translate("pdat_exp_about_user_login", $this->lng));
+        $tpl->setVariable("USER_TITLE", $this->plugin->translate("export.about.user.title", $this->lng));
+        $tpl->setVariable("USER_LOGIN_TITLE", $this->plugin->translate("export.about.user.login", $this->lng));
         $tpl->setVariable("USER_LOGIN", $subject_user->getLogin());
-        $tpl->setVariable("USER_NAME_TITLE", $this->plugin->translate("pdat_exp_about_user_name", $this->lng));
+        $tpl->setVariable("USER_NAME_TITLE", $this->plugin->translate("export.about.user.name", $this->lng));
         $tpl->setVariable("USER_NAME", $subject_user->getFullname());
-        $tpl->setVariable("ILIAS_VERSION_TITLE", $this->plugin->translate("pdat_exp_about_ilias_version", $this->lng));
+        $tpl->setVariable("ILIAS_VERSION_TITLE", $this->plugin->translate("export.about.ilias.version", $this->lng));
         $tpl->setVariable("ILIAS_VERSION", ILIAS_VERSION_NUMERIC);
-        $tpl->setVariable("ILIAS_ID_TITLE", $this->plugin->translate("pdat_exp_about_ilias_id", $this->lng));
+        $tpl->setVariable("ILIAS_ID_TITLE", $this->plugin->translate("export.about.ilias.id", $this->lng));
         $tpl->setVariable("ILIAS_ID", CLIENT_ID);
 
         $used_names = [];

@@ -1,108 +1,122 @@
-pdat_exp_title#:#Personal Data Export
-pdat_exp_add_export#:#Create Export
-pdat_exp_user_search#:#User
-pdat_exp_user_search_info#:#Login or Name of the user whose data is to be exported.
-pdat_exp_date_start#:#Start Date
-pdat_exp_date_end#:#End Date
-pdat_exp_date_range#:#Date Range
-pdat_exp_timespan#:#Timespan
-pdat_exp_timespan_last_week#:#Last Week
-pdat_exp_timespan_last_month#:#Last Month
-pdat_exp_timespan_last_3_months#:#Last 3 Months
-pdat_exp_timespan_last_6_months#:#Last 6 Months
-pdat_exp_timespan_last_year#:#Last Year
-pdat_exp_timespan_last_3_years#:#Last 3 Years
-pdat_exp_timespan_complete#:#Complete Timespan
-pdat_exp_timespan_custom#:#Custom Date Range
-pdat_exp_format#:#Export Format
-pdat_exp_html_byline#:#With this format the exported data is visually and easily understandable.
-pdat_exp_json_byline#:#This format is designed for automated processing of the data.
-pdat_exp_lang#:#Language
-pdat_exp_lang_subject#:#Language of the subject user
-pdat_exp_lang_initiator#:#Language of the initiation user
-pdat_exp_lang_custom#:#Custom language
-pdat_exp_your_lang#:#Your current language
-pdat_exp_choose_lang#:#Choose language
-pdat_exp_date_rep#:#Date format
-pdat_exp_date_rep_initiator#:#Date format of the initiation user
-pdat_exp_date_rep_subject#:#Date format of the subject user
-pdat_exp_date_rep_utc#:#UTC (Coordinated Universal Time)
-pdat_exp_your_date_rep#:#Your current date format
-pdat_exp_components#:#Components
-pdat_exp_export_started#:#Export process has been started in the background.
-pdat_exp_provider_user_profile#:#User Profile
-pdat_exp_initiator#:#Initiator
-pdat_exp_subject#:#Subject
-pdat_exp_status#:#Status
-pdat_exp_created_at#:#Created At
-pdat_exp_finished_at#:#Finished At
-pdat_exp_file_size#:#File Size
-pdat_exp_exports#:#Exports
-pdat_exp_actions#:#Actions
-pdat_exp_download#:#Download
-pdat_exp_delete#:#Delete
-pdat_exp_confirm_delete#:#Are you sure you want to delete this export?
-pdat_exp_delete_success#:#Export deleted successfully.
-pdat_exp_job_not_found#:#Export not found.
-pdat_exp_job_not_finished#:#Export not finished yet.
-pdat_exp_job_file_not_found#:#Export file not found.
+export.create.title#:#Create Export
+export.create.success#:#Export process has been started in the background.
 
-pdat_exp_status_pending#:#Pending
-pdat_exp_status_running#:#Running
-pdat_exp_status_finished#:#Finished
-pdat_exp_status_failed#:#Failed
-pdat_exp_status_cancelled#:#Cancelled
+export.user.search.title#:#User
+export.user.search.info#:#Login or Name of the user whose data is to be exported.
 
-pdat_exp_multi_delete#:#Delete selected
-pdat_exp_confirm_multi_delete#:#Are you sure you want to delete all selected export?
-pdat_exp_delete_multi_success#:#Selected export deleted successfully.
-pdat_exp_filter_status#:#Status
-pdat_exp_filter_initiator#:#Initiator
-pdat_exp_filter_subject#:#Subject
-pdat_exp_filter_created_at_from#:#Created after
-pdat_exp_filter_created_at_to#:#Created before
-pdat_exp_no_entries_selected#:#No entries selected.
+export.format.title#:#Export Format
+export.format.html.info#:#With this format the exported data is visually and easily understandable.
+export.format.json.info#:#This format is designed for automated processing of the data.
 
-pdat_exp_export_job_cleanup_title#:#Cleanup Personal Data Exports
-pdat_exp_export_job_cleanup_description#:#Removes all personal data exports that are older than 7 days.
-pdat_exp_export_job_runner_title#:#Create Personal Data Export
-pdat_exp_export_job_runner_description#:#Runs all newly created personal data exports.
+export.lang.title#:#Language
+export.lang.info#:#Determines the language in which the exported data is to be displayed.
+export.lang.subject#:#Language of the subject user
+export.lang.initiator#:#Language of the initiation user
+export.lang.custom#:#Custom language
+export.lang.initiator.info#:#Your current language
+export.lang.custom.select#:#Choose language
 
-pdat_exp_mail_finished_subject#:#Export process for %s completed
-pdat_exp_mail_finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard: %s<br><br>The export file will be deleted on %s for data protection reasons.
-pdat_exp_mail#:#Mail
-pdat_exp_mail_subject#:#Ihre angeforderten Exportdaten
-pdat_exp_mail_message#:#Anbei erhalten Sie die gewünschten Exportdaten.
+export.date.title#:#Date format
+export.date.info#:#Determines how dates and times are displayed in the export.
+export.date.initiator#:#Date format of the initiation user
+export.date.initiator.info#:#Your current date format
+export.date.subject#:#Date format of the subject user
+export.date.utc#:#UTC (Coordinated Universal Time)
+export.date.range.title#:#Date Range
+export.date.range.start#:#Start Date
+export.date.range.end#:#End Date
 
-pdat_exp_title#:#Personal Data Export
-pdat_exp_general_title#:#General Information
-pdat_exp_general#:#The information in this download is divided into various components such as user data, forum content, certificates, etc. Each component is located in its own folder and has its own index.html file.<br>All attachments (images, PDFs, etc.) are available as separate files, and images are also displayed within the body text.<br><br>The export is designed so that you can navigate through all the content from here.
-pdat_exp_export_info_title#:#Export Information
-pdat_exp_requested_at#:#Export requested on
-pdat_exp_timespan_from#:#From
-pdat_exp_timespan_begin#:#registration date
-pdat_exp_timespan_until#:#until
-pdat_exp_exported_at#:#Exported on
-pdat_exp_about_user_login#:#Login
-pdat_exp_about_user_name#:#Name
-pdat_exp_about_ilias_version#:#ILIAS system version
-pdat_exp_about_ilias_id#:#ILIAS client ID
+overview.table.title#:#Exports
+overview.table.initiator#:#Initiator
+overview.table.subject#:#Subject
+overview.table.created_at#:#Created At
+overview.table.finished_at#:#Finished At
+overview.table.file_size#:#File Size
+overview.table.actions#:#Actions
+overview.table.actions.download#:#Download
+overview.table.actions.delete#:#Delete
+overview.table.actions.delete.single.confirm#:#Are you sure you want to delete this export?
+overview.table.actions.delete.success#:#Export deleted successfully.
 
-pdat_exp_badge_received#:#Badges Received
-pdat_exp_badge_received_on#:#Received on
-pdat_exp_badge_issued#:#Badges Issued
-pdat_exp_badge_issued_on#:#Awarded on
-pdat_exp_badge_id#:#Badge-ID
-pdat_exp_certificate_id#:#Certificate-ID
-pdat_exp_forum_id#:#Forum-ID
-pdat_exp_forum_thread_id#:#Thread-ID
-pdat_exp_forum_post_id#:#Post-ID
+export.status.title#:#Status
+export.status.pending#:#Pending
+export.status.running#:#Running
+export.status.finished#:#Finished
+export.status.failed#:#Failed
+export.status.cancelled#:#Cancelled
 
-pdat_exp_draft#:#Draft
-pdat_exp_post#:#Reply
-pdat_exp_all_providers#:#All Providers
-pdat_exp_manual_selection#:#Manual Selection
-pdat_exp_components_byline#:#These are the specific parts of ILIAS that can be exported.
-pdat_exp_timespan_byline#:#Defines the time period from which the data is to be exported.
-pdat_exp_lang_byline#:#Determines the language in which the exported data is to be displayed.
-pdat_exp_date_rep_byline#:#Determines how dates and times are displayed in the export.
+overview.table.actions.delete.single.confirm#:#Sind Sie sicher, dass Sie diesen Export löschen möchten?
+overview.table.actions.delete.success#:#Export erfolgreich gelöscht.
+overview.table.actions.delete.multi.title#:#Delete selected
+overview.table.actions.delete.multi.confirm#:#Are you sure you want to delete all selected exports?
+overview.table.actions.delete.multi.success#:#Selected exports deleted successfully.
+overview.table.actions.delete.no_entries_selected#:#No entries selected.
+
+overview.filter.status#:#Status
+overview.filter.initiator#:#Initiator
+overview.filter.subject#:#Subject
+overview.filter.created_at_from#:#Created after
+overview.filter.created_at_to#:#Created before
+
+
+job.cleanup.title#:#Cleanup Personal Data Exports
+job.cleanup.description#:#Removes all personal data exports that are older than 7 days.
+job.runner.title#:#Create Personal Data Export
+job.runner.description#:#Runs all newly created personal data exports.
+job.error.not_found#:#Export not found.
+job.error.not_finished#:#Export not finished yet.
+job.error.file_not_found#:#Export file not found.
+
+
+mail.title#:#Mail
+mail.finished_subject#:#Export process for %s completed
+mail.finished_body#:#The export process for user %s has been completed. The file can be downloaded from the PersonalDataExport plugin dashboard: %s<br><br>The export file will be deleted on %s for data protection reasons.
+mail.subject#:#Ihre angeforderten Exportdaten
+mail.message#:#Anbei erhalten Sie die gewünschten Exportdaten.
+
+export.title#:#Personal Data Export
+export.general.title#:#General Information
+export.general.info#:#The information in this download is divided into various components such as user data, forum content, certificates, etc. Each component is located in its own folder and has its own index.html file.<br>All attachments (images, PDFs, etc.) are available as separate files, and images are also displayed within the body text.<br><br>The export is designed so that you can navigate through all the content from here.
+export.info.title#:#Export Information
+
+export.requested_at#:#Export requested on
+export.exported_at#:#Exported on
+
+export.timespan.title#:#Timespan
+export.timespan.info#:#Defines the time period from which the data is to be exported.
+export.timespan.last_week#:#Last Week
+export.timespan.last_month#:#Last Month
+export.timespan.last_3_months#:#Last 3 Months
+export.timespan.last_6_months#:#Last 6 Months
+export.timespan.last_year#:#Last Year
+export.timespan.last_3_years#:#Last 3 Years
+export.timespan.complete#:#Complete Timespan
+export.timespan.custom#:#Custom Date Range
+export.timespan.from#:#From
+export.timespan.begin.title#:#registration date
+export.timespan.until#:#until
+
+export.about.user.user#:#Benutzer
+export.about.user.login#:#Login
+export.about.user.name#:#Name
+export.about.ilias.version#:#ILIAS system version
+export.about.ilias.id#:#ILIAS client ID
+
+export.badge.received#:#Badges Received
+export.badge.received_on#:#Received on
+export.badge.issued#:#Badges Issued
+export.badge.issued_on#:#Awarded on
+export.badge.id#:#Badge-ID
+
+export.certificate.id#:#Certificate-ID
+
+export.forum.id#:#Forum-ID
+export.forum.thread.id#:#Thread-ID
+export.forum.post.id#:#Post-ID
+export.forum.draft#:#Draft
+export.forum.post#:#Reply
+
+export.providers.title#:#Components
+export.providers.info#:#These are the specific parts of ILIAS that can be exported.
+export.providers.all#:#All Providers
+export.providers.manual#:#Manual Selection

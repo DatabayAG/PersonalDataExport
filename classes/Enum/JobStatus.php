@@ -35,7 +35,7 @@ enum JobStatus: string
 
     public function getTranslation(): string
     {
-        return ilPersonalDataExportPlugin::getInstance()->txt("pdat_exp_status_$this->value");
+        return ilPersonalDataExportPlugin::getInstance()->txt("export.status.$this->value");
     }
 
     public static function getStatusesWithLabel(): array

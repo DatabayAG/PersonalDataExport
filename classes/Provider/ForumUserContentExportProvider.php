@@ -83,7 +83,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         $forum_group = null;
         $thread_group = null;
 
-        $draft_text = $pdat_exp_plugin->translate("pdat_exp_draft", $this->lng);
+        $draft_text = $pdat_exp_plugin->translate("export.forum.draft", $this->lng);
 
         $row_count = 0;
         while ($row = $res->fetchAssoc()) {
@@ -129,7 +129,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                 case "Forum":
                     $forum_group->addHeading($this->lng->txt("forum"));
                     $forum_group->addStringAttribute(
-                        $pdat_exp_plugin->translate("pdat_exp_forum_id", $this->lng),
+                        $pdat_exp_plugin->translate("export.forum.id", $this->lng),
                         (string) $row["id"]
                     );
                     $forum_group->addAttribute(new ExportStringAttribute($this->lng->txt("title"), $subject));
@@ -144,7 +144,7 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                     $prefix = $type === "ThreadDraft" ? "[$draft_text] " : "";
                     $thread_group->addHeading($prefix . $this->lng->txt("thread"));
                     $thread_group->addStringAttribute(
-                        $pdat_exp_plugin->translate("pdat_exp_forum_thread_id", $this->lng),
+                        $pdat_exp_plugin->translate("export.forum.thread.id", $this->lng),
                         (string) $row["id"]
                     );
                     $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("title"), $subject));
@@ -168,9 +168,9 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                     }
 
                     $prefix = $type === "PostDraft" ? "[$draft_text] " : "";
-                    $thread_group->addHeading($prefix . $pdat_exp_plugin->translate("pdat_exp_post", $this->lng));
+                    $thread_group->addHeading($prefix . $pdat_exp_plugin->translate("export.forum.post", $this->lng));
                     $thread_group->addStringAttribute(
-                        $pdat_exp_plugin->translate("pdat_exp_forum_post_id", $this->lng),
+                        $pdat_exp_plugin->translate("export.forum.post.id", $this->lng),
                         (string) $row["id"]
                     );
                     $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("subject"), $subject));

@@ -52,6 +52,6 @@ enum Timespan: string
 
     public function getLabelKey(): string
     {
-        return "pdat_exp_timespan_$this->value";
+        return "export.timespan.$this->value";
     }
 }

@@ -227,13 +227,13 @@ class ExportRequestOverviewTable implements DataRetrieval
             $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "list"),
             [
                 "status" => $this->ui_factory->input()->field()->select(
-                    $this->plugin->txt("pdat_exp_filter_status"),
+                    $this->plugin->txt("overview.filter.status"),
                     JobStatus::getStatusesWithLabel()
                 ),
-                "initiator" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_initiator")),
-                "subject" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_subject")),
-                "created_at_from" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_created_at_from")),
-                "created_at_to" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_created_at_to")),
+                "initiator" => $this->ui_factory->input()->field()->text($this->plugin->txt("overview.filter.initiator")),
+                "subject" => $this->ui_factory->input()->field()->text($this->plugin->txt("overview.filter.subject")),
+                "created_at_from" => $this->ui_factory->input()->field()->text($this->plugin->txt("overview.filter.created_at_from")),
+                "created_at_to" => $this->ui_factory->input()->field()->text($this->plugin->txt("overview.filter.created_at_to")),
             ],
             [true, true, true, true, true],
             true,
@@ -252,23 +252,23 @@ class ExportRequestOverviewTable implements DataRetrieval
         }
 
         return $ui_table->data(
-            $this->plugin->txt("pdat_exp_exports"),
+            $this->plugin->txt("overview.table.title"),
             [
-                "created_at" => $ui_table->column()->date($this->plugin->txt("pdat_exp_created_at"), $date_format)
+                "created_at" => $ui_table->column()->date($this->plugin->txt("overview.table.created_at"), $date_format)
                     ->withIsSortable(true),
-                "finished_at" => $ui_table->column()->date($this->plugin->txt("pdat_exp_finished_at"), $date_format)
+                "finished_at" => $ui_table->column()->date($this->plugin->txt("overview.table.finished_at"), $date_format)
                     ->withIsSortable(true),
-                "status" => $ui_table->column()->text($this->plugin->txt("pdat_exp_status"))
+                "status" => $ui_table->column()->text($this->plugin->txt("export.status.title"))
                     ->withIsSortable(false),
-                "initiator" => $ui_table->column()->text($this->plugin->txt("pdat_exp_initiator"))
+                "initiator" => $ui_table->column()->text($this->plugin->txt("overview.table.initiator"))
                     ->withIsSortable(true),
-                "subject" => $ui_table->column()->text($this->plugin->txt("pdat_exp_subject"))
+                "subject" => $ui_table->column()->text($this->plugin->txt("overview.table.subject"))
                     ->withIsSortable(true),
-                "format" => $ui_table->column()->text($this->plugin->txt("pdat_exp_format"))
+                "format" => $ui_table->column()->text($this->plugin->txt("export.format.title"))
                     ->withIsSortable(false),
-                "file_size" => $ui_table->column()->text($this->plugin->txt("pdat_exp_file_size"))
+                "file_size" => $ui_table->column()->text($this->plugin->txt("overview.table.file_size"))
                     ->withIsSortable(true),
-                "actions" => $ui_table->column()->text($this->plugin->txt("pdat_exp_actions"))
+                "actions" => $ui_table->column()->text($this->plugin->txt("overview.table.actions"))
                     ->withIsSortable(false),
             ],
             $this
@@ -279,7 +279,7 @@ class ExportRequestOverviewTable implements DataRetrieval
             ->withRequest($this->request)
             ->withActions([
                 "multiDelete" => $this->buildTableAction(
-                    $this->plugin->txt("pdat_exp_multi_delete"),
+                    $this->plugin->txt("overview.table.actions.delete.multi.title"),
                     "multiDelete",
                     "multiDelete",
                     TableActionType::MULTI
@@ -303,11 +303,11 @@ class ExportRequestOverviewTable implements DataRetrieval
             $this->ctrl->setParameterByClass(ilPersonalDataExportConfigGUI::class, "job_id", (string) $export_job->getId());
 
             $delete_modal = $this->ui_factory->modal()->roundtrip(
-                $this->plugin->txt("pdat_exp_delete"),
-                [$this->ui_factory->messageBox()->info($this->plugin->txt("pdat_exp_confirm_delete"))]
+                $this->plugin->txt("overview.table.actions.delete.single"),
+                [$this->ui_factory->messageBox()->info($this->plugin->txt("overview.table.actions.delete.single.confirm"))]
             )->withActionButtons([
                 $this->ui_factory->button()->primary(
-                    $this->plugin->txt("pdat_exp_delete"),
+                    $this->plugin->txt("overview.table.actions.delete.single"),
                     $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "delete")
                 )
             ]);
@@ -315,16 +315,16 @@ class ExportRequestOverviewTable implements DataRetrieval
             $action_items = [];
             if ($export_job->getStatus() === JobStatus::FINISHED) {
                 $action_items[] = $this->ui_factory->link()->standard(
-                    $this->plugin->txt("pdat_exp_download"),
+                    $this->plugin->txt("overview.table.actions.download"),
                     $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "download")
                 );
                 $action_items[] = $this->ui_factory->link()->standard(
-                    $this->plugin->txt("pdat_exp_mail"),
+                    $this->plugin->txt("mail.title"),
                     $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "mail")
                 );
             }
             $action_items[] = $this->ui_factory->button()
-                ->shy($this->plugin->txt("pdat_exp_delete"), "#")
+                ->shy($this->plugin->txt("overview.table.actions.delete.single"), "#")
                 ->withOnClick($delete_modal->getShowSignal());
 
             $actions = $this->ui_factory->dropdown()->standard($action_items);

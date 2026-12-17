@@ -54,12 +54,12 @@ class ExportJobRunnerCron extends ilCronJob
 
     public function getTitle(): string
     {
-        return $this->plugin->txt("pdat_exp_export_job_runner_title");
+        return $this->plugin->txt("job.runner.title");
     }
 
     public function getDescription(): string
     {
-        return $this->plugin->txt("pdat_exp_export_job_runner_description");
+        return $this->plugin->txt("job.runner.description");
     }
 
     public function hasAutoActivation(): bool

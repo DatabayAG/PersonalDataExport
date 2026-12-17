@@ -169,7 +169,7 @@ class ExportJobService
         $mail_subject = sprintf(
             $this->lng->txtlng(
                 $plugin_lng_module,
-                "{$plugin_lng_module}_pdat_exp_mail_finished_subject",
+                "{$plugin_lng_module}_mail.finished_subject",
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin()
@@ -188,7 +188,7 @@ class ExportJobService
         $mail_body = sprintf(
             $this->lng->txtlng(
                 $plugin_lng_module,
-                "{$plugin_lng_module}_pdat_exp_mail_finished_body",
+                "{$plugin_lng_module}_mail.finished_body",
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin(),

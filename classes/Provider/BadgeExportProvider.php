@@ -57,7 +57,7 @@ class BadgeExportProvider extends PreparedExportProvider
         );
         $this->logger->info(sprintf("Found %d received badges", count($badges)));
 
-        $received_group = $this->createGroup($pdat_exp_plugin->translate("pdat_exp_badge_received", $this->lng));
+        $received_group = $this->createGroup($pdat_exp_plugin->translate("export.badge.received", $this->lng));
 
         foreach ($badges as $badge) {
             $badge_group = $this->createGroup($badge["title"]);
@@ -66,11 +66,11 @@ class BadgeExportProvider extends PreparedExportProvider
             $badge_obj = new ilBadge($badge["id"]);
 
             $badge_group->addStringAttribute(
-                $pdat_exp_plugin->translate("pdat_exp_badge_id", $this->lng),
+                $pdat_exp_plugin->translate("export.badge.id", $this->lng),
                 (string) $badge["id"]
             );
             $badge_group->addDateAttribute(
-                $pdat_exp_plugin->translate("pdat_exp_badge_received_on", $this->lng),
+                $pdat_exp_plugin->translate("export.badge.received_on", $this->lng),
                 ExportDateTime::fromUnixTimestamp($badge["tstamp"])
             );
             $this->logger->info(sprintf("Adding image attachment for badge %d from path %s", $badge["id"], $badge_obj->getImagePath()));
@@ -90,7 +90,7 @@ class BadgeExportProvider extends PreparedExportProvider
         );
         $this->logger->info(sprintf("Found %d awarded badges", count($awarded_badges)));
 
-        $awarded_group = $this->createGroup($pdat_exp_plugin->translate("pdat_exp_badge_issued", $this->lng));
+        $awarded_group = $this->createGroup($pdat_exp_plugin->translate("export.badge.issued", $this->lng));
 
         foreach ($awarded_badges as $badge) {
             $badge_group = $this->createGroup($badge["title"]);
@@ -99,11 +99,11 @@ class BadgeExportProvider extends PreparedExportProvider
             $badge_obj = new ilBadge($badge["id"]);
 
             $badge_group->addStringAttribute(
-                $pdat_exp_plugin->translate("pdat_exp_badge_id", $this->lng),
+                $pdat_exp_plugin->translate("export.badge.id", $this->lng),
                 (string) $badge["id"]
             );
             $badge_group->addDateAttribute(
-                $pdat_exp_plugin->translate("pdat_exp_badge_issued_on", $this->lng),
+                $pdat_exp_plugin->translate("export.badge.issued_on", $this->lng),
                 ExportDateTime::fromUnixTimestamp($badge["tstamp"])
             );
             $this->logger->info(sprintf("Adding image attachment for badge %d from path %s", $badge["id"], $badge_obj->getImagePath()));

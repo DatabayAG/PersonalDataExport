@@ -50,12 +50,12 @@ final class ExportJobCleanupCron extends ilCronJob
 
     public function getTitle(): string
     {
-        return $this->plugin->txt("pdat_exp_export_job_cleanup_title");
+        return $this->plugin->txt("job.cleanup.title");
     }
 
     public function getDescription(): string
     {
-        return $this->plugin->txt("pdat_exp_export_job_cleanup_description");
+        return $this->plugin->txt("job.cleanup.description");
     }
 
     public function hasAutoActivation(): bool
