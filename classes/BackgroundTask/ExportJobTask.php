@@ -39,12 +39,10 @@ class ExportJobTask extends AbstractJob
 
         /** @var ExportJobService $service */
         $service = $DIC["plugin.pdat_exp.service"];
-
-        /** @var ExportJobRepository $repository */
-        $repository = $DIC["plugin.pdat_exp.repository"];
+        $repo = new ExportJobRepository($DIC->database());
 
 
-        $job = $repository->findById($job_id);
+        $job = $repo->findById($job_id);
 
         if ($job === null) {
             return $job_id_value;

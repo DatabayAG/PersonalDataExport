@@ -33,13 +33,13 @@ final class ExportJobCleanupCron extends ilCronJob
     protected Container $dic;
     protected ilPersonalDataExportPlugin $plugin;
     protected ilLogger $logger;
-    protected ExportJobRepository $repository;
+    protected ExportJobRepository $repo;
 
     public function __construct(Container $dic)
     {
         $this->dic = $dic;
         $this->logger = $dic["plugin.pdat_exp.logger"];
-        $this->repository = $dic["plugin.pdat_exp.repository"];
+        $this->repo = new ExportJobRepository($this->dic->database());
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
     }
 
@@ -73,7 +73,7 @@ final class ExportJobCleanupCron extends ilCronJob
         $this->logger->info("Starting ExportJobCleanupCron");
 
         $ts_7_days_ago = time() - (7 * 24 * 60 * 60);
-        $jobs_to_delete = $this->repository->findOlderThan($ts_7_days_ago);
+        $jobs_to_delete = $this->repo->findOlderThan($ts_7_days_ago);
 
         $job_service = $this->dic["plugin.pdat_exp.service"];
         foreach ($jobs_to_delete as $job_to_delete) {

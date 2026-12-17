@@ -35,14 +35,14 @@ class ExportJobRunnerCron extends ilCronJob
     protected Container $dic;
     protected ilPersonalDataExportPlugin $plugin;
     protected ilLogger $logger;
-    protected ExportJobRepository $repository;
+    protected ExportJobRepository $repo;
     protected ExportJobService $service;
 
     public function __construct(Container $dic)
     {
         $this->dic = $dic;
         $this->logger = $dic["plugin.pdat_exp.logger"];
-        $this->repository = $dic["plugin.pdat_exp.repository"];
+        $this->repo = new ExportJobRepository($this->dic->database());
         $this->service = $dic["plugin.pdat_exp.service"];
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
     }
@@ -84,7 +84,7 @@ class ExportJobRunnerCron extends ilCronJob
 
     public function run(): ilCronJobResult
     {
-        $pending_export_jobs = $this->repository->getPendingExportJobs();
+        $pending_export_jobs = $this->repo->getPendingExportJobs();
 
         foreach ($pending_export_jobs as $job) {
             try {

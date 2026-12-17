@@ -16,6 +16,7 @@
 
 declare(strict_types=1);
 
+use ILIAS\BackgroundTasks\BackgroundTaskServices;
 use ILIAS\BackgroundTasks\Implementation\Bucket\BasicBucket;
 use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
@@ -30,6 +31,7 @@ use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
 use ILIAS\Plugin\PersonalDataExport\Utils\UiUtil;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
+use ILIAS\UI\Factory;
 
 /**
  * @ilCtrl_IsCalledBy ilPersonalDataExportConfigGUI: ilObjComponentSettingsGUI
@@ -44,25 +46,39 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private readonly ilPersonalDataExportPlugin $plugin;
     private ExportFormBuilder $form_builder;
     private UiUtil $ui_util;
+    private Factory $ui_factory;
+    private ilToolbarGUI $toolbar;
+    private ilGlobalTemplateInterface $main_tpl;
+    private \ILIAS\UI\Renderer $ui_renderer;
+    private BackgroundTaskServices $background_tasks;
+    private ExportJobRepository $export_job_repo;
 
     public function __construct()
     {
         global $DIC;
         $this->dic = $DIC;
 
-        $this->ctrl = $DIC->ctrl();
-        $this->wrapper = $DIC->http()->wrapper();
-        $this->refinery = $DIC->refinery();
-        $this->user = $DIC->user();
+        $this->ctrl = $this->dic->ctrl();
+        $this->wrapper = $this->dic->http()->wrapper();
+        $this->refinery = $this->dic->refinery();
+        $this->user = $this->dic->user();
+        $this->ui_factory = $this->dic->ui()->factory();
+        $this->ui_renderer = $this->dic->ui()->renderer();
+        $this->toolbar = $this->dic->toolbar();
+        $this->main_tpl = $this->dic->ui()->mainTemplate();
+        $this->background_tasks = $this->dic->backgroundTasks();
+
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
+
         $this->form_builder = new ExportFormBuilder(
             $this->dic->language(),
-            $this->dic->ui()->factory(),
+            $this->ui_factory,
             $this->plugin,
             $this->dic["plugin.pdat_exp.provider_collector"]
         );
-
         $this->ui_util = new UiUtil($this->dic);
+
+        $this->export_job_repo = new ExportJobRepository($this->dic->database());
     }
 
     public function performCommand(string $cmd): void
@@ -81,19 +97,16 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     private function list(): void
     {
-        $f = $this->dic->ui()->factory();
-        $toolbar = $this->dic->toolbar();
-
-        $toolbar->addComponent(
-            $f->button()->standard(
+        $this->toolbar->addComponent(
+            $this->ui_factory->button()->standard(
                 $this->plugin->txt("pdat_exp_add_export"),
-                $this->dic->ctrl()->getLinkTarget($this, "create")
+                $this->ctrl->getLinkTarget($this, "create")
             )
         );
 
         $table = new ExportRequestOverviewTable();
 
-        $this->dic->ui()->mainTemplate()->setContent($table->render());
+        $this->main_tpl->setContent($table->render());
     }
 
     private function create(Standard $form = null): void
@@ -102,12 +115,12 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $form = $this->initExportForm();
         }
 
-        $this->dic->ui()->mainTemplate()->setContent($this->dic->ui()->renderer()->render($form));
+        $this->main_tpl->setContent($this->ui_renderer->render($form));
     }
 
     private function initExportForm(): Standard
     {
-        $form_action = $this->dic->ctrl()->getFormAction($this, "save");
+        $form_action = $this->ctrl->getFormAction($this, "save");
         return $this->form_builder->buildForm($form_action);
     }
 
@@ -164,7 +177,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $export_job = new ExportJob(
             null,
-            $this->dic->user()->getId(),
+            $this->user->getId(),
             $subject_id,
             JobStatus::PENDING,
             $data["format"],
@@ -178,32 +191,28 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $data["date_representation"]
         );
 
-        /** @var ExportJobRepository $repository */
-        $repository = $this->dic["plugin.pdat_exp.repository"];
-        $id = $repository->create($export_job);
+        $id = $this->export_job_repo->create($export_job);
 
         $this->triggerBackgroundTask($id);
 
         $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_export_started"));
-        $this->dic->ctrl()->redirect($this, "list");
+        $this->ctrl->redirect($this, "list");
     }
 
     private function download(): void
     {
         $job_id = $this->retrieveJobId();
 
-        /** @var ExportJobRepository $repository */
-        $repository = $this->dic["plugin.pdat_exp.repository"];
-        $job = $repository->findById($job_id);
+        $job = $this->export_job_repo->findById($job_id);
 
         if ($job === null) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         if ($job->getStatus() !== JobStatus::FINISHED) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_finished"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         $file_path = $job->getFilePath();
@@ -212,7 +221,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_file_not_found"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
@@ -220,24 +229,22 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     private function mail(): void
     {
-        /** @var ExportJobRepository $repository */
-        $repository = $this->dic["plugin.pdat_exp.repository"];
-        $export_job = $repository->findById($this->retrieveJobId());
+        $export_job = $this->export_job_repo->findById($this->retrieveJobId());
 
         if (!$export_job) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         if ($export_job->getStatus() !== JobStatus::FINISHED) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_finished"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         $file_path = $export_job->getFilePath();
         if (empty($file_path) || !file_exists($file_path)) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_file_not_found"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         $subject_user = new ilObjUser($export_job->getSubjectId());
@@ -270,13 +277,11 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private function delete(): void
     {
         $job_id = $this->retrieveJobId();
-
-        $repository = $this->dic["plugin.pdat_exp.repository"];
-        $job = $repository->findById($job_id);
+        $job = $this->export_job_repo->findById($job_id);
 
         if ($job === null) {
             $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
         /** @var ExportJobService $job_service */
@@ -285,7 +290,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $file_was_deleted = $job_service->deleteJob($job);
 
         $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_delete_success"));
-        $this->dic->ctrl()->redirect($this, "list");
+        $this->ctrl->redirect($this, "list");
     }
 
     private function multiDelete(): void
@@ -296,16 +301,14 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $ids = $query_params[ilPersonalDataExportPlugin::ID . "_export_request_id"] ?? [];
         if (empty($ids)) {
             $this->ui_util->sendInfo($this->plugin->txt("pdat_exp_no_entries_selected"));
-            $this->dic->ctrl()->redirect($this, "list");
+            $this->ctrl->redirect($this, "list");
         }
 
-        /** @var ExportJobRepository $repository */
-        $repository = $this->dic["plugin.pdat_exp.repository"];
         /** @var ExportJobService $job_service */
         $job_service = $this->dic["plugin.pdat_exp.service"];
 
         foreach ($ids as $id) {
-            $job = $repository->findById((int) $id);
+            $job = $this->export_job_repo->findById((int) $id);
             if ($job === null) {
                 continue;
             }
@@ -314,18 +317,18 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_delete_multi_success"));
-        $this->dic->ctrl()->redirect($this, "list");
+        $this->ctrl->redirect($this, "list");
     }
 
     private function triggerBackgroundTask(int $job_id): void
     {
-        $factory = $this->dic->backgroundTasks()->taskFactory();
-        $manager = $this->dic->backgroundTasks()->taskManager();
+        $factory = $this->background_tasks->taskFactory();
+        $manager = $this->background_tasks->taskManager();
 
         $job_task = $factory->createTask(ExportJobTask::class, [$job_id]);
 
         $bucket = new BasicBucket();
-        $bucket->setUserId($this->dic->user()->getId());
+        $bucket->setUserId($this->user->getId());
         $bucket->setTask($job_task);
         $bucket->setTitle(sprintf(
             "%s (job #%s)",
