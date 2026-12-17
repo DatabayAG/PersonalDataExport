@@ -75,20 +75,20 @@ class ExportJobRepository
         string $order_column = 'created_at',
         string $order_direction = "DESC"
     ): array {
-        $where = $this->buildWhere($filter);
+        $sql_filters = $this->buildSqlFilters($filter);
 
         if ($range) {
             $this->db->setLimit($range->getLength(), $range->getStart());
         }
 
-        $res = $this->db->query(
+        $result = $this->db->query(
             "SELECT * FROM " . self::TABLE_NAME
-            . " $where"
+            . ($sql_filters !== [] ? " WHERE " . implode(" AND ", $sql_filters) : "")
             . " ORDER BY $order_column " . (strtoupper($order_direction) === 'ASC' ? 'ASC' : 'DESC')
         );
 
         $rows = [];
-        while ($row = $this->db->fetchAssoc($res)) {
+        while ($row = $this->db->fetchAssoc($result)) {
             $rows[] = $this->map($row);
         }
 
@@ -108,9 +108,13 @@ class ExportJobRepository
      */
     public function countAll(array $filter = []): int
     {
-        $where = $this->buildWhere($filter);
-        $res = $this->db->query("SELECT COUNT(*) as cnt FROM " . self::TABLE_NAME . " $where");
-        $row = $this->db->fetchAssoc($res);
+        $sql_filters = $this->buildSqlFilters($filter);
+
+        $result = $this->db->query(
+            "SELECT COUNT(*) as cnt FROM " . self::TABLE_NAME
+            . ($sql_filters !== [] ? " WHERE " . implode(" AND ", $sql_filters) : "")
+        );
+        $row = $this->db->fetchAssoc($result);
 
         return (int) $row['cnt'];
     }
@@ -126,33 +130,63 @@ class ExportJobRepository
      *     }
      * } $filter
      */
-    private function buildWhere(array $filter = []): string
+    private function buildSqlFilters(array $filter): array
     {
-        if ($filter === []) {
-            return "";
-        }
-
-        $clauses = [];
-        if (isset($filter['subject_usr_id'])) {
-            $clauses[] = "subject_usr_id = " . $this->db->quote($filter['subject_usr_id'], ilDBConstants::T_INTEGER);
-        }
-        if (isset($filter['initiator_usr_id'])) {
-            $clauses[] = "initiator_usr_id = " . $this->db->quote($filter['initiator_usr_id'], ilDBConstants::T_INTEGER);
-        }
-        if (isset($filter['status'])) {
-            $clauses[] = "status = " . $this->db->quote($filter['status'], ilDBConstants::T_TEXT);
-        }
-        if (isset($filter['created_at'])) {
-            if ($filter['created_at']['from'] instanceof DateTimeImmutable) {
-                $clauses[] = "created_at >= " . $this->db->quote($filter['created_at']['from']->getTimestamp(), ilDBConstants::T_INTEGER);
+        $sql_filters = [];
+        foreach ($filter as $key => $value) {
+            if ($value === null) {
+                continue;
             }
 
-            if ($filter['created_at']['to'] instanceof DateTimeImmutable) {
-                $clauses[] = "created_at <= " . $this->db->quote($filter['created_at']['to']->getTimestamp(), ilDBConstants::T_INTEGER);
+            if ($key === "created_at") {
+                $sql_filter = $this->getDateFromToFilter($key, is_array($value) ? $value : []);
+                if ($sql_filter) {
+                    $sql_filters[] = $sql_filter;
+                }
+            } elseif (is_int($value)) {
+                $sql_filters[] = $this->db->equals($key, $value, ilDBConstants::T_INTEGER);
+            } else {
+                $sql_filters[] = $this->db->like($key, ilDBConstants::T_TEXT, "%$value%");
             }
         }
+        return $sql_filters;
+    }
 
-        return count($clauses) > 0 ? " WHERE " . implode(" AND ", $clauses) : "";
+    /**
+     * @param array{from: null|DateTimeImmutable, to: null|DateTimeImmutable} $duration
+     */
+    private function getDateFromToFilter(string $column_name, array $duration): ?string
+    {
+        if (array_keys($duration) === ["from", "to"] && $duration !== ["from" => null, "to" => null]) {
+            $from = $duration["from"];
+            $to = $duration["to"];
+
+            $sql_filter = "";
+            if ($from && $to) {
+                $sql_filter = $column_name
+                    . " BETWEEN "
+                    . $this->db->quote($from->getTimestamp(), ilDBConstants::T_INTEGER)
+                    . " AND "
+                    . $this->db->quote($to->getTimestamp(), ilDBConstants::T_INTEGER);
+            }
+
+            if ($from && !$to) {
+                $sql_filter = $column_name
+                    . " >= "
+                    . $this->db->quote($from->getTimestamp(), ilDBConstants::T_INTEGER);
+            }
+
+            if (!$from && $to) {
+                $sql_filter = $column_name
+                    . " <= "
+                    . $this->db->quote($to->getTimestamp(), ilDBConstants::T_INTEGER);
+            }
+
+            if ($sql_filter) {
+                return $sql_filter;
+            }
+        }
+        return null;
     }
 
     private function map(array $row): ExportJob
@@ -176,13 +210,13 @@ class ExportJobRepository
 
     public function findById(int $id): ?ExportJob
     {
-        $res = $this->db->queryF(
+        $result = $this->db->queryF(
             "SELECT * FROM " . self::TABLE_NAME . " WHERE id = %s",
             [ilDBConstants::T_INTEGER],
             [$id]
         );
 
-        $row = $this->db->fetchAssoc($res);
+        $row = $this->db->fetchAssoc($result);
         if (!$row) {
             return null;
         }
@@ -239,14 +273,14 @@ class ExportJobRepository
      */
     public function getPendingExportJobs(): array
     {
-        $res = $this->db->queryF(
+        $result = $this->db->queryF(
             "SELECT * FROM " . self::TABLE_NAME . " WHERE status = %s ORDER BY created_at ASC",
             [ilDBConstants::T_TEXT],
             [JobStatus::PENDING->value]
         );
 
         $rows = [];
-        while ($row = $this->db->fetchAssoc($res)) {
+        while ($row = $this->db->fetchAssoc($result)) {
             $rows[] = $this->map($row);
         }
 
