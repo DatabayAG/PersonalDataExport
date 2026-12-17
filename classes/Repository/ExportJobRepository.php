@@ -195,7 +195,7 @@ class ExportJobRepository
             (int) $row['id'],
             (int) $row['initiator_usr_id'],
             (int) $row['subject_usr_id'],
-            JobStatus::from($row['status']),
+            JobStatus::tryFrom($row['status']) ?? JobStatus::FAILED,
             (string) $row['format'],
             (int) $row['created_at'],
             (int) $row['finished_at'],

@@ -58,7 +58,7 @@ class ExportRequest
             default => ilLanguageFactory::_getLanguage($job->getLanguage()),
         };
 
-        $this->export_format = ExportFormat::from($job->getFormat());
+        $this->export_format = ExportFormat::tryFrom($job->getFormat()) ?? ExportFormat::JSON;
 
         switch ($job->getDateRepresentation()) {
             case ExportDateRepresentation::UTC->value:

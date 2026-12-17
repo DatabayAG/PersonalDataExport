@@ -131,7 +131,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $timespan_key = (string) $timespan_data[0];
         $timespan_values = $timespan_data[1];
 
-        $timespan_enum = Timespan::from($timespan_key);
+        $timespan_enum = Timespan::tryFrom($timespan_key) ?? Timespan::COMPLETE;
 
         $custom_start = $timespan_values['start'] ?? null;
         $custom_end = $timespan_values['end'] ?? null;
