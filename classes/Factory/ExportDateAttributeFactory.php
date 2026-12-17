@@ -4,7 +4,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Factory;
 
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDateAttribute;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDateTime;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportDateRepresentation;
 
 class ExportDateAttributeFactory
 {

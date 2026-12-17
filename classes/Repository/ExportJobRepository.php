@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Repository;
 
 use ilDBInterface;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\JobStatus;
+use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ilDBConstants;
 

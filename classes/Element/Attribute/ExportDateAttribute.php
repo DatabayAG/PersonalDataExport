@@ -21,7 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Element;
 use DateTimeInterface;
 use DateTimeZone;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportDateRepresentation;
 
 class ExportDateAttribute implements ExportAttribute
 {

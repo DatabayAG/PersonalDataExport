@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Model;
 
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\JobStatus;
+use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ilObjUser;
 
 class ExportJob

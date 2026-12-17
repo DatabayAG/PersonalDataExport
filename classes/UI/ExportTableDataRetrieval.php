@@ -21,7 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\UI;
 use DateTimeImmutable;
 use DateTimeZone;
 use ilCtrlInterface;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\JobStatus;
+use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\UI\Component\Modal\RoundTrip;
 use ILIAS\UI\Component\Table as I;
 use ILIAS\Data\Range;

@@ -1,6 +1,6 @@
 <?php
 
-namespace ILIAS\Plugin\PersonalDataExport\Model\Enum;
+namespace ILIAS\Plugin\PersonalDataExport\Enum;
 
 enum ExportDateRepresentation: string
 {

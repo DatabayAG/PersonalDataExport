@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
 use ilLanguage;
 
 class ExportLanguageAttribute implements ExportAttribute

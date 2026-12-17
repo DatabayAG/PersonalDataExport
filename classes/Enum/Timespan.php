@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Model\Enum;
+namespace ILIAS\Plugin\PersonalDataExport\Enum;
 
 use DateTimeImmutable;
 

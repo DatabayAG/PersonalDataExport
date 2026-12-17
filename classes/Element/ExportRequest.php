@@ -19,9 +19,9 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
 use DateTimeImmutable;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportLanguage;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportLanguage;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ilLanguage;
 use ilLanguageFactory;
