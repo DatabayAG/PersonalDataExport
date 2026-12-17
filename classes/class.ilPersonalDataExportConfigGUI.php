@@ -184,7 +184,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $this->triggerBackgroundTask($id);
 
-        $this->ui_util->sendSuccess($this->getPluginObject()->txt("pdat_exp_export_started"));
+        $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_export_started"));
         $this->dic->ctrl()->redirect($this, "list");
     }
 
@@ -197,12 +197,12 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_not_found"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
         if ($job->getStatus() !== JobStatus::FINISHED) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_not_finished"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_finished"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
@@ -211,7 +211,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $expected_prefix = "$data_dir/personal_data_export/job_{$job->getId()}/";
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_file_not_found"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_file_not_found"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
@@ -225,18 +225,18 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $export_job = $repository->findById($this->retrieveJobId());
 
         if (!$export_job) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_not_found"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
         if ($export_job->getStatus() !== JobStatus::FINISHED) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_not_finished"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_finished"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
         $file_path = $export_job->getFilePath();
         if (empty($file_path) || !file_exists($file_path)) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_file_not_found"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_file_not_found"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
@@ -275,7 +275,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->ui_util->sendFailure($this->getPluginObject()->txt("pdat_exp_job_not_found"));
+            $this->ui_util->sendFailure($this->plugin->txt("pdat_exp_job_not_found"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
@@ -284,7 +284,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $file_was_deleted = $job_service->deleteJob($job);
 
-        $this->ui_util->sendSuccess($this->getPluginObject()->txt("pdat_exp_delete_success"));
+        $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_delete_success"));
         $this->dic->ctrl()->redirect($this, "list");
     }
 
@@ -295,7 +295,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $ids = $query_params[ilPersonalDataExportPlugin::ID . "_export_request_id"] ?? [];
         if (empty($ids)) {
-            $this->ui_util->sendInfo($this->getPluginObject()->txt("pdat_exp_no_entries_selected"));
+            $this->ui_util->sendInfo($this->plugin->txt("pdat_exp_no_entries_selected"));
             $this->dic->ctrl()->redirect($this, "list");
         }
 
@@ -313,7 +313,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $job_service->deleteJob($job);
         }
 
-        $this->ui_util->sendSuccess($this->getPluginObject()->txt("pdat_exp_delete_multi_success"));
+        $this->ui_util->sendSuccess($this->plugin->txt("pdat_exp_delete_multi_success"));
         $this->dic->ctrl()->redirect($this, "list");
     }
 
@@ -329,7 +329,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $bucket->setTask($job_task);
         $bucket->setTitle(sprintf(
             "%s (job #%s)",
-            $this->getPluginObject()->txt("pdat_exp_title"),
+            $this->plugin->txt("pdat_exp_title"),
             $job_id
         ));
 
