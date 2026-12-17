@@ -30,11 +30,11 @@ class ExportJobRepository
     public const TABLE_NAME = 'pdat_exp_jobs';
     private ilDBInterface $db;
 
-    public function __construct(ilDBInterface $db)
+    public function __construct(?ilDBInterface $db = null)
     {
-        $this->db = $db;
+        global $DIC;
+        $this->db = $db ?: $DIC->database();
     }
-
     public function create(ExportJob $export_job): int
     {
         $id = $this->db->nextId(self::TABLE_NAME);
