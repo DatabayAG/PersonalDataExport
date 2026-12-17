@@ -37,7 +37,7 @@ use ILIAS\UI\Component\Input\Container\Form\Standard;
 final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 {
     private readonly Container $dic;
-    private readonly ilCtrl $ctrl;
+    private readonly ilCtrlInterface $ctrl;
     protected readonly WrapperFactory $wrapper;
     protected readonly RefineryFactory $refinery;
     protected readonly ilObjUser $user;
