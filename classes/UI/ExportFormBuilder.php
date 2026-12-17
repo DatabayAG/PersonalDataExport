@@ -22,6 +22,7 @@ use ILIAS\Plugin\PersonalDataExport\Enum\ExportDateRepresentation;
 use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Enum\ExportLanguage;
 use ILIAS\Plugin\PersonalDataExport\Enum\Timespan;
+use ILIAS\UI\Component\Input\Field\Radio;
 use ILIAS\UI\Factory;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
@@ -88,11 +89,15 @@ class ExportFormBuilder
             ->withRequired(true)
             ->withByline($this->plugin->txt("pdat_exp_timespan_byline"));
 
+        /** @var Radio $format_input */
         $format_input = $field_factory->radio($this->plugin->txt("pdat_exp_format"))
-            ->withOption(ExportFormat::HTML->value, "HTML", $this->plugin->txt("pdat_exp_html_byline"))
-            ->withOption(ExportFormat::JSON->value, "JSON", $this->plugin->txt("pdat_exp_json_byline"))
-            ->withValue(ExportFormat::HTML->value)
             ->withRequired(true);
+
+        foreach (ExportFormat::cases() as $case) {
+            $format_input = $format_input->withOption($case->value, $case->name, $this->plugin->txt("pdat_exp_{$case->value}_byline"));
+        }
+
+        $format_input = $format_input->withValue(ExportFormat::HTML->value);
 
 
         $installed_languages = $this->lng->getInstalledLanguages();
