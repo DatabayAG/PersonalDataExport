@@ -18,12 +18,14 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Repository;
 
+use DateTimeImmutable;
+use ilDBConstants;
 use ilDBInterface;
+use ILIAS\Data\Range;
 use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
-use ilDBConstants;
 
-class ExportJobRepository implements Repository
+class ExportJobRepository
 {
     public const TABLE_NAME = 'pdat_exp_jobs';
     private ilDBInterface $db;
@@ -56,42 +58,55 @@ class ExportJobRepository implements Repository
     }
 
     /**
+     * @param array{
+     *     status: null|string,
+     *     initiator_usr_id: null|int,
+     *     subject_usr_id: null|int,
+     *     created_at: array{
+     *       from: null|DateTimeImmutable,
+     *       to: null|DateTimeImmutable
+     *     }
+     * } $filter
      * @return ExportJob[]
      */
     public function findAll(
-        ?int $limit = null,
-        ?int $offset = null,
-        ?array $filter = null,
-        ?string $order_column = null,
-        ?string $order_direction = null
+        array $filter = [],
+        ?Range $range = null,
+        string $order_column = 'created_at',
+        string $order_direction = "DESC"
     ): array {
         $where = $this->buildWhere($filter);
 
-        $order = "created_at DESC";
-        if ($order_column !== null && $order_direction !== null) {
-            $order_direction = strtoupper($order_direction) === 'DESC' ? 'DESC' : 'ASC';
-            $order = $order_column . " " . $order_direction;
-        }
-
-        if ($limit !== null) {
-            $this->db->setLimit($limit, $offset ?? 0);
+        if ($range) {
+            $this->db->setLimit($range->getLength(), $range->getStart());
         }
 
         $res = $this->db->query(
             "SELECT * FROM " . self::TABLE_NAME
             . " $where"
-            . " ORDER BY " . $order
+            . " ORDER BY $order_column " . (strtoupper($order_direction) === 'ASC' ? 'ASC' : 'DESC')
         );
 
         $rows = [];
         while ($row = $this->db->fetchAssoc($res)) {
-            $rows[] = $this->rowToJob($row);
+            $rows[] = $this->map($row);
         }
 
         return $rows;
     }
 
-    public function countAll(?array $filter = null): int
+    /**
+     * @param array{
+     *     status: null|string,
+     *     initiator_usr_id: null|int,
+     *     subject_usr_id: null|int,
+     *     created_at: array{
+     *       from: null|DateTimeImmutable,
+     *       to: null|DateTimeImmutable
+     *     }
+     * } $filter
+     */
+    public function countAll(array $filter = []): int
     {
         $where = $this->buildWhere($filter);
         $res = $this->db->query("SELECT COUNT(*) as cnt FROM " . self::TABLE_NAME . " $where");
@@ -100,9 +115,20 @@ class ExportJobRepository implements Repository
         return (int) $row['cnt'];
     }
 
-    private function buildWhere(?array $filter): string
+    /**
+     * @param array{
+     *     status: null|string,
+     *     initiator_usr_id: null|int,
+     *     subject_usr_id: null|int,
+     *     created_at: array{
+     *       from: null|DateTimeImmutable,
+     *       to: null|DateTimeImmutable
+     *     }
+     * } $filter
+     */
+    private function buildWhere(array $filter = []): string
     {
-        if (empty($filter)) {
+        if ($filter === []) {
             return "";
         }
 
@@ -116,20 +142,20 @@ class ExportJobRepository implements Repository
         if (isset($filter['status'])) {
             $clauses[] = "status = " . $this->db->quote($filter['status'], ilDBConstants::T_TEXT);
         }
-        if (isset($filter['format'])) {
-            $clauses[] = "format = " . $this->db->quote($filter['format'], ilDBConstants::T_TEXT);
-        }
-        if (isset($filter['created_at_from'])) {
-            $clauses[] = "created_at >= " . $this->db->quote($filter['created_at_from'], ilDBConstants::T_INTEGER);
-        }
-        if (isset($filter['created_at_to'])) {
-            $clauses[] = "created_at <= " . $this->db->quote($filter['created_at_to'], ilDBConstants::T_INTEGER);
+        if (isset($filter['created_at'])) {
+            if ($filter['created_at']['from'] instanceof DateTimeImmutable) {
+                $clauses[] = "created_at >= " . $this->db->quote($filter['created_at']['from']->getTimestamp(), ilDBConstants::T_INTEGER);
+            }
+
+            if ($filter['created_at']['to'] instanceof DateTimeImmutable) {
+                $clauses[] = "created_at <= " . $this->db->quote($filter['created_at']['to']->getTimestamp(), ilDBConstants::T_INTEGER);
+            }
         }
 
         return count($clauses) > 0 ? " WHERE " . implode(" AND ", $clauses) : "";
     }
 
-    private function rowToJob(array $row): ExportJob
+    private function map(array $row): ExportJob
     {
         return new ExportJob(
             (int) $row['id'],
@@ -161,7 +187,7 @@ class ExportJobRepository implements Repository
             return null;
         }
 
-        return $this->rowToJob($row);
+        return $this->map($row);
     }
 
     public function delete(int $id): bool
@@ -221,7 +247,7 @@ class ExportJobRepository implements Repository
 
         $rows = [];
         while ($row = $this->db->fetchAssoc($res)) {
-            $rows[] = $this->rowToJob($row);
+            $rows[] = $this->map($row);
         }
 
         return $rows;
@@ -240,7 +266,7 @@ class ExportJobRepository implements Repository
 
         $jobs = [];
         while ($row = $this->db->fetchAssoc($result)) {
-            $jobs[] = $this->rowToJob($row);
+            $jobs[] = $this->map($row);
         }
 
         return $jobs;

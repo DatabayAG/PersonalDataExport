@@ -17,7 +17,6 @@
 declare(strict_types=1);
 
 use ILIAS\BackgroundTasks\Implementation\Bucket\BasicBucket;
-use ILIAS\Data\Factory as DataFactory;
 use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Plugin\PersonalDataExport\BackgroundTask\ExportJobTask;
@@ -25,14 +24,11 @@ use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Enum\Timespan;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
+use ILIAS\Plugin\PersonalDataExport\Table\ExportRequestOverviewTable;
 use ILIAS\Refinery\Factory as RefineryFactory;
 use ILIAS\UI\Component\Input\Container\Form\Standard;
-use ILIAS\Plugin\PersonalDataExport\UI\ExportTableDataRetrieval;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\UI\ExportFormBuilder;
-use ILIAS\Data\Range;
-use ILIAS\Data\Order;
-use ILIAS\UI\URLBuilder;
 
 /**
  * @ilCtrl_IsCalledBy ilPersonalDataExportConfigGUI: ilObjComponentSettingsGUI
@@ -83,7 +79,6 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     {
         $f = $this->dic->ui()->factory();
         $toolbar = $this->dic->toolbar();
-        $df = new DataFactory();
 
         $toolbar->addComponent(
             $f->button()->standard(
@@ -92,94 +87,9 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             )
         );
 
-        if ((int) $this->user->getTimeFormat() === ilCalendarSettings::TIME_FORMAT_12) {
-            $date_format = $df->dateFormat()->withTime12($this->user->getDateFormat());
-        } else {
-            $date_format = $df->dateFormat()->withTime24($this->user->getDateFormat());
-        }
+        $table = new ExportRequestOverviewTable();
 
-        $columns = [
-            'created_at' => $f->table()->column()->date($this->plugin->txt('pdat_exp_created_at'), $date_format)
-                ->withIsSortable(true),
-            'finished_at' => $f->table()->column()->date($this->plugin->txt('pdat_exp_finished_at'), $date_format)
-                ->withIsSortable(true),
-            'status' => $f->table()->column()->text($this->plugin->txt('pdat_exp_status'))
-                ->withIsSortable(false),
-            'initiator' => $f->table()->column()->text($this->plugin->txt('pdat_exp_initiator'))
-                ->withIsSortable(true),
-            'subject' => $f->table()->column()->text($this->plugin->txt('pdat_exp_subject'))
-                ->withIsSortable(true),
-            'format' => $f->table()->column()->text($this->plugin->txt('pdat_exp_format'))
-                ->withIsSortable(false),
-            'file_size' => $f->table()->column()->text($this->plugin->txt('pdat_exp_file_size'))
-                ->withIsSortable(true),
-            'actions' => $f->table()->column()->text($this->plugin->txt('pdat_exp_actions'))
-                ->withIsSortable(false),
-        ];
-
-        $retrieval = new ExportTableDataRetrieval(
-            $this->dic->ctrl(),
-            $this->dic->ui()->factory(),
-            $this->dic->ui()->renderer(),
-            $this->dic->user(),
-            $this->plugin,
-            $this->dic['plugin.pdat_exp.repository'],
-        );
-
-        $here_uri = $df->uri(ILIAS_HTTP_PATH . '/' . $this->dic->ctrl()->getLinkTarget($this, 'multiDelete'));
-        $url_builder = new URLBuilder($here_uri);
-
-        [$url_builder, $action_parameter_token, $row_id_token] = $url_builder->acquireParameters(
-            ['pdat_exp'],
-            "table_action",
-            "del_ids"
-        );
-
-        $actions = [
-            'multiDelete' => $f->table()->action()->multi(
-                $this->plugin->txt('pdat_exp_multi_delete'),
-                $url_builder->withParameter($action_parameter_token, "multiDelete"),
-                $row_id_token
-            )
-        ];
-
-        $filter_inputs = [
-            'status' => $f->input()->field()->select(
-                $this->plugin->txt('pdat_exp_filter_status'),
-                JobStatus::getStatusesWithLabel()
-            ),
-            'initiator' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_initiator')),
-            'subject' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_subject')),
-            'created_at_from' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_from')),
-            'created_at_to' => $f->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_to')),
-        ];
-
-        $filter = $this->dic->uiService()->filter()->standard(
-            'pdat_exp_filter',
-            $this->dic->ctrl()->getLinkTarget($this, 'list'),
-            $filter_inputs,
-            [true, false, false, true, true],
-            true,
-            true
-        );
-
-        $filter_data = $this->dic->uiService()->filter()->getData($filter);
-
-        $table = $f->table()->data($this->plugin->txt('pdat_exp_exports'), $columns, $retrieval)
-            ->withId('pdat_exp_table')
-            ->withRange(new Range(0, 11))
-            ->withOrder(new Order('created_at', Order::DESC))
-            ->withRequest($this->dic->http()->request())
-            ->withFilter($filter_data)
-            ->withActions($actions);
-
-        $this->dic->ui()->mainTemplate()->setContent(
-            $this->dic->ui()->renderer()->render(array_merge(
-                [$filter],
-                [$table],
-                $retrieval->getModals()
-            ))
-        );
+        $this->dic->ui()->mainTemplate()->setContent($table->render());
     }
 
     private function create(Standard $form = null): void
@@ -380,7 +290,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $request = $this->dic->http()->request();
         $query_params = $request->getQueryParams();
 
-        $ids = $query_params['pdat_exp_del_ids'] ?? [];
+        $ids = $query_params[ilPersonalDataExportPlugin::ID . '_export_request_id'] ?? [];
         if (empty($ids)) {
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('info', $this->getPluginObject()->txt('pdat_exp_no_entries_selected'), true);
             $this->dic->ctrl()->redirect($this, 'list');

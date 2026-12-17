@@ -59,8 +59,8 @@ pdat_exp_delete_multi_success#:#Selected export deleted successfully.
 pdat_exp_filter_status#:#Status
 pdat_exp_filter_initiator#:#Initiator
 pdat_exp_filter_subject#:#Subject
-pdat_exp_filter_created_at_from#:#Created after (YYYY-MM-DD)
-pdat_exp_filter_created_at_to#:#Created before (YYYY-MM-DD)
+pdat_exp_filter_created_at_from#:#Created after
+pdat_exp_filter_created_at_to#:#Created before
 pdat_exp_no_entries_selected#:#No entries selected.
 
 pdat_exp_export_job_cleanup_title#:#Cleanup Personal Data Exports
