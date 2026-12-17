@@ -235,7 +235,7 @@ class ExportRequestOverviewTable implements DataRetrieval
                 'created_at_from' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_from')),
                 'created_at_to' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_to')),
             ],
-            [true, false, false, true, true],
+            [true, true, true, true, true],
             true,
             true
         );
