@@ -30,12 +30,12 @@ class ForumUserContentExportProvider extends PreparedExportProvider
 {
     public static function getProviderId(): string
     {
-        return 'forum';
+        return "forum";
     }
 
     public static function getProviderName(ilLanguage $lng): string
     {
-        return $lng->txt('forum');
+        return $lng->txt("forum");
     }
 
     public function export(): ExportGroup
@@ -44,8 +44,8 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         $pdat_exp_plugin = ilPersonalDataExportPlugin::getInstance();
         $pdat_exp_plugin->loadLngModule($this->lng);
 
-        $start_date = $this->export_request->getDateStart()->format('Y-m-d H:i:s');
-        $end_date = $this->export_request->getDateEnd()->format('Y-m-d H:i:s');
+        $start_date = $this->export_request->getDateStart()->format("Y-m-d H:i:s");
+        $end_date = $this->export_request->getDateEnd()->format("Y-m-d H:i:s");
 
         $group = $this->createGroup(self::getProviderName($this->lng));
         $target_id = $this->export_request->getTargetUserId();
@@ -83,20 +83,20 @@ class ForumUserContentExportProvider extends PreparedExportProvider
         $forum_group = null;
         $thread_group = null;
 
-        $draft_text = $pdat_exp_plugin->translate('pdat_exp_draft', $this->lng);
+        $draft_text = $pdat_exp_plugin->translate("pdat_exp_draft", $this->lng);
 
         $row_count = 0;
         while ($row = $res->fetchAssoc()) {
             $row_count++;
-            $type = $row['type'];
-            $this->logger->info(sprintf("Processing row %d: Type %s, ID %d", $row_count, $type, $row['id']));
-            $forum_id = (int) $row['forum_id'];
-            $forum_title = $row['forum'] ?? $this->lng->txt('deleted');
+            $type = $row["type"];
+            $this->logger->info(sprintf("Processing row %d: Type %s, ID %d", $row_count, $type, $row["id"]));
+            $forum_id = (int) $row["forum_id"];
+            $forum_title = $row["forum"] ?? $this->lng->txt("deleted");
 
-            $thread_title = (string) $row['thread_title'];
+            $thread_title = (string) $row["thread_title"];
 
-            $subject = $row['subject'];
-            $type = $row['type'];
+            $subject = $row["subject"];
+            $type = $row["type"];
 
             if ($forum_id !== $current_forum_id) {
                 $this->logger->info(sprintf("Switching to forum ID %d (%s)", $forum_id, $forum_title));
@@ -113,70 +113,70 @@ class ForumUserContentExportProvider extends PreparedExportProvider
                 $thread_group = null;
             }
 
-            if ($type === 'Thread' || $type === 'ThreadDraft') {
-                $this->logger->info(sprintf("Processing thread/thread draft %d (%s)", $row['id'], $thread_title));
+            if ($type === "Thread" || $type === "ThreadDraft") {
+                $this->logger->info(sprintf("Processing thread/thread draft %d (%s)", $row["id"], $thread_title));
                 if ($thread_group !== null) {
                     $forum_group->addSubGroup($thread_group);
                 }
 
-                $prefix = ($type === 'ThreadDraft') ? '[' . $draft_text . '] ' : '';
+                $prefix = ($type === "ThreadDraft") ? "[" . $draft_text . "] " : "";
                 $thread_group = $this->createGroup($prefix . $thread_title);
             }
 
-            $export_date = ExportDateTime::fromSystemTimezone($row['created_date']);
+            $export_date = ExportDateTime::fromSystemTimezone($row["created_date"]);
 
             switch ($type) {
-                case 'Forum':
-                    $forum_group->addHeading($this->lng->txt('forum'));
+                case "Forum":
+                    $forum_group->addHeading($this->lng->txt("forum"));
                     $forum_group->addStringAttribute(
-                        $pdat_exp_plugin->translate('pdat_exp_forum_id', $this->lng),
-                        (string) $row['id']
+                        $pdat_exp_plugin->translate("pdat_exp_forum_id", $this->lng),
+                        (string) $row["id"]
                     );
-                    $forum_group->addAttribute(new ExportStringAttribute($this->lng->txt('title'), $subject));
+                    $forum_group->addAttribute(new ExportStringAttribute($this->lng->txt("title"), $subject));
                     $forum_group->addDateAttribute(
-                        $this->lng->txt('create_date'),
+                        $this->lng->txt("create_date"),
                         $export_date,
                     );
                     break;
 
-                case 'ThreadDraft':
-                case 'Thread':
-                    $prefix = ($type === 'ThreadDraft') ? '[' . $draft_text . '] ' : '';
-                    $thread_group->addHeading($prefix . $this->lng->txt('thread'));
+                case "ThreadDraft":
+                case "Thread":
+                    $prefix = ($type === "ThreadDraft") ? "[" . $draft_text . "] " : "";
+                    $thread_group->addHeading($prefix . $this->lng->txt("thread"));
                     $thread_group->addStringAttribute(
-                        $pdat_exp_plugin->translate('pdat_exp_forum_thread_id', $this->lng),
-                        (string) $row['id']
+                        $pdat_exp_plugin->translate("pdat_exp_forum_thread_id", $this->lng),
+                        (string) $row["id"]
                     );
-                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('title'), $subject));
-                    if ($row['message'] !== null) {
-                        $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("title"), $subject));
+                    if ($row["message"] !== null) {
+                        $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("message"), trim(strip_tags((string) $row["message"]))));
                     }
                     $thread_group->addDateAttribute(
-                        $this->lng->txt('create_date'),
+                        $this->lng->txt("create_date"),
                         $export_date,
                     );
                     break;
 
-                case 'Post':
-                case 'PostDraft':
-                    $this->logger->info(sprintf("Processing post/post draft %d (%s)", $row['id'], $subject));
-                    if (!$row['message']) {
+                case "Post":
+                case "PostDraft":
+                    $this->logger->info(sprintf("Processing post/post draft %d (%s)", $row["id"], $subject));
+                    if (!$row["message"]) {
                         continue 2;
                     }
                     if ($thread_group === null) {
                         continue 2;
                     }
 
-                    $prefix = ($type === 'PostDraft') ? '[' . $draft_text . '] ' : '';
-                    $thread_group->addHeading($prefix . $pdat_exp_plugin->translate('pdat_exp_post', $this->lng));
+                    $prefix = ($type === "PostDraft") ? "[" . $draft_text . "] " : "";
+                    $thread_group->addHeading($prefix . $pdat_exp_plugin->translate("pdat_exp_post", $this->lng));
                     $thread_group->addStringAttribute(
-                        $pdat_exp_plugin->translate('pdat_exp_forum_post_id', $this->lng),
-                        (string) $row['id']
+                        $pdat_exp_plugin->translate("pdat_exp_forum_post_id", $this->lng),
+                        (string) $row["id"]
                     );
-                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('subject'), $subject));
-                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt('message'), trim(strip_tags((string) $row['message']))));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("subject"), $subject));
+                    $thread_group->addAttribute(new ExportStringAttribute($this->lng->txt("message"), trim(strip_tags((string) $row["message"]))));
                     $thread_group->addDateAttribute(
-                        $this->lng->txt('create_date'),
+                        $this->lng->txt("create_date"),
                         $export_date,
                     );
                     break;

@@ -28,7 +28,7 @@ use ilLogger;
 
 final class ExportJobCleanupCron extends ilCronJob
 {
-    public const ID = 'pdat_exp_export_job_cleanup';
+    public const ID = "pdat_exp_export_job_cleanup";
 
     protected Container $dic;
     protected ilPersonalDataExportPlugin $plugin;
@@ -38,8 +38,8 @@ final class ExportJobCleanupCron extends ilCronJob
     public function __construct(Container $dic)
     {
         $this->dic = $dic;
-        $this->logger = $dic['plugin.pdat_exp.logger'];
-        $this->repository = $dic['plugin.pdat_exp.repository'];
+        $this->logger = $dic["plugin.pdat_exp.logger"];
+        $this->repository = $dic["plugin.pdat_exp.repository"];
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
     }
 
@@ -50,12 +50,12 @@ final class ExportJobCleanupCron extends ilCronJob
 
     public function getTitle(): string
     {
-        return $this->plugin->txt('pdat_exp_export_job_cleanup_title');
+        return $this->plugin->txt("pdat_exp_export_job_cleanup_title");
     }
 
     public function getDescription(): string
     {
-        return $this->plugin->txt('pdat_exp_export_job_cleanup_description');
+        return $this->plugin->txt("pdat_exp_export_job_cleanup_description");
     }
 
     public function hasAutoActivation(): bool
@@ -70,22 +70,22 @@ final class ExportJobCleanupCron extends ilCronJob
 
     public function run(): ilCronJobResult
     {
-        $this->logger->info('Starting ExportJobCleanupCron');
+        $this->logger->info("Starting ExportJobCleanupCron");
 
         $ts_7_days_ago = time() - (7 * 24 * 60 * 60);
         $jobs_to_delete = $this->repository->findOlderThan($ts_7_days_ago);
 
-        $job_service = $this->dic['plugin.pdat_exp.service'];
+        $job_service = $this->dic["plugin.pdat_exp.service"];
         foreach ($jobs_to_delete as $job_to_delete) {
             $file_was_deleted = $job_service->deleteJob($job_to_delete);
 
-            $this->logger->info("Deleted export job with id {$job_to_delete->getId()}");
+            $this->logger->info("Deleted export job with id '{$job_to_delete->getId()}'");
         }
 
         $result = new ilCronJobResult();
         $result->setStatus(ilCronJobResult::STATUS_OK);
 
-        $this->logger->info('Finished ExportJobCleanupCron');
+        $this->logger->info("Finished ExportJobCleanupCron");
 
         return $result;
     }

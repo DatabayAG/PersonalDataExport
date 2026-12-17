@@ -56,25 +56,25 @@ class ExportFormBuilder
 
         $providers_switchable_group = $field_factory->switchableGroup(
             [
-                'all' => $field_factory->group([], $this->plugin->txt('pdat_exp_all_providers')),
-                'manual' => $field_factory->group($provider_checkboxes, $this->plugin->txt('pdat_exp_manual_selection'))
+                "all" => $field_factory->group([], $this->plugin->txt("pdat_exp_all_providers")),
+                "manual" => $field_factory->group($provider_checkboxes, $this->plugin->txt("pdat_exp_manual_selection"))
             ],
-            $this->plugin->txt('pdat_exp_components')
-        )->withValue('all')
+            $this->plugin->txt("pdat_exp_components")
+        )->withValue("all")
             ->withRequired(true)
-            ->withByline($this->plugin->txt('pdat_exp_components_byline'));
+            ->withByline($this->plugin->txt("pdat_exp_components_byline"));
 
         $user_input = $field_factory->text(
-            $this->plugin->txt('pdat_exp_user_search'),
-            $this->plugin->txt('pdat_exp_user_search_info')
+            $this->plugin->txt("pdat_exp_user_search"),
+            $this->plugin->txt("pdat_exp_user_search_info")
         )->withRequired(true);
 
         $groups = [];
         foreach (Timespan::cases() as $ts) {
             if ($ts === Timespan::CUSTOM) {
                 $groups[$ts->value] = $field_factory->group([
-                    'start' => $field_factory->dateTime($this->plugin->txt('pdat_exp_date_start')),
-                    'end' => $field_factory->dateTime($this->plugin->txt('pdat_exp_date_end')),
+                    "start" => $field_factory->dateTime($this->plugin->txt("pdat_exp_date_start")),
+                    "end" => $field_factory->dateTime($this->plugin->txt("pdat_exp_date_end")),
                 ], $this->plugin->txt($ts->getLabelKey()));
                 continue;
             }
@@ -83,14 +83,14 @@ class ExportFormBuilder
 
         $timespan_input = $field_factory->switchableGroup(
             $groups,
-            $this->plugin->txt('pdat_exp_timespan')
+            $this->plugin->txt("pdat_exp_timespan")
         )->withValue(Timespan::COMPLETE->value)
             ->withRequired(true)
-            ->withByline($this->plugin->txt('pdat_exp_timespan_byline'));
+            ->withByline($this->plugin->txt("pdat_exp_timespan_byline"));
 
-        $format_input = $field_factory->radio($this->plugin->txt('pdat_exp_format'))
-            ->withOption(ExportFormat::HTML->value, 'HTML', $this->plugin->txt('pdat_exp_html_byline'))
-            ->withOption(ExportFormat::JSON->value, 'JSON', $this->plugin->txt('pdat_exp_json_byline'))
+        $format_input = $field_factory->radio($this->plugin->txt("pdat_exp_format"))
+            ->withOption(ExportFormat::HTML->value, "HTML", $this->plugin->txt("pdat_exp_html_byline"))
+            ->withOption(ExportFormat::JSON->value, "JSON", $this->plugin->txt("pdat_exp_json_byline"))
             ->withValue(ExportFormat::HTML->value)
             ->withRequired(true);
 
@@ -99,16 +99,16 @@ class ExportFormBuilder
 
         $language_options = [];
         foreach ($installed_languages as $lang_key) {
-            $language_options[$lang_key] = ilLanguage::_lookupEntry($lang_key, 'meta', 'meta_l_' . $lang_key);
+            $language_options[$lang_key] = ilLanguage::_lookupEntry($lang_key, "meta", "meta_l_" . $lang_key);
         }
 
-        $subject_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_subject'));
-        $initiator_lang_group = $field_factory->group([], $this->plugin->txt('pdat_exp_lang_initiator') . ' (' . $this->plugin->txt('pdat_exp_your_lang') . ')');
+        $subject_lang_group = $field_factory->group([], $this->plugin->txt("pdat_exp_lang_subject"));
+        $initiator_lang_group = $field_factory->group([], $this->plugin->txt("pdat_exp_lang_initiator") . " (" . $this->plugin->txt("pdat_exp_your_lang") . ")");
         $custom_lang_group = $field_factory->group(
             [
-                'language' => $field_factory->select($this->plugin->txt('pdat_exp_choose_lang'), $language_options)
+                "language" => $field_factory->select($this->plugin->txt("pdat_exp_choose_lang"), $language_options)
             ],
-            $this->plugin->txt('pdat_exp_lang_custom')
+            $this->plugin->txt("pdat_exp_lang_custom")
         )->withRequired(true);
 
         $language_input = $field_factory->switchableGroup(
@@ -117,29 +117,29 @@ class ExportFormBuilder
                 ExportLanguage::INITIATOR->value => $initiator_lang_group,
                 ExportLanguage::CUSTOM->value => $custom_lang_group
             ],
-            $this->plugin->txt('pdat_exp_lang'),
+            $this->plugin->txt("pdat_exp_lang"),
         )->withValue(ExportLanguage::SUBJECT->value)
             ->withRequired(true)
-            ->withByline($this->plugin->txt('pdat_exp_lang_byline'));
+            ->withByline($this->plugin->txt("pdat_exp_lang_byline"));
 
-        $date_representation_input = $field_factory->radio($this->plugin->txt('pdat_exp_date_rep'))
-            ->withOption(ExportDateRepresentation::SUBJECT->value, $this->plugin->txt('pdat_exp_date_rep_subject'))
+        $date_representation_input = $field_factory->radio($this->plugin->txt("pdat_exp_date_rep"))
+            ->withOption(ExportDateRepresentation::SUBJECT->value, $this->plugin->txt("pdat_exp_date_rep_subject"))
             ->withOption(
                 ExportDateRepresentation::INITIATOR->value,
-                $this->plugin->txt('pdat_exp_date_rep_initiator') . ' (' . $this->plugin->txt('pdat_exp_your_date_rep') . ')'
+                $this->plugin->txt("pdat_exp_date_rep_initiator") . " (" . $this->plugin->txt("pdat_exp_your_date_rep") . ")"
             )
-            ->withOption(ExportDateRepresentation::UTC->value, $this->plugin->txt('pdat_exp_date_rep_utc'))
+            ->withOption(ExportDateRepresentation::UTC->value, $this->plugin->txt("pdat_exp_date_rep_utc"))
             ->withValue(ExportDateRepresentation::SUBJECT->value)
             ->withRequired(true)
-            ->withByline($this->plugin->txt('pdat_exp_date_rep_byline'));
+            ->withByline($this->plugin->txt("pdat_exp_date_rep_byline"));
 
         $fields = [
-            'user' => $user_input,
-            'timespan' => $timespan_input,
-            'format' => $format_input,
-            'language' => $language_input,
-            'date_representation' => $date_representation_input,
-            'providers' => $providers_switchable_group,
+            "user" => $user_input,
+            "timespan" => $timespan_input,
+            "format" => $format_input,
+            "language" => $language_input,
+            "date_representation" => $date_representation_input,
+            "providers" => $providers_switchable_group,
         ];
 
         return $this->uf->input()->container()->form()->standard($form_action, $fields);

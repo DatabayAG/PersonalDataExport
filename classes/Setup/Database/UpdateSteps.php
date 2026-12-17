@@ -80,81 +80,81 @@ class UpdateSteps implements ilDatabaseUpdateSteps
 
     public function step_1(): void
     {
-        $table_name = 'pdat_exp_jobs';
+        $table_name = "pdat_exp_jobs";
 
         if ($this->db->tableExists($table_name)) {
             return;
         }
 
         $this->db->createTable($table_name, [
-            'id' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => true
+            "id" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => true
             ],
-            'initiator_usr_id' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => true
+            "initiator_usr_id" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => true
             ],
-            'subject_usr_id' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => true
+            "subject_usr_id" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => true
             ],
-            'status' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 32,
-                'notnull' => true
+            "status" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 32,
+                "notnull" => true
             ],
-            'format' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 32,
-                'notnull' => true
+            "format" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 32,
+                "notnull" => true
             ],
-            'created_at' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => true
+            "created_at" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => true
             ],
-            'finished_at' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => true
+            "finished_at" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => true
             ],
-            'file_path' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 255,
-                'notnull' => true
+            "file_path" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 255,
+                "notnull" => true
             ],
-            'start_date' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => false
+            "start_date" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => false
             ],
-            'end_date' => [
-                'type' => ilDBConstants::T_INTEGER,
-                'length' => 8,
-                'notnull' => false
+            "end_date" => [
+                "type" => ilDBConstants::T_INTEGER,
+                "length" => 8,
+                "notnull" => false
             ],
-            'providers' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 255,
-                'notnull' => true
+            "providers" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 255,
+                "notnull" => true
             ],
-            'language' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 32,
-                'notnull' => false
+            "language" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 32,
+                "notnull" => false
             ],
-            'date_representation' => [
-                'type' => ilDBConstants::T_TEXT,
-                'length' => 32,
-                'notnull' => false
+            "date_representation" => [
+                "type" => ilDBConstants::T_TEXT,
+                "length" => 32,
+                "notnull" => false
             ],
         ]);
 
-        $this->db->addPrimaryKey($table_name, ['id']);
+        $this->db->addPrimaryKey($table_name, ["id"]);
         $this->db->createSequence($table_name);
     }
 

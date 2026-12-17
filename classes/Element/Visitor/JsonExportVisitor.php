@@ -34,8 +34,8 @@ class JsonExportVisitor implements ExportVisitor
     public function visitAttribute(ExportAttribute $attribute): array
     {
         return [
-            'key' => $attribute->getKey(),
-            'value' => $attribute->getValue(),
+            "key" => $attribute->getKey(),
+            "value" => $attribute->getValue(),
         ];
     }
 

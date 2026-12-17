@@ -28,8 +28,8 @@ class ExportDateAttribute implements ExportAttribute
     public function __construct(
         public string $key,
         public ExportDateTime $value,
-        public string $format = 'Y-m-d',
-        public string $timezone = 'UTC',
+        public string $format = "Y-m-d",
+        public string $timezone = "UTC",
         public ExportDateRepresentation $date_representation = ExportDateRepresentation::UTC
     ) {
     }
@@ -41,9 +41,9 @@ class ExportDateAttribute implements ExportAttribute
         }
 
         $user_time = $this->value->setTimezone(new DateTimeZone($this->timezone))->format($this->format);
-        $utc_time = $this->value->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);
+        $utc_time = $this->value->setTimezone(new DateTimeZone("UTC"))->format(DateTimeInterface::ATOM);
 
-        return $user_time . ' (' . $utc_time . ')';
+        return $user_time . " (" . $utc_time . ")";
     }
 
     public function getKey(): string

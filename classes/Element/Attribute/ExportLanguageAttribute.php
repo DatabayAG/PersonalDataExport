@@ -35,7 +35,7 @@ class ExportLanguageAttribute implements ExportAttribute
     public function getValue(): string
     {
         if ($this->format === ExportFormat::HTML) {
-            return $this->lng_to_translate_to->txt('meta_l_' . $this->value->getLangKey());
+            return $this->lng_to_translate_to->txt("meta_l_" . $this->value->getLangKey());
         }
 
         return $this->value->getLangKey();

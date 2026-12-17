@@ -83,10 +83,10 @@ class JsonExportFormatter extends BaseExportFormatter
     {
         $this->logger->info(sprintf("Merging subgroup '%s' (relative path: '%s')", $group->getTitle(), $relative_path));
         $data = [
-            'title' => $group->getTitle(),
-            'attributes' => [],
-            'attachments' => [],
-            'sub_groups' => [],
+            "title" => $group->getTitle(),
+            "attributes" => [],
+            "attachments" => [],
+            "sub_groups" => [],
         ];
 
         $visitor = new JsonExportVisitor();
@@ -94,7 +94,7 @@ class JsonExportFormatter extends BaseExportFormatter
         foreach ($group->getAttributes() as $attribute) {
             $attr_data = $attribute->accept($visitor);
             if ($attr_data !== null) {
-                $data['attributes'][] = $attr_data;
+                $data["attributes"][] = $attr_data;
             }
         }
 
@@ -108,21 +108,21 @@ class JsonExportFormatter extends BaseExportFormatter
                 (string) file_get_contents($attachment->getSource())
             );
 
-            $data['attachments'][] = $relative_path === "" ? $attachment->accept($visitor) : $relative_path . "/" . $attachment->accept($visitor);
+            $data["attachments"][] = $relative_path === "" ? $attachment->accept($visitor) : $relative_path . "/" . $attachment->accept($visitor);
         }
 
-        if (empty($data['attributes'])) {
-            unset($data['attributes']);
+        if (empty($data["attributes"])) {
+            unset($data["attributes"]);
         }
 
-        if (empty($data['attachments'])) {
-            unset($data['attachments']);
+        if (empty($data["attachments"])) {
+            unset($data["attachments"]);
         }
 
         $used_sub_names = [];
         foreach ($group->getSubGroups() as $sub_group) {
             if (!$this->hasAttachmentsRecursive($sub_group)) {
-                $data['sub_groups'][] = $this->mergeSubGroup($sub_group, $base_dir, $relative_path);
+                $data["sub_groups"][] = $this->mergeSubGroup($sub_group, $base_dir, $relative_path);
                 continue;
             }
 
@@ -134,11 +134,11 @@ class JsonExportFormatter extends BaseExportFormatter
                 $this->fs->createDir($sub_dir);
             }
 
-            $data['sub_groups'][] = $this->mergeSubGroup($sub_group, $base_dir, $sub_rel_path);
+            $data["sub_groups"][] = $this->mergeSubGroup($sub_group, $base_dir, $sub_rel_path);
         }
 
-        if (empty($data['sub_groups'])) {
-            unset($data['sub_groups']);
+        if (empty($data["sub_groups"])) {
+            unset($data["sub_groups"]);
         }
 
         return $data;

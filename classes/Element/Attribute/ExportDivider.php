@@ -23,7 +23,7 @@ use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 class ExportDivider implements ExportElement
 {
     public function __construct(
-        public string $title = ''
+        public string $title = ""
     ) {
     }
 

@@ -71,7 +71,7 @@ class ExportJobService
 
         try {
             $providers_ids = $job->getProviders();
-            $this->logger->info(sprintf("Executing providers: %s", implode(', ', $providers_ids)));
+            $this->logger->info(sprintf("Executing providers: %s", implode(", ", $providers_ids)));
 
             $export_request = new ExportRequest($job);
 
@@ -125,7 +125,7 @@ class ExportJobService
         $this->logger->info(sprintf("Deleting export job %d", $job->getId()));
         $file_was_deleted = $this->deleteFiles($job);
         $res = $this->repository->delete($job->getId());
-        $this->logger->info(sprintf("Job deletion from repository: %s", $res ? 'success' : 'failed'));
+        $this->logger->info(sprintf("Job deletion from repository: %s", $res ? "success" : "failed"));
         return $res;
     }
 
@@ -139,9 +139,9 @@ class ExportJobService
 
         $data_dir = ilFileUtils::getDataDir();
 
-        $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
+        $relative_path = ltrim(substr($file_path, strlen($data_dir)), "/");
         $dir = dirname($relative_path);
-        $expected_dir = 'personal_data_export/job_' . $job->getId();
+        $expected_dir = "personal_data_export/job_" . $job->getId();
 
         if ($dir !== $expected_dir) {
             $this->logger->error(sprintf("Security: Prevented deletion of unexpected directory %s for job %d", $dir, $job->getId()));
@@ -164,7 +164,7 @@ class ExportJobService
         $initiator_user = new ilObjUser($export_request->getInitiatorUserId());
         $target_user = new ilObjUser($export_request->getTargetUserId());
 
-        $plugin_lng_module = 'ui_uihk_' . ilPersonalDataExportPlugin::ID;
+        $plugin_lng_module = "ui_uihk_" . ilPersonalDataExportPlugin::ID;
 
         $mail_subject = sprintf(
             $this->lng->txtlng(
@@ -176,7 +176,7 @@ class ExportJobService
         );
 
         $ref_id = $this->wrapper->query()->retrieve(
-            'ref_id',
+            "ref_id",
             $this->refinery->byTrying([
                 $this->refinery->kindlyTo()->int(),
                 $this->refinery->always(null)
@@ -193,7 +193,7 @@ class ExportJobService
             ),
             $target_user->getLogin(),
             $list_link,
-            (new DateTime())->modify('+7 days')->format($initiator_user->getDateFormat()->toString())
+            (new DateTime())->modify("+7 days")->format($initiator_user->getDateFormat()->toString())
         );
 
         $mail = new ilMail(ANONYMOUS_USER_ID);
@@ -202,8 +202,8 @@ class ExportJobService
 
         $errors = $mail->enqueue(
             ilObjUser::_lookupLogin($export_request->getInitiatorUserId()),
-            '',
-            '',
+            "",
+            "",
             $mail_subject,
             $mail_body,
             []

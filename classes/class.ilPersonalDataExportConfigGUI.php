@@ -57,20 +57,20 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->language(),
             $this->dic->ui()->factory(),
             $this->plugin,
-            $this->dic['plugin.pdat_exp.provider_collector']
+            $this->dic["plugin.pdat_exp.provider_collector"]
         );
     }
 
     public function performCommand(string $cmd): void
     {
         match ($cmd) {
-            'configure' => $this->list(),
-            'create' => $this->create(),
-            'save' => $this->save(),
-            'download' => $this->download(),
-            'mail' => $this->mail(),
-            'delete' => $this->delete(),
-            'multiDelete' => $this->multiDelete(),
+            "configure" => $this->list(),
+            "create" => $this->create(),
+            "save" => $this->save(),
+            "download" => $this->download(),
+            "mail" => $this->mail(),
+            "delete" => $this->delete(),
+            "multiDelete" => $this->multiDelete(),
             default => $this->list(),
         };
     }
@@ -82,8 +82,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $toolbar->addComponent(
             $f->button()->standard(
-                $this->plugin->txt('pdat_exp_add_export'),
-                $this->dic->ctrl()->getLinkTarget($this, 'create')
+                $this->plugin->txt("pdat_exp_add_export"),
+                $this->dic->ctrl()->getLinkTarget($this, "create")
             )
         );
 
@@ -103,7 +103,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     private function initExportForm(): Standard
     {
-        $form_action = $this->dic->ctrl()->getFormAction($this, 'save');
+        $form_action = $this->dic->ctrl()->getFormAction($this, "save");
         return $this->form_builder->buildForm($form_action);
     }
 
@@ -119,22 +119,22 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             return;
         }
 
-        $user_login = $data['user'];
+        $user_login = $data["user"];
         $subject_id = ilObjUser::getUserIdByLogin($user_login);
         if ($subject_id === 0) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', "User not found: " . $user_login);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", "User not found: " . $user_login);
             $this->create($form);
             return;
         }
 
-        $timespan_data = $data['timespan'];
+        $timespan_data = $data["timespan"];
         $timespan_key = (string) $timespan_data[0];
         $timespan_values = $timespan_data[1];
 
         $timespan_enum = Timespan::tryFrom($timespan_key) ?? Timespan::COMPLETE;
 
-        $custom_start = $timespan_values['start'] ?? null;
-        $custom_end = $timespan_values['end'] ?? null;
+        $custom_start = $timespan_values["start"] ?? null;
+        $custom_end = $timespan_values["end"] ?? null;
 
         if (is_string($custom_start)) {
             $custom_start = new DateTimeImmutable($custom_start);
@@ -148,11 +148,11 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $start_date = $start_date_obj?->getTimestamp();
         $end_date = $end_date_obj?->getTimestamp();
 
-        $providers_data = $data['providers'] ?? [];
+        $providers_data = $data["providers"] ?? [];
         $providers_key = (string) $providers_data[0];
         $providers_values = $providers_data[1];
 
-        if ($providers_key === 'all') {
+        if ($providers_key === "all") {
             $providers = array_keys($this->form_builder->collector->getProviders());
         } else {
             $providers = array_keys(array_filter($providers_values));
@@ -163,29 +163,29 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $this->dic->user()->getId(),
             $subject_id,
             JobStatus::PENDING,
-            $data['format'],
+            $data["format"],
             time(),
             0,
-            '',
+            "",
             $start_date,
             $end_date,
             $providers,
-            ($data['language'][0] === 'custom') ? $data['language'][1]['language'] : $data['language'][0],
-            $data['date_representation']
+            ($data["language"][0] === "custom") ? $data["language"][1]["language"] : $data["language"][0],
+            $data["date_representation"]
         );
 
         /** @var ExportJobRepository $repository */
-        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $repository = $this->dic["plugin.pdat_exp.repository"];
         $id = $repository->create($export_job);
 
         $this->triggerBackgroundTask($id);
 
         $this->dic->ui()->mainTemplate()->setOnScreenMessage(
-            'success',
-            $this->getPluginObject()->txt('pdat_exp_export_started'),
+            "success",
+            $this->getPluginObject()->txt("pdat_exp_export_started"),
             true
         );
-        $this->dic->ctrl()->redirect($this, 'list');
+        $this->dic->ctrl()->redirect($this, "list");
     }
 
     private function download(): void
@@ -193,26 +193,26 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $job_id = $this->retrieveJobId();
 
         /** @var ExportJobRepository $repository */
-        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $repository = $this->dic["plugin.pdat_exp.repository"];
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_not_found"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         if ($job->getStatus() !== JobStatus::FINISHED) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_finished'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_not_finished"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         $file_path = $job->getFilePath();
         $data_dir = ilFileUtils::getDataDir();
-        $expected_prefix = $data_dir . '/personal_data_export/job_' . $job->getId() . '/';
+        $expected_prefix = $data_dir . "/personal_data_export/job_" . $job->getId() . "/";
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_file_not_found'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_file_not_found"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
@@ -221,23 +221,23 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private function mail(): void
     {
         /** @var ExportJobRepository $repository */
-        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $repository = $this->dic["plugin.pdat_exp.repository"];
         $export_job = $repository->findById($this->retrieveJobId());
 
         if (!$export_job) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_not_found"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         if ($export_job->getStatus() !== JobStatus::FINISHED) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_finished'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_not_finished"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         $file_path = $export_job->getFilePath();
         if (empty($file_path) || !file_exists($file_path)) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_file_not_found'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_file_not_found"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         $subject_user = new ilObjUser($export_job->getSubjectId());
@@ -247,42 +247,42 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         $attachment = new ilFileDataMail($export_job->getInitiatorId());
 
-        $attachment_name = "Export_" . $subject_user->getLogin() . "_" . date('Y-m-d_H-i-s') . ".zip";
+        $attachment_name = "Export_" . $subject_user->getLogin() . "_" . date("Y-m-d_H-i-s") . ".zip";
         $attachment->copyAttachmentFile($export_job->getFilePath(), $attachment_name);
 
         $mail->persistToStage(
             $export_job->getInitiatorId(),
             [$attachment_name],
             $subject_login,
-            '',
-            '',
-            $this->plugin->txt('pdat_exp_mail_subject'),
-            $this->plugin->txt('pdat_exp_mail_message'),
+            "",
+            "",
+            $this->plugin->txt("pdat_exp_mail_subject"),
+            $this->plugin->txt("pdat_exp_mail_message"),
             false
         );
 
-        $this->ctrl->redirectToURL('ilias.php?baseClass=ilMailGUI&type=search_res');
+        $this->ctrl->redirectToURL("ilias.php?baseClass=ilMailGUI&type=search_res");
     }
 
     private function delete(): void
     {
         $job_id = $this->retrieveJobId();
 
-        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $repository = $this->dic["plugin.pdat_exp.repository"];
         $job = $repository->findById($job_id);
 
         if ($job === null) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->getPluginObject()->txt('pdat_exp_job_not_found'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("failure", $this->getPluginObject()->txt("pdat_exp_job_not_found"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         /** @var ExportJobService $job_service */
-        $job_service = $this->dic['plugin.pdat_exp.service'];
+        $job_service = $this->dic["plugin.pdat_exp.service"];
 
         $file_was_deleted = $job_service->deleteJob($job);
 
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_success'), true);
-        $this->dic->ctrl()->redirect($this, 'list');
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage("success", $this->getPluginObject()->txt("pdat_exp_delete_success"), true);
+        $this->dic->ctrl()->redirect($this, "list");
     }
 
     private function multiDelete(): void
@@ -290,16 +290,16 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $request = $this->dic->http()->request();
         $query_params = $request->getQueryParams();
 
-        $ids = $query_params[ilPersonalDataExportPlugin::ID . '_export_request_id'] ?? [];
+        $ids = $query_params[ilPersonalDataExportPlugin::ID . "_export_request_id"] ?? [];
         if (empty($ids)) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('info', $this->getPluginObject()->txt('pdat_exp_no_entries_selected'), true);
-            $this->dic->ctrl()->redirect($this, 'list');
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage("info", $this->getPluginObject()->txt("pdat_exp_no_entries_selected"), true);
+            $this->dic->ctrl()->redirect($this, "list");
         }
 
         /** @var ExportJobRepository $repository */
-        $repository = $this->dic['plugin.pdat_exp.repository'];
+        $repository = $this->dic["plugin.pdat_exp.repository"];
         /** @var ExportJobService $job_service */
-        $job_service = $this->dic['plugin.pdat_exp.service'];
+        $job_service = $this->dic["plugin.pdat_exp.service"];
 
         foreach ($ids as $id) {
             $job = $repository->findById((int) $id);
@@ -310,8 +310,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
             $job_service->deleteJob($job);
         }
 
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->getPluginObject()->txt('pdat_exp_delete_multi_success'), true);
-        $this->dic->ctrl()->redirect($this, 'list');
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage("success", $this->getPluginObject()->txt("pdat_exp_delete_multi_success"), true);
+        $this->dic->ctrl()->redirect($this, "list");
     }
 
     private function triggerBackgroundTask(int $job_id): void
@@ -324,7 +324,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $bucket = new BasicBucket();
         $bucket->setUserId($this->dic->user()->getId());
         $bucket->setTask($job_task);
-        $bucket->setTitle($this->getPluginObject()->txt('pdat_exp_title') . " (job #$job_id)");
+        $bucket->setTitle($this->getPluginObject()->txt("pdat_exp_title") . " (job #$job_id)");
 
         $manager->run($bucket);
     }
@@ -332,7 +332,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     protected function retrieveJobId(): ?int
     {
         return $this->wrapper->query()->retrieve(
-            'job_id',
+            "job_id",
             $this->refinery->byTrying([
                 $this->refinery->kindlyTo()->int(),
                 $this->refinery->always(null)

@@ -50,7 +50,7 @@ class FileAttachment implements Attachment
 
     public static function fromBase64String(string $base64, string $name): self
     {
-        $tmp = tempnam(sys_get_temp_dir(), 'file_');
+        $tmp = tempnam(sys_get_temp_dir(), "file_");
         file_put_contents($tmp, base64_decode($base64));
         return new self($tmp, $name);
     }

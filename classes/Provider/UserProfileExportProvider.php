@@ -32,21 +32,21 @@ class UserProfileExportProvider extends PreparedExportProvider
 {
     public static function getProviderId(): string
     {
-        return 'user_profile';
+        return "user_profile";
     }
 
     public static function getProviderName(ilLanguage $lng): string
     {
-        return $lng->txt('userdata');
+        return $lng->txt("userdata");
     }
 
     public function export(): ExportGroup
     {
         $this->logger->info("Starting user profile export for user " . $this->export_request->getTargetUserId());
-        $this->lng->loadLanguageModule('buddysystem');
-        $this->lng->loadLanguageModule('chatroom');
-        $this->lng->loadLanguageModule('awrn');
-        $this->lng->loadLanguageModule('style');
+        $this->lng->loadLanguageModule("buddysystem");
+        $this->lng->loadLanguageModule("chatroom");
+        $this->lng->loadLanguageModule("awrn");
+        $this->lng->loadLanguageModule("style");
 
         $user = new ilObjUser($this->export_request->getTargetUserId());
 
@@ -66,26 +66,26 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     private function createSystemGroup(ilObjUser $user): ExportGroup
     {
-        $system_group = $this->createGroup($this->lng->txt('system_information'));
+        $system_group = $this->createGroup($this->lng->txt("system_information"));
         $system_group->addStringAttribute(
-            $this->lng->txt('login'),
+            $this->lng->txt("login"),
             $user->getLogin()
         );
         $system_group->addLanguageAttribute(
-            $this->lng->txt('language'),
+            $this->lng->txt("language"),
             ilLanguageFactory::_getLanguage($user->getLanguage())
         );
         $system_group->addDateAttribute(
-            $this->lng->txt('create_date'),
+            $this->lng->txt("create_date"),
             ExportDateTime::fromSystemTimezone($user->getCreateDate()),
         );
         $system_group->addDateAttribute(
-            $this->lng->txt('last_login'),
+            $this->lng->txt("last_login"),
             ExportDateTime::fromSystemTimezone($user->getLastLogin()),
         );
         $system_group->addStringAttribute(
-            $this->lng->txt('active'),
-            $user->getActive() ? $this->lng->txt('active') : $this->lng->txt('inactive')
+            $this->lng->txt("active"),
+            $user->getActive() ? $this->lng->txt("active") : $this->lng->txt("inactive")
         );
 
         return $system_group;
@@ -93,43 +93,43 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     private function createPersonalDataGroup(ilObjUser $user): ExportGroup
     {
-        $personal_data = $this->createGroup($this->lng->txt('personal_data'));
+        $personal_data = $this->createGroup($this->lng->txt("personal_data"));
         $img_path = ilObjUser::_getPersonalPicturePath(
             $user->getId(),
-            'small',
+            "small",
             true,
             true
         );
 
         $this->logger->info(sprintf("Processing personal picture from path %s", $img_path));
 
-        if (str_starts_with($img_path, 'data:image')) {
+        if (str_starts_with($img_path, "data:image")) {
             $attachment = ImageAttachment::fromBase64String(
-                explode(',', $img_path, 2)[1],
-                $this->lng->txt('personal_picture')
+                explode(",", $img_path, 2)[1],
+                $this->lng->txt("personal_picture")
             );
         } else {
             $attachment = ImageAttachment::fromFilePath(
                 $img_path,
-                $this->lng->txt('personal_picture')
+                $this->lng->txt("personal_picture")
             );
         }
 
         $personal_data->addImageAttachment($attachment);
         $personal_data->addStringAttribute(
-            $this->lng->txt('firstname'),
+            $this->lng->txt("firstname"),
             $user->getFirstname()
         );
         $personal_data->addStringAttribute(
-            $this->lng->txt('lastname'),
+            $this->lng->txt("lastname"),
             $user->getLastname()
         );
         $personal_data->addStringAttribute(
-            $this->lng->txt('gender'),
+            $this->lng->txt("gender"),
             $user->getGender()
         );
         $personal_data->addStringAttribute(
-            $this->lng->txt('birthday'),
+            $this->lng->txt("birthday"),
             (string) $user->getBirthday()
         );
 
@@ -138,45 +138,45 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     private function createContactGroup(ilObjUser $user): ExportGroup
     {
-        $contact_group = $this->createGroup($this->lng->txt('contact_data'));
+        $contact_group = $this->createGroup($this->lng->txt("contact_data"));
         $contact_group->addStringAttribute(
-            $this->lng->txt('email'),
+            $this->lng->txt("email"),
             $user->getEmail()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('institution'),
+            $this->lng->txt("institution"),
             $user->getInstitution()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('department'),
+            $this->lng->txt("department"),
             $user->getDepartment()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('street'),
+            $this->lng->txt("street"),
             $user->getStreet()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('city'),
+            $this->lng->txt("city"),
             $user->getCity()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('zipcode'),
+            $this->lng->txt("zipcode"),
             $user->getZipCode()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('country'),
+            $this->lng->txt("country"),
             $user->getCountry()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('phone_home'),
+            $this->lng->txt("phone_home"),
             $user->getPhoneHome()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('phone_mobile'),
+            $this->lng->txt("phone_mobile"),
             $user->getPhoneMobile()
         );
         $contact_group->addStringAttribute(
-            $this->lng->txt('phone_office'),
+            $this->lng->txt("phone_office"),
             $user->getPhoneOffice()
         );
 
@@ -190,13 +190,13 @@ class UserProfileExportProvider extends PreparedExportProvider
         $this->logger->info(sprintf("Processing %d user preferences", count($user_preferences)));
 
         $user_fields = (new ilUserProfileDefaultFields())->getDefaultProfileFields();
-        $preferences_group = $this->createGroup($this->lng->txt('preferences'));
+        $preferences_group = $this->createGroup($this->lng->txt("preferences"));
         foreach ($user_preferences as $key => $value) {
             if (!isset($user_fields[$key])) {
                 continue;
             }
             $info = $user_fields[$key];
-            $lang_var = $info['lang_var'] ?? $key;
+            $lang_var = $info["lang_var"] ?? $key;
             $preferences_group->addStringAttribute(
                 $this->lng->txt($lang_var),
                 $value
@@ -204,17 +204,17 @@ class UserProfileExportProvider extends PreparedExportProvider
             unset($user_preferences[$key]);
         }
 
-        if (isset($user_preferences['skin'])) {
+        if (isset($user_preferences["skin"])) {
             $preferences_group->addStringAttribute(
-                $this->lng->txt('skin'),
-                $user_preferences['skin']
+                $this->lng->txt("skin"),
+                $user_preferences["skin"]
             );
         }
 
-        if (isset($user_preferences['style'])) {
+        if (isset($user_preferences["style"])) {
             $preferences_group->addStringAttribute(
-                $this->lng->txt('style'),
-                $user_preferences['style']
+                $this->lng->txt("style"),
+                $user_preferences["style"]
             );
         }
 
@@ -223,16 +223,16 @@ class UserProfileExportProvider extends PreparedExportProvider
 
     private function createAddInfoGroup(ilObjUser $user): ExportGroup
     {
-        $additional_info_group = $this->createGroup($this->lng->txt('further_informations'));
+        $additional_info_group = $this->createGroup($this->lng->txt("further_informations"));
         $udf_data = $user->getUserDefinedData();
 
         $this->logger->info(sprintf("Processing %d user defined fields", count($udf_data)));
 
         foreach ($udf_data as $key => $value) {
-            $field_id = (int) str_replace('f_', '', $key);
+            $field_id = (int) str_replace("f_", "", $key);
             $field = ilUserDefinedFields::_getInstance()->getDefinition($field_id);
             $additional_info_group->addStringAttribute(
-                $field['field_name'],
+                $field["field_name"],
                 $value
             );
         }

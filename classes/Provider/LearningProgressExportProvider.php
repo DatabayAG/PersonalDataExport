@@ -30,20 +30,20 @@ class LearningProgressExportProvider extends PreparedExportProvider
 {
     public static function getProviderId(): string
     {
-        return 'learning_progress';
+        return "learning_progress";
     }
 
     public static function getProviderName(ilLanguage $lng): string
     {
-        return $lng->txt('learning_progress');
+        return $lng->txt("learning_progress");
     }
 
     public function export(): ExportGroup
     {
         $this->logger->info("Starting learning progress export for user " . $this->export_request->getTargetUserId());
-        $this->lng->loadLanguageModule('exercise');
-        $this->lng->loadLanguageModule('assessment');
-        $this->lng->loadLanguageModule('trac');
+        $this->lng->loadLanguageModule("exercise");
+        $this->lng->loadLanguageModule("assessment");
+        $this->lng->loadLanguageModule("trac");
 
         $group = $this->createGroup(self::getProviderName($this->lng));
 
@@ -59,28 +59,28 @@ class LearningProgressExportProvider extends PreparedExportProvider
             [ilDBConstants::T_INTEGER, ilDBConstants::T_TEXT, ilDBConstants::T_TEXT],
             [
                 $this->export_request->getTargetUserId(),
-                $this->export_request->getDateStart()->format('Y-m-d H:i:s'),
-                $this->export_request->getDateEnd()->format('Y-m-d H:i:s')
+                $this->export_request->getDateStart()->format("Y-m-d H:i:s"),
+                $this->export_request->getDateEnd()->format("Y-m-d H:i:s")
             ]
         );
 
-        $status_label = $this->lng->txt('exc_status');
-        $mark_label = $this->lng->txt('exc_mark');
-        $percentage_label = $this->lng->txt('percentage');
-        $changed_label = $this->lng->txt('last_change');
+        $status_label = $this->lng->txt("exc_status");
+        $mark_label = $this->lng->txt("exc_mark");
+        $percentage_label = $this->lng->txt("percentage");
+        $changed_label = $this->lng->txt("last_change");
 
         while ($row = $res->fetchAssoc()) {
-            $row['title'] = $row['title'] ?? $this->lng->txt('deleted');
-            $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row['obj_id'], $row['title']));
-            $obj_group = $this->createGroup($row['title']);
-            $obj_group->addAttribute(new ExportStringAttribute($status_label, ilLearningProgressBaseGUI::_getStatusText((int) $row['status'], $this->lng)));
-            if ($row['mark']) {
-                $obj_group->addAttribute(new ExportStringAttribute($mark_label, $row['mark']));
+            $row["title"] = $row["title"] ?? $this->lng->txt("deleted");
+            $this->logger->info(sprintf("Processing learning progress for object %d (%s)", $row["obj_id"], $row["title"]));
+            $obj_group = $this->createGroup($row["title"]);
+            $obj_group->addAttribute(new ExportStringAttribute($status_label, ilLearningProgressBaseGUI::_getStatusText((int) $row["status"], $this->lng)));
+            if ($row["mark"]) {
+                $obj_group->addAttribute(new ExportStringAttribute($mark_label, $row["mark"]));
             }
-            $obj_group->addAttribute(new ExportStringAttribute($percentage_label, "{$row['percentage']} %"));
+            $obj_group->addAttribute(new ExportStringAttribute($percentage_label, "{$row["percentage"]} %"));
 
-            if ($row['status_changed']) {
-                $status_changed_date = ExportDateTime::fromSystemTimezone($row['status_changed']);
+            if ($row["status_changed"]) {
+                $status_changed_date = ExportDateTime::fromSystemTimezone($row["status_changed"]);
                 if ($status_changed_date) {
                     $obj_group->addDateAttribute($changed_label, $status_changed_date);
                 }

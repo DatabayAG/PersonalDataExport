@@ -4,7 +4,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Enum;
 
 enum ExportLanguage: string
 {
-    case SUBJECT = 'subject_lang';
-    case INITIATOR = 'initiator_lang';
-    case CUSTOM = 'custom';
+    case SUBJECT = "subject_lang";
+    case INITIATOR = "initiator_lang";
+    case CUSTOM = "custom";
 }

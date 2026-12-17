@@ -47,7 +47,7 @@ class ExportRequest
 
         $this->start_date = $job->getStartDate()
             ? (new DateTimeImmutable())->setTimestamp($job->getStartDate())
-            : new DateTimeImmutable('1970-01-01');
+            : new DateTimeImmutable("1970-01-01");
         $this->end_date = $job->getEndDate()
             ? (new DateTimeImmutable())->setTimestamp($job->getEndDate())
             : new DateTimeImmutable();
@@ -62,8 +62,8 @@ class ExportRequest
 
         switch ($job->getDateRepresentation()) {
             case ExportDateRepresentation::UTC->value:
-                $this->date_format = 'Y-m-d\TH:i:s\Z';
-                $this->timezone = 'UTC';
+                $this->date_format = "Y-m-d\TH:i:s\Z";
+                $this->timezone = "UTC";
                 break;
             case ExportDateRepresentation::INITIATOR->value:
                 $this->date_format = $this->initiator_user->getDateFormat()->toString();

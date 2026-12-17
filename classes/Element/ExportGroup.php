@@ -47,7 +47,7 @@ class ExportGroup implements ExportElement
         return $this;
     }
 
-    public function addHeading(?string $title = ''): self
+    public function addHeading(?string $title = ""): self
     {
         $this->attributes[] = new ExportDivider($title);
         return $this;
@@ -67,7 +67,7 @@ class ExportGroup implements ExportElement
 
     public function addStringAttribute(string $key, string $value): self
     {
-        if ($value !== '') {
+        if ($value !== "") {
             $this->attributes[] = new ExportStringAttribute($key, $value);
         }
         return $this;

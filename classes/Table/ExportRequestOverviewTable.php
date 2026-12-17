@@ -102,11 +102,11 @@ class ExportRequestOverviewTable implements DataRetrieval
             $ui_filter_data,
             $range,
             match ($order_field) {
-                'status' => 'status',
-                'finished_at' => 'finished_at',
-                'initiator' => 'initiator_usr_id',
-                'subject' => 'subject_usr_id',
-                default => 'created_at'
+                "status" => "status",
+                "finished_at" => "finished_at",
+                "initiator" => "initiator_usr_id",
+                "subject" => "subject_usr_id",
+                default => "created_at"
             },
             $order_direction
         ));
@@ -124,7 +124,7 @@ class ExportRequestOverviewTable implements DataRetrieval
                     ->setTimezone($this->user_timezone);
             }
 
-            yield $row_builder->buildDataRow((string) $row['id'], $row);
+            yield $row_builder->buildDataRow((string) $row["id"], $row);
         }
     }
 
@@ -158,15 +158,15 @@ class ExportRequestOverviewTable implements DataRetrieval
             ]
         ];
 
-        if (isset($filter_data['status']) && trim($filter_data['status']) !== '') {
-            $mapped_filter_data['status'] = $filter_data['status'];
+        if (isset($filter_data["status"]) && trim($filter_data["status"]) !== "") {
+            $mapped_filter_data["status"] = $filter_data["status"];
         }
-        if (isset($filter_data['initiator']) && trim($filter_data['initiator']) !== '') {
-            $mapped_filter_data['initiator_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['initiator']);
+        if (isset($filter_data["initiator"]) && trim($filter_data["initiator"]) !== "") {
+            $mapped_filter_data["initiator_usr_id"] = ilObjUser::getUserIdByLogin($filter_data["initiator"]);
         }
 
-        if (isset($filter_data['subject']) && trim($filter_data['subject']) !== '') {
-            $mapped_filter_data['subject_usr_id'] = ilObjUser::getUserIdByLogin($filter_data['subject']);
+        if (isset($filter_data["subject"]) && trim($filter_data["subject"]) !== "") {
+            $mapped_filter_data["subject_usr_id"] = ilObjUser::getUserIdByLogin($filter_data["subject"]);
         }
 
         $created_at_from = null;
@@ -224,16 +224,16 @@ class ExportRequestOverviewTable implements DataRetrieval
     {
         return $this->ui_service->filter()->standard(
             "pdat_exp_filter",
-            $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'list'),
+            $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "list"),
             [
-                'status' => $this->ui_factory->input()->field()->select(
-                    $this->plugin->txt('pdat_exp_filter_status'),
+                "status" => $this->ui_factory->input()->field()->select(
+                    $this->plugin->txt("pdat_exp_filter_status"),
                     JobStatus::getStatusesWithLabel()
                 ),
-                'initiator' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_initiator')),
-                'subject' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_subject')),
-                'created_at_from' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_from')),
-                'created_at_to' => $this->ui_factory->input()->field()->text($this->plugin->txt('pdat_exp_filter_created_at_to')),
+                "initiator" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_initiator")),
+                "subject" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_subject")),
+                "created_at_from" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_created_at_from")),
+                "created_at_to" => $this->ui_factory->input()->field()->text($this->plugin->txt("pdat_exp_filter_created_at_to")),
             ],
             [true, true, true, true, true],
             true,
@@ -252,36 +252,36 @@ class ExportRequestOverviewTable implements DataRetrieval
         }
 
         return $ui_table->data(
-            $this->plugin->txt('pdat_exp_exports'),
+            $this->plugin->txt("pdat_exp_exports"),
             [
-                'created_at' => $ui_table->column()->date($this->plugin->txt('pdat_exp_created_at'), $date_format)
+                "created_at" => $ui_table->column()->date($this->plugin->txt("pdat_exp_created_at"), $date_format)
                     ->withIsSortable(true),
-                'finished_at' => $ui_table->column()->date($this->plugin->txt('pdat_exp_finished_at'), $date_format)
+                "finished_at" => $ui_table->column()->date($this->plugin->txt("pdat_exp_finished_at"), $date_format)
                     ->withIsSortable(true),
-                'status' => $ui_table->column()->text($this->plugin->txt('pdat_exp_status'))
+                "status" => $ui_table->column()->text($this->plugin->txt("pdat_exp_status"))
                     ->withIsSortable(false),
-                'initiator' => $ui_table->column()->text($this->plugin->txt('pdat_exp_initiator'))
+                "initiator" => $ui_table->column()->text($this->plugin->txt("pdat_exp_initiator"))
                     ->withIsSortable(true),
-                'subject' => $ui_table->column()->text($this->plugin->txt('pdat_exp_subject'))
+                "subject" => $ui_table->column()->text($this->plugin->txt("pdat_exp_subject"))
                     ->withIsSortable(true),
-                'format' => $ui_table->column()->text($this->plugin->txt('pdat_exp_format'))
+                "format" => $ui_table->column()->text($this->plugin->txt("pdat_exp_format"))
                     ->withIsSortable(false),
-                'file_size' => $ui_table->column()->text($this->plugin->txt('pdat_exp_file_size'))
+                "file_size" => $ui_table->column()->text($this->plugin->txt("pdat_exp_file_size"))
                     ->withIsSortable(true),
-                'actions' => $ui_table->column()->text($this->plugin->txt('pdat_exp_actions'))
+                "actions" => $ui_table->column()->text($this->plugin->txt("pdat_exp_actions"))
                     ->withIsSortable(false),
             ],
             $this
         )
             ->withRange(new Range(0, 11))
-            ->withOrder(new Order('created_at', Order::DESC))
+            ->withOrder(new Order("created_at", Order::DESC))
             ->withId("ExportRequestOverviewTable")
             ->withRequest($this->request)
             ->withActions([
-                'multiDelete' => $this->buildTableAction(
-                    $this->plugin->txt('pdat_exp_multi_delete'),
-                    'multiDelete',
-                    'multiDelete',
+                "multiDelete" => $this->buildTableAction(
+                    $this->plugin->txt("pdat_exp_multi_delete"),
+                    "multiDelete",
+                    "multiDelete",
                     TableActionType::MULTI
                 )
             ]);
@@ -300,52 +300,52 @@ class ExportRequestOverviewTable implements DataRetrieval
             $initiator = new ilObjUser($export_job->getInitiatorId());
             $subject = new ilObjUser($export_job->getSubjectId());
 
-            $this->ctrl->setParameterByClass(ilPersonalDataExportConfigGUI::class, 'job_id', (string) $export_job->getId());
+            $this->ctrl->setParameterByClass(ilPersonalDataExportConfigGUI::class, "job_id", (string) $export_job->getId());
 
             $delete_modal = $this->ui_factory->modal()->roundtrip(
-                $this->plugin->txt('pdat_exp_delete'),
-                [$this->ui_factory->messageBox()->info($this->plugin->txt('pdat_exp_confirm_delete'))]
+                $this->plugin->txt("pdat_exp_delete"),
+                [$this->ui_factory->messageBox()->info($this->plugin->txt("pdat_exp_confirm_delete"))]
             )->withActionButtons([
                 $this->ui_factory->button()->primary(
-                    $this->plugin->txt('pdat_exp_delete'),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'delete')
+                    $this->plugin->txt("pdat_exp_delete"),
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "delete")
                 )
             ]);
 
             $action_items = [];
             if ($export_job->getStatus() === JobStatus::FINISHED) {
                 $action_items[] = $this->ui_factory->link()->standard(
-                    $this->plugin->txt('pdat_exp_download'),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'download')
+                    $this->plugin->txt("pdat_exp_download"),
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "download")
                 );
                 $action_items[] = $this->ui_factory->link()->standard(
-                    $this->plugin->txt('pdat_exp_mail'),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, 'mail')
+                    $this->plugin->txt("pdat_exp_mail"),
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "mail")
                 );
             }
             $action_items[] = $this->ui_factory->button()
-                ->shy($this->plugin->txt('pdat_exp_delete'), '#')
+                ->shy($this->plugin->txt("pdat_exp_delete"), "#")
                 ->withOnClick($delete_modal->getShowSignal());
 
             $actions = $this->ui_factory->dropdown()->standard($action_items);
 
             $file_path = $export_job->getFilePath();
             if (!$file_path || !file_exists($file_path)) {
-                $file_size = '-';
+                $file_size = "-";
             } else {
                 $file_size = ilUtil::formatSize(filesize($file_path));
             }
 
             $table_rows[] = [
-                'id' => $export_job->getId(),
-                'created_at' => $export_job->getCreatedAt(),
-                'finished_at' => $export_job->getFinishedAt(),
-                'status' => $export_job->getStatus()->getTranslation(),
-                'initiator' => $initiator->getLogin(),
-                'subject' => $subject->getLogin(),
-                'format' => $export_job->getFormat(),
-                'file_size' => $file_size,
-                'actions' => $this->ui_renderer->render([$actions, $delete_modal]),
+                "id" => $export_job->getId(),
+                "created_at" => $export_job->getCreatedAt(),
+                "finished_at" => $export_job->getFinishedAt(),
+                "status" => $export_job->getStatus()->getTranslation(),
+                "initiator" => $initiator->getLogin(),
+                "subject" => $subject->getLogin(),
+                "format" => $export_job->getFormat(),
+                "file_size" => $file_size,
+                "actions" => $this->ui_renderer->render([$actions, $delete_modal]),
             ];
         }
 

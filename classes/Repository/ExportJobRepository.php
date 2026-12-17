@@ -27,7 +27,7 @@ use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 
 class ExportJobRepository
 {
-    public const TABLE_NAME = 'pdat_exp_jobs';
+    public const TABLE_NAME = "pdat_exp_jobs";
     private ilDBInterface $db;
 
     public function __construct(?ilDBInterface $db = null)
@@ -39,19 +39,19 @@ class ExportJobRepository
     {
         $id = $this->db->nextId(self::TABLE_NAME);
         $this->db->insert(self::TABLE_NAME, [
-            'id' => [ilDBConstants::T_INTEGER, $id],
-            'initiator_usr_id' => [ilDBConstants::T_INTEGER, $export_job->getInitiatorId()],
-            'subject_usr_id' => [ilDBConstants::T_INTEGER, $export_job->getSubjectId()],
-            'status' => [ilDBConstants::T_TEXT, $export_job->getStatus()->value],
-            'format' => [ilDBConstants::T_TEXT, $export_job->getFormat()],
-            'created_at' => [ilDBConstants::T_INTEGER, $export_job->getCreatedAt()],
-            'finished_at' => [ilDBConstants::T_INTEGER, $export_job->getFinishedAt()],
-            'file_path' => [ilDBConstants::T_TEXT, $export_job->getFilePath()],
-            'start_date' => [ilDBConstants::T_INTEGER, $export_job->getStartDate()],
-            'end_date' => [ilDBConstants::T_INTEGER, $export_job->getEndDate()],
-            'providers' => [ilDBConstants::T_TEXT, json_encode($export_job->getProviders(), JSON_THROW_ON_ERROR)],
-            'language' => [ilDBConstants::T_TEXT, $export_job->getLanguage()],
-            'date_representation' => [ilDBConstants::T_TEXT, $export_job->getDateRepresentation()],
+            "id" => [ilDBConstants::T_INTEGER, $id],
+            "initiator_usr_id" => [ilDBConstants::T_INTEGER, $export_job->getInitiatorId()],
+            "subject_usr_id" => [ilDBConstants::T_INTEGER, $export_job->getSubjectId()],
+            "status" => [ilDBConstants::T_TEXT, $export_job->getStatus()->value],
+            "format" => [ilDBConstants::T_TEXT, $export_job->getFormat()],
+            "created_at" => [ilDBConstants::T_INTEGER, $export_job->getCreatedAt()],
+            "finished_at" => [ilDBConstants::T_INTEGER, $export_job->getFinishedAt()],
+            "file_path" => [ilDBConstants::T_TEXT, $export_job->getFilePath()],
+            "start_date" => [ilDBConstants::T_INTEGER, $export_job->getStartDate()],
+            "end_date" => [ilDBConstants::T_INTEGER, $export_job->getEndDate()],
+            "providers" => [ilDBConstants::T_TEXT, json_encode($export_job->getProviders(), JSON_THROW_ON_ERROR)],
+            "language" => [ilDBConstants::T_TEXT, $export_job->getLanguage()],
+            "date_representation" => [ilDBConstants::T_TEXT, $export_job->getDateRepresentation()],
         ]);
 
         return $id;
@@ -72,7 +72,7 @@ class ExportJobRepository
     public function findAll(
         array $filter = [],
         ?Range $range = null,
-        string $order_column = 'created_at',
+        string $order_column = "created_at",
         string $order_direction = "DESC"
     ): array {
         $sql_filters = $this->buildSqlFilters($filter);
@@ -84,7 +84,7 @@ class ExportJobRepository
         $result = $this->db->query(
             "SELECT * FROM " . self::TABLE_NAME
             . ($sql_filters !== [] ? " WHERE " . implode(" AND ", $sql_filters) : "")
-            . " ORDER BY $order_column " . (strtoupper($order_direction) === 'ASC' ? 'ASC' : 'DESC')
+            . " ORDER BY $order_column " . (strtoupper($order_direction) === "ASC" ? "ASC" : "DESC")
         );
 
         $rows = [];
@@ -116,7 +116,7 @@ class ExportJobRepository
         );
         $row = $this->db->fetchAssoc($result);
 
-        return (int) $row['cnt'];
+        return (int) $row["cnt"];
     }
 
     /**
@@ -192,19 +192,19 @@ class ExportJobRepository
     private function map(array $row): ExportJob
     {
         return new ExportJob(
-            (int) $row['id'],
-            (int) $row['initiator_usr_id'],
-            (int) $row['subject_usr_id'],
-            JobStatus::tryFrom($row['status']) ?? JobStatus::FAILED,
-            (string) $row['format'],
-            (int) $row['created_at'],
-            (int) $row['finished_at'],
-            (string) $row['file_path'],
-            isset($row['start_date']) ? (int) $row['start_date'] : null,
-            isset($row['end_date']) ? (int) $row['end_date'] : null,
-            isset($row['providers']) ? json_decode($row['providers'], true, 512, JSON_THROW_ON_ERROR) : [],
-            $row['language'] ?? null,
-            $row['date_representation'] ?? null
+            (int) $row["id"],
+            (int) $row["initiator_usr_id"],
+            (int) $row["subject_usr_id"],
+            JobStatus::tryFrom($row["status"]) ?? JobStatus::FAILED,
+            (string) $row["format"],
+            (int) $row["created_at"],
+            (int) $row["finished_at"],
+            (string) $row["file_path"],
+            isset($row["start_date"]) ? (int) $row["start_date"] : null,
+            isset($row["end_date"]) ? (int) $row["end_date"] : null,
+            isset($row["providers"]) ? json_decode($row["providers"], true, 512, JSON_THROW_ON_ERROR) : [],
+            $row["language"] ?? null,
+            $row["date_representation"] ?? null
         );
     }
 
@@ -238,33 +238,33 @@ class ExportJobRepository
     public function updateJobStatus(ExportJob $job): void
     {
         $this->db->update(self::TABLE_NAME, [
-            'status' => [ilDBConstants::T_TEXT, $job->getStatus()->value],
-            'finished_at' => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
-            'file_path' => [ilDBConstants::T_TEXT, $job->getFilePath()],
-            'language' => [ilDBConstants::T_TEXT, $job->getLanguage()],
-            'date_representation' => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
+            "status" => [ilDBConstants::T_TEXT, $job->getStatus()->value],
+            "finished_at" => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
+            "file_path" => [ilDBConstants::T_TEXT, $job->getFilePath()],
+            "language" => [ilDBConstants::T_TEXT, $job->getLanguage()],
+            "date_representation" => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
         ], [
-            'id' => [ilDBConstants::T_INTEGER, $job->getId()]
+            "id" => [ilDBConstants::T_INTEGER, $job->getId()]
         ]);
     }
 
     public function update(ExportJob $job): void
     {
         $this->db->update(self::TABLE_NAME, [
-            'initiator_usr_id' => [ilDBConstants::T_INTEGER, $job->getInitiatorId()],
-            'subject_usr_id' => [ilDBConstants::T_INTEGER, $job->getSubjectId()],
-            'status' => [ilDBConstants::T_TEXT, $job->getStatus()->value],
-            'format' => [ilDBConstants::T_TEXT, $job->getFormat()],
-            'created_at' => [ilDBConstants::T_INTEGER, $job->getCreatedAt()],
-            'finished_at' => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
-            'file_path' => [ilDBConstants::T_TEXT, $job->getFilePath()],
-            'start_date' => [ilDBConstants::T_INTEGER, $job->getStartDate()],
-            'end_date' => [ilDBConstants::T_INTEGER, $job->getEndDate()],
-            'providers' => [ilDBConstants::T_TEXT, json_encode($job->getProviders(), JSON_THROW_ON_ERROR)],
-            'language' => [ilDBConstants::T_TEXT, $job->getLanguage()],
-            'date_representation' => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
+            "initiator_usr_id" => [ilDBConstants::T_INTEGER, $job->getInitiatorId()],
+            "subject_usr_id" => [ilDBConstants::T_INTEGER, $job->getSubjectId()],
+            "status" => [ilDBConstants::T_TEXT, $job->getStatus()->value],
+            "format" => [ilDBConstants::T_TEXT, $job->getFormat()],
+            "created_at" => [ilDBConstants::T_INTEGER, $job->getCreatedAt()],
+            "finished_at" => [ilDBConstants::T_INTEGER, $job->getFinishedAt()],
+            "file_path" => [ilDBConstants::T_TEXT, $job->getFilePath()],
+            "start_date" => [ilDBConstants::T_INTEGER, $job->getStartDate()],
+            "end_date" => [ilDBConstants::T_INTEGER, $job->getEndDate()],
+            "providers" => [ilDBConstants::T_TEXT, json_encode($job->getProviders(), JSON_THROW_ON_ERROR)],
+            "language" => [ilDBConstants::T_TEXT, $job->getLanguage()],
+            "date_representation" => [ilDBConstants::T_TEXT, $job->getDateRepresentation()],
         ], [
-            'id' => [ilDBConstants::T_INTEGER, $job->getId()]
+            "id" => [ilDBConstants::T_INTEGER, $job->getId()]
         ]);
     }
 
@@ -293,7 +293,7 @@ class ExportJobRepository
     public function findOlderThan(int $timestamp): array
     {
         $result = $this->db->queryF(
-            'SELECT * FROM ' . self::TABLE_NAME . ' WHERE created_at < %s',
+            "SELECT * FROM " . self::TABLE_NAME . " WHERE created_at < %s",
             [ilDBConstants::T_INTEGER],
             [$timestamp]
         );

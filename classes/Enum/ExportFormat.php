@@ -20,6 +20,6 @@ namespace ILIAS\Plugin\PersonalDataExport\Enum;
 
 enum ExportFormat: string
 {
-    case HTML = 'html';
-    case JSON = 'json';
+    case HTML = "html";
+    case JSON = "json";
 }

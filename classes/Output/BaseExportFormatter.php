@@ -44,7 +44,7 @@ abstract class BaseExportFormatter implements ExportFormatter
 
     protected function getUniqueDirName(string $name, array &$used_names): string
     {
-        $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
+        $sanitized = preg_replace("/[^a-zA-Z0-9_\-]/", "_", $name);
         $candidate = $sanitized;
         $count = 1;
         while (in_array($candidate, $used_names, true)) {
@@ -62,15 +62,15 @@ abstract class BaseExportFormatter implements ExportFormatter
         $start = $this->exp_job->getStartDate();
         $end = $this->exp_job->getEndDate();
         if (!$start && !$end) {
-            $date_range_str = $this->plugin->translate('pdat_exp_timespan_complete', $lng);
+            $date_range_str = $this->plugin->translate("pdat_exp_timespan_complete", $lng);
         } else {
-            $start_date = $start ? date($this->exp_req->getDateFormat(), $start) : $this->plugin->translate('pdat_exp_timespan_begin', $lng);
+            $start_date = $start ? date($this->exp_req->getDateFormat(), $start) : $this->plugin->translate("pdat_exp_timespan_begin", $lng);
             $end_date = $end ? date($this->exp_req->getDateFormat(), $end) : date($this->exp_req->getDateFormat());
             $date_range_str = sprintf(
-                '%s %s %s %s',
-                $this->plugin->translate('pdat_exp_timespan_from', $lng),
+                "%s %s %s %s",
+                $this->plugin->translate("pdat_exp_timespan_from", $lng),
                 $start_date,
-                $this->plugin->translate('pdat_exp_timespan_until', $lng),
+                $this->plugin->translate("pdat_exp_timespan_until", $lng),
                 $end_date
             );
         }
@@ -79,25 +79,25 @@ abstract class BaseExportFormatter implements ExportFormatter
 
     protected function createZip(string $zip_file, string $source_dir): void
     {
-        $this->logger->info(sprintf("Creating zip file %s from directory %s", $zip_file, $source_dir));
+        $this->logger->info("Creating zip file '$zip_file' from directory '$source_dir'");
         $zip = new ZipArchive();
 
         if ($zip->open($zip_file, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             $this->addRecursiveToZip($source_dir, $zip, "");
 
             $zip->close();
-            $this->logger->info(sprintf("Zip file %s created successfully", $zip_file));
+            $this->logger->info("Zip file '$zip_file' created successfully");
         } else {
-            $this->logger->error(sprintf("Could not create zip file %s", $zip_file));
+            $this->logger->error("Could not create zip file '$zip_file'");
         }
     }
 
     protected function addRecursiveToZip(string $dir, ZipArchive $zip, string $zip_path): void
     {
-        $this->logger->info(sprintf("Recursively adding directory %s to zip at path '%s'", $dir, $zip_path));
+        $this->logger->info("Recursively adding directory '$dir' to zip at path '$zip_path'");
         $handle = opendir($dir);
         if (!$handle) {
-            $this->logger->error(sprintf("Could not open directory %s", $dir));
+            $this->logger->error("Could not open directory '$dir'");
             return;
         }
 

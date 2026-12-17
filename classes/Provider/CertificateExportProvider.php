@@ -35,12 +35,12 @@ class CertificateExportProvider extends PreparedExportProvider
 {
     public static function getProviderId(): string
     {
-        return 'certificate';
+        return "certificate";
     }
 
     public static function getProviderName(ilLanguage $lng): string
     {
-        return $lng->txt('certificates');
+        return $lng->txt("certificates");
     }
 
     public function export(): ExportGroup
@@ -71,22 +71,22 @@ class CertificateExportProvider extends PreparedExportProvider
             $action = (new ilCertificatePdfAction(
                 $generator,
                 new ilCertificateUtilHelper(),
-                $this->lng->txt('error_creating_certificate_pdf')
+                $this->lng->txt("error_creating_certificate_pdf")
             )); // ->withLogger($this->logger) in ILIAS 10
 
             $cert_group = $this->createGroup($certificate->getObjectTitle());
 
             $cert_group->addAttribute(new ExportStringAttribute(
-                $this->lng->txt('title'),
+                $this->lng->txt("title"),
                 $certificate->getObjectTitle()
             ));
 
             $cert_group->addStringAttribute(
-                $pdat_exp_plugin->translate('pdat_exp_certificate_id', $this->lng),
+                $pdat_exp_plugin->translate("pdat_exp_certificate_id", $this->lng),
                 (string) $certificate->getUserCertificate()->getId()
             );
             $cert_group->addDateAttribute(
-                $this->lng->txt('issued_on'),
+                $this->lng->txt("issued_on"),
                 ExportDateTime::fromUnixTimestamp($certificate->getUserCertificate()->getAcquiredTimestamp()),
             );
 

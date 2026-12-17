@@ -29,7 +29,8 @@ use ILIAS\Plugin\PersonalDataExport\Setup\Database\UpdateSteps;
 
 final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin implements ilCronJobProvider
 {
-    public const ID = 'personal_data_export';
+    public const ID = "personal_data_export";
+
     private static ?self $instance = null;
     private static bool $initialized = false;
     private Container $dic;
@@ -54,25 +55,25 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         }
         self::$initialized = true;
 
-        $this->dic['plugin.pdat_exp.repository'] = static fn (Container $c) => new ExportJobRepository($c->database());
-        $this->dic['plugin.pdat_exp.logger'] = static fn (Container $c) => $c->logger()->otpl();
-        $this->dic['plugin.pdat_exp.provider_collector'] = static fn (Container $c) => new ProviderCollector(
-            $c['plugin.pdat_exp.logger'],
+        $this->dic["plugin.pdat_exp.repository"] = static fn (Container $c) => new ExportJobRepository($c->database());
+        $this->dic["plugin.pdat_exp.logger"] = static fn (Container $c) => $c->logger()->otpl();
+        $this->dic["plugin.pdat_exp.provider_collector"] = static fn (Container $c) => new ProviderCollector(
+            $c["plugin.pdat_exp.logger"],
             self::getInstance()
         );
-        $this->dic['plugin.pdat_exp.service'] = static fn (Container $c) => new ExportJobService(
+        $this->dic["plugin.pdat_exp.service"] = static fn (Container $c) => new ExportJobService(
             $c->ctrl(),
             $c->http()->wrapper(),
             $c->refinery(),
             $c->database(),
             $c->language(),
             $c->filesystem()->storage(),
-            $c['plugin.pdat_exp.logger'],
+            $c["plugin.pdat_exp.logger"],
             new DataFactory(),
             new Factory(new FormatBuilder()),
             self::getInstance(),
-            $c['plugin.pdat_exp.provider_collector'],
-            $c['plugin.pdat_exp.repository'],
+            $c["plugin.pdat_exp.provider_collector"],
+            $c["plugin.pdat_exp.repository"],
         );
     }
 
@@ -85,7 +86,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         global $DIC;
 
         /** @var ilComponentFactory $component_factory */
-        $component_factory = $DIC['component.factory'];
+        $component_factory = $DIC["component.factory"];
         self::$instance = $component_factory->getPlugin(self::ID);
         self::$instance->init();
 
@@ -120,7 +121,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     public function getPrefix(): string
     {
-        return 'ui_uihk_' . $this->getId();
+        return "ui_uihk_" . $this->getId();
     }
 
     public function loadLngModule(ilLanguage $lng): void
@@ -130,7 +131,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     public function translate(string $key, ilLanguage $lng): string
     {
-        return $lng->txt($this->getPrefix() . '_' . $key);
+        return $lng->txt($this->getPrefix() . "_" . $key);
     }
 
     public function install(): void

@@ -38,7 +38,7 @@ abstract class PreparedExportProvider implements ExportProvider
         protected ExportRequest $export_request
     ) {
         $this->lng = $this->export_request->getLanguage();
-        $this->lng->loadLanguageModule('meta');
+        $this->lng->loadLanguageModule("meta");
 
         $this->daf = new ExportDateAttributeFactory(
             $export_request->getDateFormat(),

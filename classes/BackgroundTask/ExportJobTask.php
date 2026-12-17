@@ -38,10 +38,10 @@ class ExportJobTask extends AbstractJob
         global $DIC;
 
         /** @var ExportJobService $service */
-        $service = $DIC['plugin.pdat_exp.service'];
+        $service = $DIC["plugin.pdat_exp.service"];
 
         /** @var ExportJobRepository $repository */
-        $repository = $DIC['plugin.pdat_exp.repository'];
+        $repository = $DIC["plugin.pdat_exp.repository"];
 
 
         $job = $repository->findById($job_id);

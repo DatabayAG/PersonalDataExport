@@ -34,7 +34,7 @@ class ExportJob
         private readonly string $format,
         private readonly int $created_at,
         private int $finished_at = 0,
-        private string $file_path = '',
+        private string $file_path = "",
         private ?int $start_date = null,
         private ?int $end_date = null,
         private array $providers = [],
