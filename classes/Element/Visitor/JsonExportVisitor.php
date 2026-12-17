@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
-use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
 use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
@@ -29,7 +28,10 @@ use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 
 class JsonExportVisitor implements ExportVisitor
 {
-    public function visitAttribute(ExportAttribute $attribute): mixed
+    /**
+     * @return array{key: string, value: array|string}
+     */
+    public function visitAttribute(ExportAttribute $attribute): array
     {
         return [
             'key' => $attribute->getKey(),
@@ -42,22 +44,22 @@ class JsonExportVisitor implements ExportVisitor
         return null;
     }
 
-    public function visitImageAttachment(ImageAttachment $attachment): mixed
+    public function visitImageAttachment(ImageAttachment $attachment): string
     {
         return $attachment->getName();
     }
 
-    public function visitPdfAttachment(PdfAttachment $attachment): mixed
+    public function visitPdfAttachment(PdfAttachment $attachment): string
     {
         return $attachment->getName();
     }
 
-    public function visitFileAttachment(FileAttachment $attachment): mixed
+    public function visitFileAttachment(FileAttachment $attachment): string
     {
         return $attachment->getName();
     }
 
-    public function visitBase64Attachment(Base64Attachment $attachment): mixed
+    public function visitBase64Attachment(Base64Attachment $attachment): string
     {
         return $attachment->getName();
     }

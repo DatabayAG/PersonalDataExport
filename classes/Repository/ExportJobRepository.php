@@ -64,8 +64,7 @@ class ExportJobRepository implements Repository
         ?array $filter = null,
         ?string $order_column = null,
         ?string $order_direction = null
-    ): array
-    {
+    ): array {
         $where = $this->buildWhere($filter);
 
         $order = "created_at DESC";

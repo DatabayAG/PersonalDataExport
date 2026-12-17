@@ -197,8 +197,7 @@ final class ExportTableDataRetrieval implements I\DataRetrieval
         Order $order,
         ?array $filter_data,
         ?array $additional_parameters
-    ): Generator
-    {
+    ): Generator {
         $records = $this->loadRecords($filter_data, $range, $order);
 
         foreach ($records as $rec) {

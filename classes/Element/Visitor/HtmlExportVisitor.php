@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
-use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
 use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
@@ -41,7 +40,7 @@ class HtmlExportVisitor implements ExportVisitor
     {
         $value = $attribute->getValue();
         if (is_array($value)) {
-            $value = json_encode($value);
+            $value = json_encode($value, JSON_THROW_ON_ERROR);
         }
         $this->tpl->setCurrentBlock('attribute_row');
         $this->tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));

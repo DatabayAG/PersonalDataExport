@@ -34,8 +34,7 @@ class ProviderCollector
     public function __construct(
         private readonly ilLogger $logger,
         private readonly ilPersonalDataExportPlugin $plugin
-    )
-    {
+    ) {
         $this->loadProviders();
     }
 

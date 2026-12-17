@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Setup\Database;
 
+use DateTime;
 use ilDatabaseUpdateSteps;
 use ilDBConstants;
 use ilDBInterface;
@@ -42,7 +43,7 @@ class UpdateSteps implements ilDatabaseUpdateSteps
     {
         $this->prepare($db);
 
-        $execution_log = new ilDBStepExecutionDB($this->db, fn() => new \DateTime());
+        $execution_log = new ilDBStepExecutionDB($this->db, fn () => new DateTime());
         $step_reader = new ilDBStepReader();
 
         $last_started_step = $execution_log->getLastStartedStep(self::class);

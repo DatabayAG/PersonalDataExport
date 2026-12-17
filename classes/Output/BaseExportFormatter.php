@@ -29,12 +29,12 @@ use ZipArchive;
 abstract class BaseExportFormatter implements ExportFormatter
 {
     public function __construct(
-        protected readonly Filesystem                 $fs,
-        protected readonly ilLogger                   $logger,
+        protected readonly Filesystem $fs,
+        protected readonly ilLogger $logger,
         protected readonly ilPersonalDataExportPlugin $plugin,
-        protected readonly ExportJob                  $exp_job,
-        protected readonly ExportRequest              $exp_req,
-        protected ?ilLanguage                         $lng = null
+        protected readonly ExportJob $exp_job,
+        protected readonly ExportRequest $exp_req,
+        protected ?ilLanguage $lng = null
     ) {
         if (!$this->lng) {
             $this->lng = $this->exp_req->getLanguage();
@@ -47,7 +47,7 @@ abstract class BaseExportFormatter implements ExportFormatter
         $sanitized = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $name);
         $candidate = $sanitized;
         $count = 1;
-        while (in_array($candidate, $used_names)) {
+        while (in_array($candidate, $used_names, true)) {
             $candidate = $sanitized . "_" . ++$count;
         }
         $used_names[] = $candidate;
