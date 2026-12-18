@@ -294,12 +294,22 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         /** @var ExportJobService $job_service */
         $job_service = $this->dic["plugin.pdat_exp.service"];
 
-        foreach ($ids as $id) {
-            $job = $this->export_job_repo->findById((int) $id);
-            if ($job === null) {
-                continue;
-            }
+        $jobs = [];
 
+        if ($ids === ["ALL_OBJECTS"]) {
+            $jobs = $this->export_job_repo->findAll();
+        } else {
+            foreach ($ids as $id) {
+                $job = $this->export_job_repo->findById((int) $id);
+                if ($job === null) {
+                    continue;
+                }
+
+                $jobs[] = $job;
+            }
+        }
+
+        foreach ($jobs as $job) {
             $job_service->deleteJob($job);
         }
 
