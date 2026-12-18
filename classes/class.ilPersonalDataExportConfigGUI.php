@@ -81,21 +81,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->export_job_repo = new ExportJobRepository($this->dic->database());
     }
 
-    public function performCommand(string $cmd): void
-    {
-        match ($cmd) {
-            "configure" => $this->list(),
-            "create" => $this->create(),
-            "save" => $this->save(),
-            "download" => $this->download(),
-            "mail" => $this->mail(),
-            "delete" => $this->delete(),
-            "multiDelete" => $this->multiDelete(),
-            default => $this->list(),
-        };
-    }
-
-    private function list(): void
+    public function list(): void
     {
         $this->toolbar->addComponent(
             $this->ui_factory->button()->standard(
@@ -109,7 +95,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->main_tpl->setContent($table->render());
     }
 
-    private function create(Standard $form = null): void
+    public function create(Standard $form = null): void
     {
         if ($form === null) {
             $form = $this->initExportForm();
@@ -199,7 +185,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirect($this, "list");
     }
 
-    private function download(): void
+    public function download(): void
     {
         $job_id = $this->retrieveJobId();
 
@@ -227,7 +213,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
     }
 
-    private function mail(): void
+    public function mail(): void
     {
         $export_job = $this->export_job_repo->findById($this->retrieveJobId());
 
@@ -274,7 +260,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectToURL("ilias.php?baseClass=ilMailGUI&type=search_res");
     }
 
-    private function delete(): void
+    public function delete(): void
     {
         $job_id = $this->retrieveJobId();
         $job = $this->export_job_repo->findById($job_id);
@@ -293,7 +279,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirect($this, "list");
     }
 
-    private function multiDelete(): void
+    public function multiDelete(): void
     {
         $request = $this->dic->http()->request();
         $query_params = $request->getQueryParams();
@@ -348,5 +334,22 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
                 $this->refinery->always(null)
             ])
         );
+    }
+
+    public function performCommand(string $cmd): void
+    {
+        $cmd = $cmd === "configure" ? $this->getDefaultCommand() : $cmd;
+
+        if (method_exists($this, $cmd) && (new ReflectionMethod($this, $cmd))->isPublic()) {
+            $this->{$cmd}();
+        } else {
+            $this->ui_util->sendFailure(sprintf($this->plugin->txt("general.cmd.notFound"), $cmd));
+            $this->plugin->redirectToHome();
+        }
+    }
+
+    protected function getDefaultCommand(): string
+    {
+        return "list";
     }
 }
