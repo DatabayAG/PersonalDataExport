@@ -156,6 +156,12 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         return true;
     }
 
+    public function redirectToHome(): never
+    {
+        $this->dic->ctrl()->redirectByClass("ilDashboardGUI", "show");
+        exit;
+    }
+
     public function assetsFile(PluginAsset $asset_type, string $file): string
     {
         return $this->getDirectory() . "/assets/" . $asset_type->value . "/" . $file;
