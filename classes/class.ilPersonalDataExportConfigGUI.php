@@ -22,6 +22,7 @@ use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Plugin\PersonalDataExport\BackgroundTask\ExportJobTask;
 use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
+use ILIAS\Plugin\PersonalDataExport\Enum\PluginConfigCommand;
 use ILIAS\Plugin\PersonalDataExport\Enum\Timespan;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
@@ -81,12 +82,18 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->export_job_repo = new ExportJobRepository($this->dic->database());
     }
 
-    public function list(): void
+    private function initExportForm(): Standard
+    {
+        $form_action = $this->ctrl->getFormAction($this, PluginConfigCommand::SAVE_CREATE_EXPORT_REQUEST->value);
+        return $this->form_builder->buildForm($form_action);
+    }
+
+    public function showExportRequests(): void
     {
         $this->toolbar->addComponent(
             $this->ui_factory->button()->standard(
                 $this->plugin->txt("export.create.title"),
-                $this->ctrl->getLinkTarget($this, "create")
+                $this->ctrl->getLinkTarget($this, PluginConfigCommand::SHOW_CREATE_EXPORT_REQUEST->value)
             )
         );
 
@@ -95,7 +102,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->main_tpl->setContent($table->render());
     }
 
-    public function create(Standard $form = null): void
+    public function showCreateExportRequest(Standard $form = null): void
     {
         if ($form === null) {
             $form = $this->initExportForm();
@@ -104,13 +111,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->main_tpl->setContent($this->ui_renderer->render($form));
     }
 
-    private function initExportForm(): Standard
-    {
-        $form_action = $this->ctrl->getFormAction($this, "save");
-        return $this->form_builder->buildForm($form_action);
-    }
-
-    public function save(): void
+    public function saveCreateExportRequest(): void
     {
         $form = $this->initExportForm();
         $request = $this->dic->http()->request();
@@ -118,7 +119,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $data = $form->getData();
 
         if (!$data) {
-            $this->create($form);
+            $this->showCreateExportRequest($form);
             return;
         }
 
@@ -126,7 +127,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $subject_id = ilObjUser::getUserIdByLogin($user_login);
         if ($subject_id === 0) {
             $this->ui_util->sendFailure("User '$user_login' not found");
-            $this->create($form);
+            $this->showCreateExportRequest($form);
             return;
         }
 
@@ -182,10 +183,10 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->triggerBackgroundTask($id);
 
         $this->ui_util->sendSuccess($this->plugin->txt("export.create.success"));
-        $this->ctrl->redirect($this, "list");
+        $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
     }
 
-    public function download(): void
+    public function downloadExportRequest(): void
     {
         $job_id = $this->retrieveJobId();
 
@@ -193,12 +194,12 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         if ($job === null) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.not_found"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         if ($job->getStatus() !== JobStatus::FINISHED) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.not_finished"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         $file_path = $job->getFilePath();
@@ -207,30 +208,30 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
         if (empty($file_path) || !file_exists($file_path) || strpos($file_path, $expected_prefix) !== 0) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.file_not_found"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         ilFileDelivery::deliverFileAttached($file_path, basename($file_path));
     }
 
-    public function mail(): void
+    public function mailExportRequest(): void
     {
         $export_job = $this->export_job_repo->findById($this->retrieveJobId());
 
         if (!$export_job) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.not_found"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         if ($export_job->getStatus() !== JobStatus::FINISHED) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.not_finished"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         $file_path = $export_job->getFilePath();
         if (empty($file_path) || !file_exists($file_path)) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.file_not_found"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         $subject_user = new ilObjUser($export_job->getSubjectId());
@@ -260,14 +261,14 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirectToURL("ilias.php?baseClass=ilMailGUI&type=search_res");
     }
 
-    public function delete(): void
+    public function deleteExportRequest(): void
     {
         $job_id = $this->retrieveJobId();
         $job = $this->export_job_repo->findById($job_id);
 
         if ($job === null) {
             $this->ui_util->sendFailure($this->plugin->txt("job.error.not_found"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         /** @var ExportJobService $job_service */
@@ -276,10 +277,10 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $file_was_deleted = $job_service->deleteJob($job);
 
         $this->ui_util->sendSuccess($this->plugin->txt("overview.table.actions.delete.success"));
-        $this->ctrl->redirect($this, "list");
+        $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
     }
 
-    public function multiDelete(): void
+    public function multiDeleteExportRequest(): void
     {
         $request = $this->dic->http()->request();
         $query_params = $request->getQueryParams();
@@ -287,7 +288,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $ids = $query_params[ilPersonalDataExportPlugin::ID . "_export_request_id"] ?? [];
         if (empty($ids)) {
             $this->ui_util->sendInfo($this->plugin->txt("overview.table.actions.delete.no_entries_selected"));
-            $this->ctrl->redirect($this, "list");
+            $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
         }
 
         /** @var ExportJobService $job_service */
@@ -303,7 +304,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         }
 
         $this->ui_util->sendSuccess($this->plugin->txt("overview.table.actions.delete.multi.success"));
-        $this->ctrl->redirect($this, "list");
+        $this->ctrl->redirect($this, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value);
     }
 
     private function triggerBackgroundTask(int $job_id): void
@@ -350,6 +351,6 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     protected function getDefaultCommand(): string
     {
-        return "list";
+        return PluginConfigCommand::SHOW_EXPORT_REQUESTS->value;
     }
 }
