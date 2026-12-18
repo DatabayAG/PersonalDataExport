@@ -39,6 +39,8 @@ use ILIAS\UI\Factory;
  */
 final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 {
+    public const TAB_EXPORT_REQUEST = "tab_export_request";
+
     private readonly Container $dic;
     private readonly ilCtrlInterface $ctrl;
     protected readonly WrapperFactory $wrapper;
@@ -53,6 +55,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
     private \ILIAS\UI\Renderer $ui_renderer;
     private BackgroundTaskServices $background_tasks;
     private ExportJobRepository $export_job_repo;
+    private ilTabsGUI $tabs;
 
     public function __construct()
     {
@@ -68,6 +71,7 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         $this->toolbar = $this->dic->toolbar();
         $this->main_tpl = $this->dic->ui()->mainTemplate();
         $this->background_tasks = $this->dic->backgroundTasks();
+        $this->tabs = $this->dic->tabs();
 
         $this->plugin = ilPersonalDataExportPlugin::getInstance();
 
@@ -90,6 +94,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     public function showExportRequests(): void
     {
+        $this->injectTabs(self::TAB_EXPORT_REQUEST);
+
         $this->toolbar->addComponent(
             $this->ui_factory->button()->standard(
                 $this->plugin->txt("export.create.title"),
@@ -104,6 +110,8 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
 
     public function showCreateExportRequest(Standard $form = null): void
     {
+        $this->injectTabs(self::TAB_EXPORT_REQUEST);
+
         if ($form === null) {
             $form = $this->initExportForm();
         }
@@ -334,6 +342,23 @@ final class ilPersonalDataExportConfigGUI extends ilPluginConfigGUI
         ));
 
         $manager->run($bucket);
+    }
+
+    private function injectTabs(?string $tab_id = null, ?string $sub_tab_id = null): void
+    {
+        $this->tabs->addTab(
+            self::TAB_EXPORT_REQUEST,
+            $this->plugin->txt("export.request.title"),
+            $this->ctrl->getLinkTargetByClass(self::class, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value)
+        );
+
+        if ($tab_id) {
+            $this->tabs->activateTab($tab_id);
+        }
+
+        if ($sub_tab_id) {
+            $this->tabs->activateSubTab($sub_tab_id);
+        }
     }
 
     protected function retrieveJobId(): ?int

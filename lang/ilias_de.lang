@@ -6,6 +6,8 @@ general.plugin.settings#:#Plugin-Einstellungen
 general.plugin.notActivated#:#Das Plugin ist nicht aktiviert. Bitte aktivieren Sie dieses zunächst.
 general.plugin.requiredParameterMissing#:#Ein benötigter Parameter konnte nicht gefunden werden.
 
+export.request.title#:#Export Anfrage
+
 export.create.title#:#Export erstellen
 export.create.success#:#Der Exportvorgang wurde im Hintergrund gestartet.
 
