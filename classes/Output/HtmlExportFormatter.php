@@ -21,6 +21,8 @@ namespace ILIAS\Plugin\PersonalDataExport\Output;
 use ilFileUtils;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\HtmlExportVisitor;
+use ILIAS\Plugin\PersonalDataExport\Enum\PluginAsset;
+use ilTemplate;
 
 class HtmlExportFormatter extends BaseExportFormatter
 {
@@ -42,7 +44,7 @@ class HtmlExportFormatter extends BaseExportFormatter
             $this->fs->createDir($temp_dir);
         }
 
-        $tpl = $this->plugin->getTemplate("tpl.export_index.html");
+        $tpl = new ilTemplate($this->plugin->assetsFile(PluginAsset::TEMPLATES, "tpl.export_index.html"), true, true);
         $subject_user = $this->exp_req->getTargetUser();
 
         $tpl->setVariable("TITLE", $this->plugin->translate("export.title", $this->lng));
@@ -102,7 +104,7 @@ class HtmlExportFormatter extends BaseExportFormatter
     private function formatGroup(ExportGroup $group, string $current_dir): void
     {
         $this->logger->info(sprintf("Formatting group '%s' in %s", $group->getTitle(), $current_dir));
-        $tpl = $this->plugin->getTemplate("tpl.export_group.html");
+        $tpl = new ilTemplate($this->plugin->assetsFile(PluginAsset::TEMPLATES, "tpl.export_group.html"), true, true);
         $tpl->setVariable("TITLE", $group->getTitle());
         $tpl->setVariable("TXT_BACK", $this->lng->txt("back"));
         $tpl->setVariable("BACK_HREF", "../index.html");

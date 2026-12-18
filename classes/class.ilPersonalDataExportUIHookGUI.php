@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 use ILIAS\DI\Container;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
+use ILIAS\Plugin\PersonalDataExport\Enum\PluginConfigCommand;
 use ILIAS\Refinery\Factory;
 
 /**
@@ -91,7 +92,7 @@ final class ilPersonalDataExportUIHookGUI extends ilUIHookPluginGUI
 
             $this->ctrl->redirectByClass(
                 [ilAdministrationGUI::class, ilObjComponentSettingsGUI::class, ilPersonalDataExportConfigGUI::class],
-                "list"
+                PluginConfigCommand::SHOW_EXPORT_REQUESTS->value
             );
         }
 

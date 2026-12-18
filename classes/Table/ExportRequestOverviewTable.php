@@ -28,6 +28,7 @@ use ilCtrlInterface;
 use ILIAS\Data\Factory as DataFactory;
 use ILIAS\Data\Order;
 use ILIAS\Data\Range;
+use ILIAS\Plugin\PersonalDataExport\Enum\PluginConfigCommand;
 use ILIAS\Plugin\PersonalDataExport\Enum\TableActionType;
 use ILIAS\Plugin\PersonalDataExport\Enum\JobStatus;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
@@ -224,7 +225,7 @@ class ExportRequestOverviewTable implements DataRetrieval
     {
         return $this->ui_service->filter()->standard(
             "pdat_exp_filter",
-            $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "list"),
+            $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, PluginConfigCommand::SHOW_EXPORT_REQUESTS->value),
             [
                 "status" => $this->ui_factory->input()->field()->select(
                     $this->plugin->txt("overview.filter.status"),
@@ -281,7 +282,7 @@ class ExportRequestOverviewTable implements DataRetrieval
                 "multiDelete" => $this->buildTableAction(
                     $this->plugin->txt("overview.table.actions.delete.multi.title"),
                     "multiDelete",
-                    "multiDelete",
+                    PluginConfigCommand::MULTI_DELETE_EXPORT_REQUEST,
                     TableActionType::MULTI
                 )
             ]);
@@ -308,7 +309,7 @@ class ExportRequestOverviewTable implements DataRetrieval
             )->withActionButtons([
                 $this->ui_factory->button()->primary(
                     $this->plugin->txt("overview.table.actions.delete.single"),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "delete")
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, PluginConfigCommand::DELETE_EXPORT_REQUEST->value)
                 )
             ]);
 
@@ -316,11 +317,11 @@ class ExportRequestOverviewTable implements DataRetrieval
             if ($export_job->getStatus() === JobStatus::FINISHED) {
                 $action_items[] = $this->ui_factory->link()->standard(
                     $this->plugin->txt("overview.table.actions.download"),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "download")
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, PluginConfigCommand::DOWNLOAD_EXPORT_REQUEST->value)
                 );
                 $action_items[] = $this->ui_factory->link()->standard(
                     $this->plugin->txt("mail.title"),
-                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, "mail")
+                    $this->ctrl->getLinkTargetByClass(ilPersonalDataExportConfigGUI::class, PluginConfigCommand::MAIL_EXPORT_REQUEST->value)
                 );
             }
             $action_items[] = $this->ui_factory->button()
@@ -352,11 +353,11 @@ class ExportRequestOverviewTable implements DataRetrieval
         return $table_rows;
     }
 
-    private function buildTableAction(string $title, string $parameter, string $cmd, TableActionType $type = TableActionType::STANDARD): StandardTableAction|SingleTableAction|MultiTableAction
+    private function buildTableAction(string $title, string $parameter, PluginConfigCommand $cmd, TableActionType $type = TableActionType::STANDARD): StandardTableAction|SingleTableAction|MultiTableAction
     {
         $url_builder = new URLBuilder($this->data_factory->uri(ILIAS_HTTP_PATH . "/" . $this->ctrl->getLinkTargetByClass(
             ilPersonalDataExportConfigGUI::class,
-            $cmd
+            $cmd->value
         )));
 
         [$url_builder, $action_token, $row_token] = $url_builder->acquireParameters(
