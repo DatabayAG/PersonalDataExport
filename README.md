@@ -148,7 +148,7 @@ $group->addStringAttribute($this->lng->txt('language'), $user->getLanguage());
 
 ```
 
-![attributes.png](assets/attributes.png)
+![attributes.png](docs/images/attributes.png)
 
 ##### Date Attributes
 
@@ -164,7 +164,7 @@ The `ExportDateTime` class is a simple wrapper around `DateTimeImmutable` that r
 It has helper methods like `fromUnixTimestamp`, `fromSystemTimezone`, and `fromLocalTimezone` 
 to handle all the date formatting that can occur in ILIAS data.
 
-![dates.png](assets/dates.png)
+![dates.png](docs/images/dates.png)
 
 ##### Attribute Headings
 
@@ -178,7 +178,7 @@ $group->addDateAttribute(...);
 $group->addDateAttribute(...);
 ```
 
-![divider.png](assets/divider.png)
+![divider.png](docs/images/divider.png)
 
 ##### Attachments
 
@@ -197,8 +197,8 @@ $file_att = FileAttachment::fromFilePath($path, $label);
 $group->addFileAttachment($attachment);
 ```
 
-![pdf.png](assets/pdf.png)
-![image.png](assets/image.png)
+![pdf.png](docs/images/pdf.png)
+![image.png](docs/images/image.png)
 
 ##### Sub-Groups
 
