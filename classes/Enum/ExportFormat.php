@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace ILIAS\Plugin\PersonalDataExport\Model\Enum;
+namespace ILIAS\Plugin\PersonalDataExport\Enum;
 
 enum ExportFormat: string
 {
-    case HTML = 'html';
-    case JSON = 'json';
+    case HTML = "html";
+    case JSON = "json";
 }

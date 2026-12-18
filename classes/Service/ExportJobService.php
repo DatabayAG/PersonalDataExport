@@ -18,41 +18,50 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Service;
 
+use DateTime;
+use Exception;
+use ilCtrlInterface;
+use ilDBInterface;
+use ilFileUtils;
 use ILIAS\Data\DateFormat\Factory as DateFormatFactory;
 use ILIAS\Data\Factory as DataFactory;
 use ILIAS\Filesystem\Filesystem;
 use ILIAS\HTTP\Wrapper\WrapperFactory;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
 use ILIAS\Plugin\PersonalDataExport\Model\ExportJob;
 use ILIAS\Plugin\PersonalDataExport\Output\HtmlExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Output\JsonExportFormatter;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Refinery\Factory as RefineryFactory;
+use ilLanguage;
+use ilLink;
+use ilLogger;
+use ilMail;
 use ilObjUser;
 use ilPersonalDataExportPlugin;
 
 class ExportJobService
 {
     public function __construct(
-        protected \ilCtrlInterface $ctrl,
+        protected ilCtrlInterface $ctrl,
         protected WrapperFactory $wrapper,
         protected RefineryFactory $refinery,
-        protected \ilDBInterface $db,
-        protected \ilLanguage $lng,
+        protected ilDBInterface $db,
+        protected ilLanguage $lng,
         protected Filesystem $fs,
-        protected \ilLogger $logger,
+        protected ilLogger $logger,
         protected DataFactory $df,
         protected DateFormatFactory $dff,
         protected ilPersonalDataExportPlugin $plugin,
         protected ProviderCollector $collector,
-        protected ExportJobDatabaseRepository $repository,
+        protected ExportJobRepository $repository,
     ) {
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public function runExportJob(ExportJob $job): void
     {
@@ -62,7 +71,7 @@ class ExportJobService
 
         try {
             $providers_ids = $job->getProviders();
-            $this->logger->info(sprintf("Executing providers: %s", implode(', ', $providers_ids)));
+            $this->logger->info(sprintf("Executing providers: %s", implode(", ", $providers_ids)));
 
             $export_request = new ExportRequest($job);
 
@@ -96,7 +105,7 @@ class ExportJobService
             $this->logger->info(sprintf("Export job %d finished successfully. Zip file: %s", $job->getId(), $zip_file_path));
             $job->finished($zip_file_path);
             $this->repository->updateJobStatus($job);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->logger->error(sprintf("Export job %d failed: %s", $job->getId(), $e->getMessage()));
             $job->failed();
             $this->repository->updateJobStatus($job);
@@ -106,7 +115,7 @@ class ExportJobService
         $this->logger->info("Sending completion notification");
         try {
             $this->sendNotification($export_request);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->logger->error(sprintf("Failed to send completion notification for job %d: %s", $job->getId(), $e->getMessage()));
         }
     }
@@ -116,7 +125,7 @@ class ExportJobService
         $this->logger->info(sprintf("Deleting export job %d", $job->getId()));
         $file_was_deleted = $this->deleteFiles($job);
         $res = $this->repository->delete($job->getId());
-        $this->logger->info(sprintf("Job deletion from repository: %s", $res ? 'success' : 'failed'));
+        $this->logger->info(sprintf("Job deletion from repository: %s", $res ? "success" : "failed"));
         return $res;
     }
 
@@ -128,11 +137,11 @@ class ExportJobService
             return false;
         }
 
-        $data_dir = \ilFileUtils::getDataDir();
+        $data_dir = ilFileUtils::getDataDir();
 
-        $relative_path = ltrim(substr($file_path, strlen($data_dir)), '/');
+        $relative_path = ltrim(substr($file_path, strlen($data_dir)), "/");
         $dir = dirname($relative_path);
-        $expected_dir = 'personal_data_export/job_' . $job->getId();
+        $expected_dir = "personal_data_export/job_{$job->getId()}";
 
         if ($dir !== $expected_dir) {
             $this->logger->error(sprintf("Security: Prevented deletion of unexpected directory %s for job %d", $dir, $job->getId()));
@@ -155,46 +164,46 @@ class ExportJobService
         $initiator_user = new ilObjUser($export_request->getInitiatorUserId());
         $target_user = new ilObjUser($export_request->getTargetUserId());
 
-        $plugin_lng_module = 'ui_uihk_' . ilPersonalDataExportPlugin::ID;
+        $plugin_lng_module = "ui_uihk_" . ilPersonalDataExportPlugin::ID;
 
         $mail_subject = sprintf(
             $this->lng->txtlng(
                 $plugin_lng_module,
-                "{$plugin_lng_module}_pdat_exp_mail_finished_subject",
+                "{$plugin_lng_module}_mail.finished_subject",
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin()
         );
 
         $ref_id = $this->wrapper->query()->retrieve(
-            'ref_id',
+            "ref_id",
             $this->refinery->byTrying([
                 $this->refinery->kindlyTo()->int(),
                 $this->refinery->always(null)
             ])
         );
 
-        $list_link = \ilLink::_getStaticLink($ref_id, "userdataexport");
+        $list_link = ilLink::_getStaticLink($ref_id, "userdataexport");
 
         $mail_body = sprintf(
             $this->lng->txtlng(
                 $plugin_lng_module,
-                "{$plugin_lng_module}_pdat_exp_mail_finished_body",
+                "{$plugin_lng_module}_mail.finished_body",
                 $initiator_user->getLanguage()
             ),
             $target_user->getLogin(),
             $list_link,
-            (new \DateTime())->modify('+7 days')->format($initiator_user->getDateFormat()->toString())
+            (new DateTime())->modify("+7 days")->format($initiator_user->getDateFormat()->toString())
         );
 
-        $mail = new \ilMail(ANONYMOUS_USER_ID);
+        $mail = new ilMail(ANONYMOUS_USER_ID);
 
         $mail->appendInstallationSignature(true);
 
         $errors = $mail->enqueue(
             ilObjUser::_lookupLogin($export_request->getInitiatorUserId()),
-            '',
-            '',
+            "",
+            "",
             $mail_subject,
             $mail_body,
             []

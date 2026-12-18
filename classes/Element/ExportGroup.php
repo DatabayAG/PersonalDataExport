@@ -21,6 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Element;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Factory\ExportDateAttributeFactory;
 use ILIAS\Plugin\PersonalDataExport\Factory\ExportLanguageAttributeFactory;
+use ilLanguage;
 
 class ExportGroup implements ExportElement
 {
@@ -46,7 +47,7 @@ class ExportGroup implements ExportElement
         return $this;
     }
 
-    public function addHeading(?string $title = ''): self
+    public function addHeading(?string $title = ""): self
     {
         $this->attributes[] = new ExportDivider($title);
         return $this;
@@ -66,7 +67,7 @@ class ExportGroup implements ExportElement
 
     public function addStringAttribute(string $key, string $value): self
     {
-        if ($value !== '') {
+        if ($value !== "") {
             $this->attributes[] = new ExportStringAttribute($key, $value);
         }
         return $this;
@@ -78,7 +79,7 @@ class ExportGroup implements ExportElement
         return $this;
     }
 
-    public function addLanguageAttribute(string $key, \ilLanguage $value): self
+    public function addLanguageAttribute(string $key, ilLanguage $value): self
     {
         $this->attributes[] = $this->language_attribute_factory->create($key, $value);
         return $this;

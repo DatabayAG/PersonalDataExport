@@ -18,24 +18,27 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
+use ilDBInterface;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportGroup;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
 use ILIAS\Plugin\PersonalDataExport\Factory\ExportDateAttributeFactory;
 use ILIAS\Plugin\PersonalDataExport\Factory\ExportLanguageAttributeFactory;
+use ilLanguage;
+use ilLogger;
 
 abstract class PreparedExportProvider implements ExportProvider
 {
-    protected \ilLanguage $lng;
+    protected ilLanguage $lng;
     protected ExportDateAttributeFactory $daf;
     protected ExportLanguageAttributeFactory $laf;
 
     public function __construct(
-        protected \ilDBInterface $db,
-        protected \ilLogger $logger,
+        protected ilDBInterface $db,
+        protected ilLogger $logger,
         protected ExportRequest $export_request
     ) {
         $this->lng = $this->export_request->getLanguage();
-        $this->lng->loadLanguageModule('meta');
+        $this->lng->loadLanguageModule("meta");
 
         $this->daf = new ExportDateAttributeFactory(
             $export_request->getDateFormat(),

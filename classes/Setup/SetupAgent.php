@@ -25,7 +25,7 @@ use ILIAS\Setup\Objective;
 use ILIAS\Setup\Objective\NullObjective;
 use ILIAS\Refinery\Transformation;
 
-class PersonalDataExportSetupAgent implements Setup\Agent
+class SetupAgent implements Setup\Agent
 {
     public function hasConfig(): bool
     {
@@ -39,12 +39,12 @@ class PersonalDataExportSetupAgent implements Setup\Agent
 
     public function getInstallObjective(Config $config = null): Objective
     {
-        return new NullObjective();
+        return new BuildProviderMapObjective();
     }
 
     public function getUpdateObjective(Config $config = null): Objective
     {
-        return new PersonalDataExportBuildProviderMapObjective();
+        return new BuildProviderMapObjective();
     }
 
     public function getBuildArtifactObjective(): Objective

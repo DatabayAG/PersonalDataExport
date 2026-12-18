@@ -21,7 +21,7 @@ namespace ILIAS\Plugin\PersonalDataExport\Setup;
 use ILIAS\Plugin\PersonalDataExport\Provider\ExportProvider;
 use ILIAS\Setup;
 
-class PersonalDataExportBuildProviderMapObjective extends Setup\Artifact\BuildArtifactObjective
+class BuildProviderMapObjective extends Setup\Artifact\BuildArtifactObjective
 {
     public function getLabel(): string
     {

@@ -19,17 +19,18 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Factory;
 
 use ILIAS\Plugin\PersonalDataExport\Element\ExportLanguageAttribute;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
+use ilLanguage;
 
 class ExportLanguageAttributeFactory
 {
     public function __construct(
         private readonly ExportFormat $format,
-        private readonly \ilLanguage $lng_to_translate_to
+        private readonly ilLanguage $lng_to_translate_to
     ) {
     }
 
-    public function create(string $key, \ilLanguage $value): ExportLanguageAttribute
+    public function create(string $key, ilLanguage $value): ExportLanguageAttribute
     {
         return new ExportLanguageAttribute(
             $key,

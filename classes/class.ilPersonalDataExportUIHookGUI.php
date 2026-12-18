@@ -53,47 +53,45 @@ final class ilPersonalDataExportUIHookGUI extends ilUIHookPluginGUI
             return parent::checkGotoHook($a_target);
         }
 
-        if (str_contains($a_target, 'userdataexport')) {
-            // $parts = array_filter(explode('_', $a_target));
-
-            $obj_data = ilObject::_getObjectsDataForType('cmps');
-            $obj_id = array_values($obj_data)[0]['id'];
+        if (str_contains($a_target, "userdataexport")) {
+            $obj_data = ilObject::_getObjectsDataForType("cmps");
+            $obj_id = array_values($obj_data)[0]["id"];
             $ref_id = array_values(ilObject::_getAllReferences($obj_id))[0];
 
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'ref_id',
+                ilPersonalDataExportConfigGUI::class,
+                "ref_id",
                 $ref_id
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'ctype',
-                'Services'
+                ilPersonalDataExportConfigGUI::class,
+                "ctype",
+                "Services"
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'cname',
-                'UIComponent'
+                ilPersonalDataExportConfigGUI::class,
+                "cname",
+                "UIComponent"
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'slot_id',
-                'uihk'
+                ilPersonalDataExportConfigGUI::class,
+                "slot_id",
+                "uihk"
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'plugin_id',
+                ilPersonalDataExportConfigGUI::class,
+                "plugin_id",
                 ilPersonalDataExportPlugin::ID
             );
             $this->ctrl->setParameterByClass(
-                \ilPersonalDataExportConfigGUI::class,
-                'pname',
-                'PersonalDataExport'
+                ilPersonalDataExportConfigGUI::class,
+                "pname",
+                "PersonalDataExport"
             );
 
             $this->ctrl->redirectByClass(
-                [\ilAdministrationGUI::class, \ilObjComponentSettingsGUI::class, \ilPersonalDataExportConfigGUI::class],
-                'list'
+                [ilAdministrationGUI::class, ilObjComponentSettingsGUI::class, ilPersonalDataExportConfigGUI::class],
+                "list"
             );
         }
 

@@ -18,16 +18,18 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
+use DateTimeInterface;
+use DateTimeZone;
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportDateRepresentation;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportDateRepresentation;
 
 class ExportDateAttribute implements ExportAttribute
 {
     public function __construct(
         public string $key,
         public ExportDateTime $value,
-        public string $format = 'Y-m-d',
-        public string $timezone = 'UTC',
+        public string $format = "Y-m-d",
+        public string $timezone = "UTC",
         public ExportDateRepresentation $date_representation = ExportDateRepresentation::UTC
     ) {
     }
@@ -35,13 +37,13 @@ class ExportDateAttribute implements ExportAttribute
     public function getValue(): string
     {
         if ($this->date_representation === ExportDateRepresentation::UTC) {
-            return $this->value->setTimezone(new \DateTimeZone($this->timezone))->format(\DateTimeInterface::ATOM);
+            return $this->value->setTimezone(new DateTimeZone($this->timezone))->format(DateTimeInterface::ATOM);
         }
 
-        $user_time = $this->value->setTimezone(new \DateTimeZone($this->timezone))->format($this->format);
-        $utc_time = $this->value->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
+        $user_time = $this->value->setTimezone(new DateTimeZone($this->timezone))->format($this->format);
+        $utc_time = $this->value->setTimezone(new DateTimeZone("UTC"))->format(DateTimeInterface::ATOM);
 
-        return $user_time . ' (' . $utc_time . ')';
+        return "$user_time ($utc_time)";
     }
 
     public function getKey(): string

@@ -19,22 +19,23 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\PersonalDataExport\Element;
 
 use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
-use ILIAS\Plugin\PersonalDataExport\Model\Enum\ExportFormat;
+use ILIAS\Plugin\PersonalDataExport\Enum\ExportFormat;
+use ilLanguage;
 
 class ExportLanguageAttribute implements ExportAttribute
 {
     public function __construct(
         private readonly string $key,
-        private readonly \ilLanguage $value,
+        private readonly ilLanguage $value,
         private readonly ExportFormat $format,
-        private readonly \ilLanguage $lng_to_translate_to
+        private readonly ilLanguage $lng_to_translate_to
     ) {
     }
 
     public function getValue(): string
     {
         if ($this->format === ExportFormat::HTML) {
-            return $this->lng_to_translate_to->txt('meta_l_' . $this->value->getLangKey());
+            return $this->lng_to_translate_to->txt("meta_l_{$this->value->getLangKey()}");
         }
 
         return $this->value->getLangKey();

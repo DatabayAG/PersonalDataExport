@@ -23,12 +23,14 @@ use ILIAS\DI\Container;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobCleanupCron;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobRunnerCron;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
+use ILIAS\Plugin\PersonalDataExport\Setup\Database\UpdateSteps;
 
 final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin implements ilCronJobProvider
 {
-    public const ID = 'personal_data_export';
+    public const ID = "personal_data_export";
+
     private static ?self $instance = null;
     private static bool $initialized = false;
     private Container $dic;
@@ -53,25 +55,24 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         }
         self::$initialized = true;
 
-        $this->dic['plugin.pdat_exp.repository'] = static fn (Container $c) => new ExportJobDatabaseRepository($c->database());
-        $this->dic['plugin.pdat_exp.logger'] = static fn (Container $c) => $c->logger()->otpl();
-        $this->dic['plugin.pdat_exp.provider_collector'] = static fn (Container $c) => new ProviderCollector(
-            $c['plugin.pdat_exp.logger'],
+        $this->dic["plugin.pdat_exp.logger"] = static fn (Container $c) => $c->logger()->otpl();
+        $this->dic["plugin.pdat_exp.provider_collector"] = static fn (Container $c) => new ProviderCollector(
+            $c["plugin.pdat_exp.logger"],
             self::getInstance()
         );
-        $this->dic['plugin.pdat_exp.service'] = static fn (Container $c) => new ExportJobService(
+        $this->dic["plugin.pdat_exp.service"] = static fn (Container $c) => new ExportJobService(
             $c->ctrl(),
             $c->http()->wrapper(),
             $c->refinery(),
             $c->database(),
             $c->language(),
             $c->filesystem()->storage(),
-            $c['plugin.pdat_exp.logger'],
+            $c["plugin.pdat_exp.logger"],
             new DataFactory(),
             new Factory(new FormatBuilder()),
             self::getInstance(),
-            $c['plugin.pdat_exp.provider_collector'],
-            $c['plugin.pdat_exp.repository'],
+            $c["plugin.pdat_exp.provider_collector"],
+            new ExportJobRepository($c->database())
         );
     }
 
@@ -84,7 +85,7 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         global $DIC;
 
         /** @var ilComponentFactory $component_factory */
-        $component_factory = $DIC['component.factory'];
+        $component_factory = $DIC["component.factory"];
         self::$instance = $component_factory->getPlugin(self::ID);
         self::$instance->init();
 
@@ -119,16 +120,38 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
 
     public function getPrefix(): string
     {
-        return 'ui_uihk_' . $this->getId();
+        return "ui_uihk_{$this->getId()}";
     }
 
-    public function loadLngModule(\ilLanguage $lng): void
+    public function loadLngModule(ilLanguage $lng): void
     {
         $lng->loadLanguageModule($this->getPrefix());
     }
 
-    public function translate(string $key, \ilLanguage $lng): string
+    public function translate(string $key, ilLanguage $lng): string
     {
-        return $lng->txt($this->getPrefix() . '_' . $key);
+        return $lng->txt("{$this->getPrefix()}_$key");
+    }
+
+    public function install(): void
+    {
+        (new UpdateSteps())->install($this->db);
+        parent::install();
+    }
+
+    public function update(): bool
+    {
+        //UpdateSteps should be executed before the parent update so potential exceptions result in no il_plugin db changes
+        (new UpdateSteps())->install($this->db);
+
+        return parent::update();
+    }
+
+    protected function beforeUninstall(): bool
+    {
+        $this->settings->deleteAll();
+        (new UpdateSteps())->uninstall($this->db);
+
+        return true;
     }
 }

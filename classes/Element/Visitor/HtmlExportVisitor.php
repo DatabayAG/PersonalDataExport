@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Element\Visitor;
 
-use ILIAS\Plugin\PersonalDataExport\Element\Visitor\ExportVisitor;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportAttribute;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportDivider;
 use ILIAS\Plugin\PersonalDataExport\Element\ImageAttachment;
@@ -41,11 +40,11 @@ class HtmlExportVisitor implements ExportVisitor
     {
         $value = $attribute->getValue();
         if (is_array($value)) {
-            $value = json_encode($value);
+            $value = json_encode($value, JSON_THROW_ON_ERROR);
         }
-        $this->tpl->setCurrentBlock('attribute_row');
-        $this->tpl->setVariable('ATTRIBUTE_KEY', htmlspecialchars($attribute->getKey()));
-        $this->tpl->setVariable('ATTRIBUTE_VALUE', htmlspecialchars((string) $value));
+        $this->tpl->setCurrentBlock("attribute_row");
+        $this->tpl->setVariable("ATTRIBUTE_KEY", htmlspecialchars($attribute->getKey()));
+        $this->tpl->setVariable("ATTRIBUTE_VALUE", htmlspecialchars((string) $value));
         $this->tpl->parseCurrentBlock();
 
         return null;
@@ -56,8 +55,8 @@ class HtmlExportVisitor implements ExportVisitor
         if (!$divider->getTitle()) {
             return null;
         }
-        $this->tpl->setCurrentBlock('divider_row');
-        $this->tpl->setVariable('DIVIDER_TITLE', htmlspecialchars($divider->getTitle()));
+        $this->tpl->setCurrentBlock("divider_row");
+        $this->tpl->setVariable("DIVIDER_TITLE", htmlspecialchars($divider->getTitle()));
         $this->tpl->parseCurrentBlock();
 
         return null;
@@ -66,9 +65,9 @@ class HtmlExportVisitor implements ExportVisitor
     public function visitImageAttachment(ImageAttachment $attachment): mixed
     {
         $filename = $attachment->getName();
-        $this->tpl->setCurrentBlock('attachment_image');
-        $this->tpl->setVariable('IMAGE_FILENAME', htmlspecialchars($filename));
-        $this->tpl->setVariable('IMAGE_SRC', htmlspecialchars($filename));
+        $this->tpl->setCurrentBlock("attachment_image");
+        $this->tpl->setVariable("IMAGE_FILENAME", htmlspecialchars($filename));
+        $this->tpl->setVariable("IMAGE_SRC", htmlspecialchars($filename));
         $this->tpl->parseCurrentBlock();
 
         return null;
@@ -77,9 +76,9 @@ class HtmlExportVisitor implements ExportVisitor
     public function visitPdfAttachment(PdfAttachment $attachment): mixed
     {
         $filename = $attachment->getName();
-        $this->tpl->setCurrentBlock('attachment_pdf');
-        $this->tpl->setVariable('PDF_HREF', htmlspecialchars($filename));
-        $this->tpl->setVariable('PDF_FILENAME', htmlspecialchars($filename));
+        $this->tpl->setCurrentBlock("attachment_pdf");
+        $this->tpl->setVariable("PDF_HREF", htmlspecialchars($filename));
+        $this->tpl->setVariable("PDF_FILENAME", htmlspecialchars($filename));
         $this->tpl->parseCurrentBlock();
 
         return null;
@@ -88,9 +87,9 @@ class HtmlExportVisitor implements ExportVisitor
     public function visitFileAttachment(FileAttachment $attachment): mixed
     {
         $filename = $attachment->getName();
-        $this->tpl->setCurrentBlock('attachment_file');
-        $this->tpl->setVariable('FILE_HREF', htmlspecialchars($filename));
-        $this->tpl->setVariable('FILE_FILENAME', htmlspecialchars($filename));
+        $this->tpl->setCurrentBlock("attachment_file");
+        $this->tpl->setVariable("FILE_HREF", htmlspecialchars($filename));
+        $this->tpl->setVariable("FILE_FILENAME", htmlspecialchars($filename));
         $this->tpl->parseCurrentBlock();
 
         return null;
@@ -99,9 +98,9 @@ class HtmlExportVisitor implements ExportVisitor
     public function visitBase64Attachment(Base64Attachment $attachment): mixed
     {
         $filename = $attachment->getName();
-        $this->tpl->setCurrentBlock('attachment_file');
-        $this->tpl->setVariable('FILE_HREF', htmlspecialchars($filename));
-        $this->tpl->setVariable('FILE_FILENAME', htmlspecialchars($filename));
+        $this->tpl->setCurrentBlock("attachment_file");
+        $this->tpl->setVariable("FILE_HREF", htmlspecialchars($filename));
+        $this->tpl->setVariable("FILE_FILENAME", htmlspecialchars($filename));
         $this->tpl->parseCurrentBlock();
 
         return null;

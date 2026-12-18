@@ -16,9 +16,13 @@
     "roave/security-advisories": "dev-latest",
     "captainhook/captainhook": "^5.10",
     "friendsofphp/php-cs-fixer": "^3.11",
-    "rector/rector": "^2.0"
+    "rector/rector": "^2.0",
+    "captainhook/hook-installer": "^1.0"
   },
   "config": {
-    "classmap-authoritative": true
+    "classmap-authoritative": true,
+    "allow-plugins": {
+      "captainhook/hook-installer": true
+    }
   }
 }

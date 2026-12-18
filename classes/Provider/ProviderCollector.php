@@ -18,7 +18,11 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Provider;
 
+use ilDBInterface;
 use ILIAS\Plugin\PersonalDataExport\Element\ExportRequest;
+use ilLogger;
+use ilPersonalDataExportPlugin;
+use Throwable;
 
 class ProviderCollector
 {
@@ -28,16 +32,15 @@ class ProviderCollector
     public const PROVIDER_ARTIFACT_FILE = "pdat_exp_providers.php";
 
     public function __construct(
-        private readonly \ilLogger $logger,
-        private readonly \ilPersonalDataExportPlugin $plugin
-    )
-    {
+        private readonly ilLogger $logger,
+        private readonly ilPersonalDataExportPlugin $plugin
+    ) {
         $this->loadProviders();
     }
 
     private function loadProviders(): void
     {
-        $artifact_path = $this->plugin->getDirectory() . "/artifacts/" . self::PROVIDER_ARTIFACT_FILE;
+        $artifact_path = "{$this->plugin->getDirectory()}/artifacts/" . self::PROVIDER_ARTIFACT_FILE;
         if (!file_exists($artifact_path)) {
             $this->logger->error("Provider artifact file not found: $artifact_path");
             return;
@@ -64,8 +67,8 @@ class ProviderCollector
 
                 $this->addProvider($provider_id, $class_name);
 
-            } catch (\Throwable $e) {
-                $this->logger->error("Error loading provider: " . $e->getMessage());
+            } catch (Throwable $e) {
+                $this->logger->error(sprintf("Error loading provider '%s'. Ex.: %s", $class_name, $e->getMessage()));
                 continue;
             }
         }
@@ -86,8 +89,8 @@ class ProviderCollector
 
     public function getProvider(
         string $id,
-        \ilDBInterface $db,
-        \ilLogger $logger,
+        ilDBInterface $db,
+        ilLogger $logger,
         ExportRequest $request
     ): ?PreparedExportProvider {
         $provider_class = $this->providers[$id];

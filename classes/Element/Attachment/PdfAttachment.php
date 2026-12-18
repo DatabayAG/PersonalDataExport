@@ -33,7 +33,7 @@ class PdfAttachment extends FileAttachment
 
         // global $DIC;
         // $tmp = $DIC->filesystem()->temp();
-        $tmp = tempnam(sys_get_temp_dir(), 'pdf_');
+        $tmp = tempnam(sys_get_temp_dir(), "pdf_");
         file_put_contents($tmp, $base64);
         return new self($tmp, $name);
     }

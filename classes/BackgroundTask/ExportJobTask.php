@@ -24,7 +24,7 @@ use ILIAS\BackgroundTasks\Observer;
 use ILIAS\BackgroundTasks\Types\SingleType;
 use ILIAS\BackgroundTasks\Types\Type;
 use ILIAS\BackgroundTasks\Value;
-use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobDatabaseRepository;
+use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
 
 class ExportJobTask extends AbstractJob
@@ -38,13 +38,11 @@ class ExportJobTask extends AbstractJob
         global $DIC;
 
         /** @var ExportJobService $service */
-        $service = $DIC['plugin.pdat_exp.service'];
-
-        /** @var ExportJobDatabaseRepository $repository */
-        $repository = $DIC['plugin.pdat_exp.repository'];
+        $service = $DIC["plugin.pdat_exp.service"];
+        $repo = new ExportJobRepository($DIC->database());
 
 
-        $job = $repository->findById($job_id);
+        $job = $repo->findById($job_id);
 
         if ($job === null) {
             return $job_id_value;
