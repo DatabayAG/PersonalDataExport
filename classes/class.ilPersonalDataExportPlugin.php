@@ -22,6 +22,7 @@ use ILIAS\Data\Factory as DataFactory;
 use ILIAS\DI\Container;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobCleanupCron;
 use ILIAS\Plugin\PersonalDataExport\Cron\ExportJobRunnerCron;
+use ILIAS\Plugin\PersonalDataExport\Enum\PluginAsset;
 use ILIAS\Plugin\PersonalDataExport\Provider\ProviderCollector;
 use ILIAS\Plugin\PersonalDataExport\Repository\ExportJobRepository;
 use ILIAS\Plugin\PersonalDataExport\Service\ExportJobService;
@@ -153,5 +154,10 @@ final class ilPersonalDataExportPlugin extends ilUserInterfaceHookPlugin impleme
         (new UpdateSteps())->uninstall($this->db);
 
         return true;
+    }
+
+    public function assetsFile(PluginAsset $asset_type, string $file): string
+    {
+        return $this->getDirectory() . "/assets/" . $asset_type->value . "/" . $file;
     }
 }
