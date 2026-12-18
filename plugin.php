@@ -20,5 +20,5 @@ $id = "personal_data_export";
 $version = "9.0.0";
 $ilias_min_version = "9.0";
 $ilias_max_version = "9.999";
-$responsible = 'Felix Jonas Wiegleb';
-$responsible_mail = "jwiegleb@databay.de";
+$responsible = "Marvin Beym";
+$responsible_mail = "mbeym@databay.de";
