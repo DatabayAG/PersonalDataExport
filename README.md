@@ -17,17 +17,25 @@ Developers can easily implement their own data providers to include additional d
 
 ---
 
-## Table of contents
-
-- [Overview](https://www.google.com/url?sa=E&q=#overview)
-- [Installation](https://www.google.com/url?sa=E&q=#installation)
-- [Usage](https://www.google.com/url?sa=E&q=#usage)
-- [Supported Data Types](https://www.google.com/url?sa=E&q=#supported-data-types)
-- [Developer Guide](https://www.google.com/url?sa=E&q=#developer-guide)
-  - [Implementing a Provider](https://www.google.com/url?sa=E&q=#implementing-a-provider)
-  - [The ExportGroup DTO](https://www.google.com/url?sa=E&q=#the-exportgroup-dto)
-- [Security & Retention](https://www.google.com/url?sa=E&q=#security--retention)
-- [TODO](#todo)
+<!-- TOC -->
+* [Personal Data Export](#personal-data-export)
+    * [Requirements](#requirements)
+    * [Overview](#overview)
+    * [Installation](#installation)
+    * [Usage](#usage)
+    * [Additional Information](#additional-information)
+    * [Developer Guide](#developer-guide)
+        * [Implementing a Provider](#implementing-a-provider)
+            * [1. Create the Provider Class](#1-create-the-provider-class)
+            * [2. Available Tools and Data Objects](#2-available-tools-and-data-objects)
+                * [ExportGroup](#exportgroup)
+                * [Attributes](#attributes)
+                * [Date Attributes](#date-attributes)
+                * [Attribute Headings](#attribute-headings)
+                * [Attachments](#attachments)
+                * [Sub-Groups](#sub-groups)
+    * [Mögliche Erweiterungen](#mögliche-erweiterungen)
+<!-- TOC -->
 
 ---
 
