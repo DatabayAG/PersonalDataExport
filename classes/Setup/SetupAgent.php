@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\PersonalDataExport\Setup;
 
+use ilDatabaseUpdateStepsExecutedObjective;
+use ILIAS\Plugin\PersonalDataExport\Setup\Database\UpdateSteps;
 use ILIAS\Setup;
 use ILIAS\Setup\Config;
 use ILIAS\Setup\Metrics\Storage;
@@ -39,12 +41,22 @@ class SetupAgent implements Setup\Agent
 
     public function getInstallObjective(Config $config = null): Objective
     {
-        return new BuildProviderMapObjective();
+        return new Setup\ObjectiveCollection(
+            "ILIAS\Plugin\OnlyOffice",
+            true,
+            new ilDatabaseUpdateStepsExecutedObjective(new UpdateSteps()),
+            new BuildProviderMapObjective()
+        );
     }
 
     public function getUpdateObjective(Config $config = null): Objective
     {
-        return new BuildProviderMapObjective();
+        return new Setup\ObjectiveCollection(
+            "ILIAS\Plugin\OnlyOffice",
+            true,
+            new ilDatabaseUpdateStepsExecutedObjective(new UpdateSteps()),
+            new BuildProviderMapObjective()
+        );
     }
 
     public function getBuildArtifactObjective(): Objective
